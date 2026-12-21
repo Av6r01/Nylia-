@@ -210,13 +210,18 @@ class TimeSelect(Select):
 
             await db.execute(
 
-                "INSERT INTO np (id, expiry_time) VALUES (?, ?)",
+                "INSERT OR REPLACE INTO np (id, expiry_time) VALUES (?, ?)",
 
                 (self.user.id, expiry_str),
 
             )
 
             await db.commit()
+
+        # Invalidate bot's in-memory no-prefix cache immediately
+        if hasattr(interaction.client, "_np_cache"):
+            interaction.client._np_cache.add(self.user.id)
+            interaction.client._np_cache_time = 0.0
 
 
 
@@ -786,6 +791,10 @@ class NoPrefix(commands.Cog):
 
             await db.commit()
 
+        if hasattr(self.client, "_np_cache"):
+            self.client._np_cache.discard(user.id)
+            self.client._np_cache_time = 0.0
+
 
 
         if PARTNER_GUILD_ID:
@@ -1302,6 +1311,10 @@ class NoPrefix(commands.Cog):
 
             await db.commit()
 
+        if hasattr(self.client, "_np_cache"):
+            self.client._np_cache.discard(user.id)
+            self.client._np_cache_time = 0.0
+
 
 
         embed = CV2Embed(
@@ -1419,6 +1432,10 @@ class NoPrefix(commands.Cog):
                 # Delete all entries
 
                 await db.execute("DELETE FROM np")
+                await db.commit()
+                if hasattr(self.client, "_np_cache"):
+                    self.client._np_cache.clear()
+                    self.client._np_cache_time = 0.0
 
                 await db.commit()
 

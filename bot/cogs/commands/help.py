@@ -32,7 +32,7 @@ MAIN_MODULES = [
     ("Moderation",     "<:zsowrd:1584646175674339491>",      "Ban, Kick, Mute, Warn, Jail & Role",  ["Moderation", "Ban", "Unban", "Kick", "Mute", "Unmute", "Warn", "Lock", "Unlock", "Hide", "Unhide", "Jail", "Message", "TopCheck", "Snipe", "Nickname"]),
     ("Music",          "<:zmusic:1584646113514889338>",      "Music playback, Filters & Playlists", ["Music", "FilterCog", "Playlist"]),
     ("Utility",        "<:zwrench:1584646215109320764>",     "General, Embed, QR, Steal & Tools",   ["General", "Embed", "QR", "Steal", "Timer", "TranslateCog", "calculator", "afk", "Toolbox", "Todo"]),
-    ("Server",         "<:zwifi:1584646210415763679>",       "Stats, Extra, Media, Status & Roles", ["Stats", "Extra", "Media", "Status", "Messages", "Messagespack", "Role", "Branding"]),
+    ("Server",         "<:zwifi:1584646210415763679>",       "Server info, Stats, Extra & Media", ["ServerOverview", "Stats", "Extra", "Media", "Status", "Messages", "Messagespack", "Role", "Branding"]),
     ("Roles",          "<:starr:1584646011563933816>",       "Autorole, CustomRole, InVC & React",  ["AutoRole", "Customrole", "Invcrole", "ReactionRoles"]),
     ("Voice",          "<:zunmute:1584646197228863599>",     "Voice channel moderation & J2C",      ["Voice", "JoinToCreate"]),
     ("Welcomer",       "<:zseed:1584646164332941372>",       "Welcome, FastGreet & JoinDM",         ["Welcomer", "FastGreet", "joindm"]),

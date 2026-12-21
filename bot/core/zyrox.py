@@ -110,19 +110,29 @@ class zyrox(commands.AutoShardedBot):
             return msg
 
     async def get_prefix(self, message: discord.Message):
-        # Ultra-low latency cached lookup: query DB at most once every 30s instead of on every single message
+        # Ultra-low latency cached lookup: query DB at most once every 30s (invalidated immediately by np.py)
         now = time.time()
         if now - self._np_cache_time > 30.0:
             try:
-                async with aiosqlite.connect('db/np.db') as db:
-                    async with db.execute("SELECT id FROM np") as cursor:
+                from pathlib import Path
+                from datetime import datetime
+                np_db = Path(__file__).resolve().parents[1] / "db" / "np.db"
+                now_iso = datetime.utcnow().isoformat()
+                async with aiosqlite.connect(np_db) as db:
+                    await db.execute(
+                        "CREATE TABLE IF NOT EXISTS np (id INTEGER PRIMARY KEY, expiry_time TEXT NULL)"
+                    )
+                    async with db.execute(
+                        "SELECT id FROM np WHERE expiry_time IS NULL OR expiry_time > ?",
+                        (now_iso,),
+                    ) as cursor:
                         rows = await cursor.fetchall()
-                        self._np_cache = {row[0] for row in rows}
+                        self._np_cache = {int(row[0]) for row in rows}
                         self._np_cache_time = now
             except Exception:
                 pass
 
-        is_np = message.author.id in self._np_cache
+        is_np = (message.author.id in self._np_cache) or (message.author.id in OWNER_IDS)
 
         if message.guild:
             guild_id = message.guild.id

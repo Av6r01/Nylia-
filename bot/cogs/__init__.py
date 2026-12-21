@@ -96,6 +96,7 @@ from .commands.todo import Todo
 from .commands.playlist import Playlist
 from .commands.extrafun import ExtraFun
 from .commands.toolbox import Toolbox
+from .commands.serveroverview import ServerOverview
 #____________ Events _____________
 
 #from .events.autoblacklist import AutoBlacklist
@@ -289,6 +290,7 @@ async def setup(bot: zyrox):
   await bot.add_cog(Playlist(bot))
   await bot.add_cog(ExtraFun(bot))
   await bot.add_cog(Toolbox(bot))
+  await bot.add_cog(ServerOverview(bot))
 
   await bot.add_cog(_antinuke(bot))
   await bot.add_cog(_extra(bot))
