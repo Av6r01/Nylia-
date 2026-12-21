@@ -97,6 +97,32 @@ async def is_guild_premium(guild_id: int) -> bool:
         return True
 
 
+def _extract_id(raw: Optional[str]) -> Optional[int]:
+    if not raw:
+        return None
+    s = str(raw).strip().strip("<@!#&>")
+    if s.isdigit() and len(s) >= 15:
+        return int(s)
+    return None
+
+
+async def _resolve_user(bot: commands.Bot, raw: str) -> Optional[discord.User]:
+    uid = _extract_id(raw)
+    if uid:
+        u = bot.get_user(uid)
+        if u is not None:
+            return u
+        try:
+            return await bot.fetch_user(uid)
+        except Exception:
+            return None
+    low = raw.strip().lower()
+    for u in bot.users:
+        if u.name.lower() == low or u.display_name.lower() == low:
+            return u
+    return None
+
+
 class Premium(commands.Cog):
     """User & Server Premium system (inspired by Arrkiii & Pogy)."""
 
@@ -178,29 +204,56 @@ class Premium(commands.Cog):
         embed.set_footer(text=f"{BRAND_NAME} Premium • Use /premium redeem <code> to activate")
         await ctx.send(embed=embed)
 
-    @premium.command(name="status", help="Check premium status for a user and the current server.")
-    @app_commands.describe(user="User to check (defaults to you)")
-    async def premium_status(self, ctx: commands.Context, user: Optional[discord.Member] = None):
-        target = user or ctx.author
+    @premium.command(name="status", help="Check premium status for a user/ID or server ID.")
+    @app_commands.describe(target="User @mention, User ID, or Server ID (leave blank for you + current server)")
+    async def premium_status(self, ctx: commands.Context, target: Optional[str] = None):
+        now = _now_ts()
+        target_uid = ctx.author.id
+        target_user_label = ctx.author.display_name
+        target_gid = ctx.guild.id if ctx.guild else 0
+        target_guild_label = ctx.guild.name if ctx.guild else None
+
+        if target:
+            resolved_id = _extract_id(target)
+            if resolved_id:
+                guild_match = self.bot.get_guild(resolved_id)
+                if guild_match:
+                    target_gid = guild_match.id
+                    target_guild_label = guild_match.name
+                else:
+                    u = await _resolve_user(self.bot, target)
+                    if u:
+                        target_uid = u.id
+                        target_user_label = f"{u.display_name} ({u.id})"
+                    else:
+                        target_uid = resolved_id
+                        target_user_label = f"ID {resolved_id}"
+                        target_gid = resolved_id
+                        target_guild_label = f"Server ID {resolved_id}"
+            else:
+                u = await _resolve_user(self.bot, target)
+                if u:
+                    target_uid = u.id
+                    target_user_label = f"{u.display_name} ({u.id})"
+
         async with aiosqlite.connect(DB_PATH) as db:
             async with db.execute(
-                "SELECT tier, expires_at FROM user_premium WHERE user_id = ?", (target.id,)
+                "SELECT tier, expires_at FROM user_premium WHERE user_id = ?", (target_uid,)
             ) as cur:
                 u_row = await cur.fetchone()
             g_row = None
-            if ctx.guild:
+            if target_gid:
                 async with db.execute(
-                    "SELECT tier, expires_at FROM guild_premium WHERE guild_id = ?", (ctx.guild.id,)
+                    "SELECT tier, expires_at FROM guild_premium WHERE guild_id = ?", (target_gid,)
                 ) as cur:
                     g_row = await cur.fetchone()
 
-        now = _now_ts()
         u_active = bool(u_row and (u_row[1] == 0 or u_row[1] > now))
         g_active = bool(g_row and (g_row[1] == 0 or g_row[1] > now))
 
         embed = discord.Embed(title=f"✨ {BRAND_NAME} Premium Status", color=0x2ECC71 if (u_active or g_active) else 0x95A5A6)
         embed.add_field(
-            name=f"User: {target.display_name}",
+            name=f"User: {target_user_label}",
             value=(
                 f"**Active:** Yes (`{u_row[0]}`)\n**Expires:** {_fmt_expiry(u_row[1])}"
                 if u_active
@@ -208,9 +261,9 @@ class Premium(commands.Cog):
             ),
             inline=False,
         )
-        if ctx.guild:
+        if target_gid:
             embed.add_field(
-                name=f"Server: {ctx.guild.name}",
+                name=f"Server: {target_guild_label or target_gid}",
                 value=(
                     f"**Active:** Yes (`{g_row[0]}`)\n**Expires:** {_fmt_expiry(g_row[1])}"
                     if g_active
@@ -220,76 +273,100 @@ class Premium(commands.Cog):
             )
         await ctx.send(embed=embed)
 
-    @premium.command(name="add", help="Grant user premium (Owner/Team only).")
-    @app_commands.describe(user="Member to grant premium", duration="e.g. 30d, 12h, 3m, 1y, lifetime", tier="Tier name (default: Pro)")
-    async def premium_add(self, ctx: commands.Context, user: discord.User, duration: str = "30d", tier: str = "Pro"):
+    @premium.command(name="add", help="Grant user premium by @mention or User/Client ID (Owner/Team only).")
+    @app_commands.describe(user="User @mention or User/Client ID", duration="e.g. 30d, 12h, 3m, 1y, lifetime", tier="Tier name (default: Pro)")
+    async def premium_add(self, ctx: commands.Context, user: str, duration: str = "30d", tier: str = "Pro"):
         if not self._is_manager(ctx.author.id):
             return await ctx.send("Only bot owners or team members can grant premium.", ephemeral=True)
+        resolved = await _resolve_user(self.bot, user)
+        uid = resolved.id if resolved else _extract_id(user)
+        if not uid:
+            return await ctx.send(f"Could not find a valid user or ID from `{user}`.", ephemeral=True)
         exp = _parse_duration(duration)
         if exp is None:
             return await ctx.send("Invalid duration. Use e.g. `30d`, `12h`, `3m`, `1y`, or `lifetime`.", ephemeral=True)
         async with aiosqlite.connect(DB_PATH) as db:
             await db.execute(
                 "INSERT OR REPLACE INTO user_premium (user_id, tier, expires_at, added_by, added_at) VALUES (?, ?, ?, ?, ?)",
-                (user.id, tier, exp, ctx.author.id, _now_ts()),
+                (uid, tier, exp, ctx.author.id, _now_ts()),
             )
             await db.commit()
+        label = f"{resolved.mention} (`{uid}`)" if resolved else f"<@{uid}> (`{uid}`)"
         embed = discord.Embed(
             title="✅ User Premium Granted",
-            description=f"**User:** {user.mention} (`{user.id}`)\n**Tier:** `{tier}`\n**Expires:** {_fmt_expiry(exp)}",
+            description=f"**User:** {label}\n**Tier:** `{tier}`\n**Expires:** {_fmt_expiry(exp)}",
             color=0x2ECC71,
         )
         await ctx.send(embed=embed)
 
-    @premium.command(name="remove", help="Revoke user premium (Owner/Team only).")
-    async def premium_remove(self, ctx: commands.Context, user: discord.User):
+    @premium.command(name="remove", help="Revoke user premium by @mention or User ID (Owner/Team only).")
+    async def premium_remove(self, ctx: commands.Context, user: str):
         if not self._is_manager(ctx.author.id):
             return await ctx.send("Only bot owners or team members can revoke premium.", ephemeral=True)
+        resolved = await _resolve_user(self.bot, user)
+        uid = resolved.id if resolved else _extract_id(user)
+        if not uid:
+            return await ctx.send(f"Could not find a valid user or ID from `{user}`.", ephemeral=True)
         async with aiosqlite.connect(DB_PATH) as db:
-            await db.execute("DELETE FROM user_premium WHERE user_id = ?", (user.id,))
+            await db.execute("DELETE FROM user_premium WHERE user_id = ?", (uid,))
             await db.commit()
+        label = f"{resolved.mention} (`{uid}`)" if resolved else f"<@{uid}> (`{uid}`)"
         await ctx.send(embed=discord.Embed(
             title="🗑️ User Premium Removed",
-            description=f"Removed premium from {user.mention} (`{user.id}`).",
+            description=f"Removed premium from {label}.",
             color=0xE74C3C,
         ))
 
-    @premium.command(name="addserver", help="Grant server premium (Owner/Team only).")
-    @app_commands.describe(guild_id="Server ID (leave blank for current server)", duration="e.g. 30d, 3m, 1y, lifetime", tier="Tier name (default: Pro)")
+    @premium.command(name="addserver", help="Grant server premium by Server ID (or current server).")
+    @app_commands.describe(guild_id="Server ID (or duration like 30d for current server)", duration="e.g. 30d, 3m, 1y, lifetime", tier="Tier name (default: Pro)")
     async def premium_addserver(self, ctx: commands.Context, guild_id: Optional[str] = None, duration: str = "30d", tier: str = "Pro"):
         if not self._is_manager(ctx.author.id):
             return await ctx.send("Only bot owners or team members can grant server premium.", ephemeral=True)
-        gid = int(guild_id) if (guild_id and guild_id.isdigit()) else (ctx.guild.id if ctx.guild else 0)
+
+        # Smart detection: if someone ran `/premium addserver 30d` or `lifetime` without a guild_id
+        gid = _extract_id(guild_id)
+        if guild_id and gid is None and _parse_duration(guild_id) is not None:
+            tier = duration if duration != "30d" else tier
+            duration = guild_id
+            gid = ctx.guild.id if ctx.guild else 0
+        elif not gid:
+            gid = ctx.guild.id if ctx.guild else 0
+
         if not gid:
-            return await ctx.send("Please provide a valid server ID.", ephemeral=True)
+            return await ctx.send("Please provide a valid **Server ID** (15+ digits) or run inside a server.", ephemeral=True)
         exp = _parse_duration(duration)
         if exp is None:
             return await ctx.send("Invalid duration. Use e.g. `30d`, `3m`, `1y`, or `lifetime`.", ephemeral=True)
+
         async with aiosqlite.connect(DB_PATH) as db:
             await db.execute(
                 "INSERT OR REPLACE INTO guild_premium (guild_id, tier, expires_at, added_by, added_at) VALUES (?, ?, ?, ?, ?)",
                 (gid, tier, exp, ctx.author.id, _now_ts()),
             )
             await db.commit()
+        g_obj = self.bot.get_guild(gid)
+        g_name = f"**{g_obj.name}** (`{gid}`)" if g_obj else f"`{gid}` *(not currently in bot cache)*"
         await ctx.send(embed=discord.Embed(
             title="✅ Server Premium Granted",
-            description=f"**Server ID:** `{gid}`\n**Tier:** `{tier}`\n**Expires:** {_fmt_expiry(exp)}",
+            description=f"**Server:** {g_name}\n**Tier:** `{tier}`\n**Expires:** {_fmt_expiry(exp)}",
             color=0x2ECC71,
         ))
 
-    @premium.command(name="removeserver", help="Revoke server premium (Owner/Team only).")
+    @premium.command(name="removeserver", help="Revoke server premium by Server ID (or current server).")
     async def premium_removeserver(self, ctx: commands.Context, guild_id: Optional[str] = None):
         if not self._is_manager(ctx.author.id):
             return await ctx.send("Only bot owners or team members can revoke server premium.", ephemeral=True)
-        gid = int(guild_id) if (guild_id and guild_id.isdigit()) else (ctx.guild.id if ctx.guild else 0)
+        gid = _extract_id(guild_id) or (ctx.guild.id if ctx.guild else 0)
         if not gid:
-            return await ctx.send("Please provide a valid server ID.", ephemeral=True)
+            return await ctx.send("Please provide a valid **Server ID**.", ephemeral=True)
         async with aiosqlite.connect(DB_PATH) as db:
             await db.execute("DELETE FROM guild_premium WHERE guild_id = ?", (gid,))
             await db.commit()
+        g_obj = self.bot.get_guild(gid)
+        g_name = f"**{g_obj.name}** (`{gid}`)" if g_obj else f"`{gid}`"
         await ctx.send(embed=discord.Embed(
             title="🗑️ Server Premium Removed",
-            description=f"Removed premium from server ID `{gid}`.",
+            description=f"Removed premium from server {g_name}.",
             color=0xE74C3C,
         ))
 

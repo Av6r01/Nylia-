@@ -102,6 +102,34 @@ async def is_owner_or_staff(ctx):
 
 
 
+async def _resolve_user(bot, raw: str) -> Optional[discord.User]:
+    """Resolve a user from a mention (<@id>), raw user/client ID, or cached username."""
+    s = str(raw).strip()
+    cleaned = s.strip("<@!>").strip()
+    if cleaned.isdigit():
+        uid = int(cleaned)
+        u = bot.get_user(uid)
+        if u is not None:
+            return u
+        try:
+            return await bot.fetch_user(uid)
+        except Exception:
+            return None
+    # Try matching cached user by name / display_name
+    low = s.lower()
+    for u in bot.users:
+        if u.name.lower() == low or u.display_name.lower() == low:
+            return u
+    return None
+
+
+def _parse_numeric_id(raw: Optional[str]) -> Optional[int]:
+    if not raw:
+        return None
+    digits = "".join(ch for ch in str(raw) if ch.isdigit())
+    return int(digits) if len(digits) >= 15 else None
+
+
 class TimeSelect(Select):
 
     def __init__(self, user, db_path, author):
@@ -685,10 +713,21 @@ class NoPrefix(commands.Cog):
 
 
 
-    @_np.command(name="add", help="Add user to no-prefix (e.g. np add @user lifetime or np add @user 1m)")
+    @_np.command(name="add", help="Add user to no-prefix by @mention or User ID (e.g. np add <@user|ID> [lifetime|1m|...])")
     @commands.check(is_owner_or_staff)
-    async def np_add(self, ctx, user: discord.User, duration: Optional[str] = None):
+    async def np_add(self, ctx, user: str, duration: Optional[str] = None):
         """Grant no-prefix access so the user can run commands without > or /."""
+        target = await _resolve_user(self.client, user)
+        if target is None:
+            return await ctx.reply(
+                embed=discord.Embed(
+                    title="User Not Found",
+                    description=f"Could not find a Discord user for `{user}`.\nPass a valid **@mention** or **User ID**.",
+                    color=0xFF0000,
+                ),
+                mention_author=False,
+            )
+        user = target
         # If duration is provided directly (e.g. np add @user 1m / lifetime), grant immediately!
         if duration:
             code = duration.strip().lower()
@@ -772,12 +811,49 @@ class NoPrefix(commands.Cog):
 
 
 
-    @_np.command(name="remove", help="Remove user from no-prefix")
-
+    @_np.command(name="remove", help="Remove user from no-prefix by @mention or User ID")
     @commands.check(is_owner_or_staff)
+    async def np_remove(self, ctx, user: str):
+        target = await _resolve_user(self.client, user)
+        uid = target.id if target else _parse_numeric_id(user)
+        if not uid:
+            return await ctx.reply(
+                embed=discord.Embed(
+                    title="User Not Found",
+                    description=f"Could not resolve `{user}`. Pass a valid **@mention** or **User ID**.",
+                    color=0xFF0000,
+                ),
+                mention_author=False,
+            )
+        user_label = f"{target.mention} (`{uid}`)" if target else f"<@{uid}> (`{uid}`)"
+        async with aiosqlite.connect(self.db_path) as db:
+            async with db.execute("SELECT id FROM np WHERE id = ?", (uid,)) as cursor:
+                result = await cursor.fetchone()
+            if not result:
+                return await ctx.reply(
+                    embed=discord.Embed(
+                        title="Not Found",
+                        description=f"{user_label} is not in the No-Prefix list.",
+                        color=0xFF0000,
+                    ),
+                    mention_author=False,
+                )
+            await db.execute("DELETE FROM np WHERE id = ?", (uid,))
+            await db.commit()
 
-    async def np_remove(self, ctx, user: discord.User):
+        if hasattr(self.client, "_np_cache"):
+            self.client._np_cache.discard(uid)
+            self.client._np_cache_time = 0.0
 
+        await ctx.reply(
+            embed=discord.Embed(
+                title="🗑️ Removed from No-Prefix",
+                description=f"{user_label} can no longer run prefixless commands.\n**Removed By:** {ctx.author.mention}",
+                color=0xE74C3C,
+            ),
+            mention_author=False,
+        )
+        return
         async with aiosqlite.connect("db/np.db") as db:
 
             async with db.execute(
@@ -903,14 +979,56 @@ class NoPrefix(commands.Cog):
 
 
     @_np.command(
-
-        name="status", help="Check if a user is in the No Prefix list and show details."
-
+        name="status", help="Check if a user (by @mention or User ID) is in the No Prefix list."
     )
-
     @commands.check(is_owner_or_staff)
+    async def np_status(self, ctx, user: str):
+        target = await _resolve_user(self.client, user)
+        uid = target.id if target else _parse_numeric_id(user)
+        if not uid:
+            return await ctx.reply(
+                embed=discord.Embed(
+                    title="User Not Found",
+                    description=f"Could not resolve `{user}`. Pass a valid **@mention** or **User ID**.",
+                    color=0xFF0000,
+                ),
+                mention_author=False,
+            )
+        user_label = f"{target.mention} (`{uid}`)" if target else f"<@{uid}> (`{uid}`)"
+        async with aiosqlite.connect(self.db_path) as db:
+            async with db.execute(
+                "SELECT id, expiry_time FROM np WHERE id = ?", (uid,)
+            ) as cursor:
+                result = await cursor.fetchone()
 
-    async def np_status(self, ctx, user: discord.User):
+        if not result:
+            return await ctx.reply(
+                embed=discord.Embed(
+                    title="No-Prefix Status",
+                    description=f"{user_label} is **not** in the No-Prefix list.",
+                    color=0xE74C3C,
+                ),
+                mention_author=False,
+            )
+
+        _, expires = result
+        if expires and expires != "Null":
+            try:
+                expire_time = datetime.fromisoformat(expires)
+                exp_text = f"<t:{int(expire_time.timestamp())}:F> (<t:{int(expire_time.timestamp())}:R>)"
+            except ValueError:
+                exp_text = str(expires)
+        else:
+            exp_text = "**Lifetime**"
+
+        return await ctx.reply(
+            embed=discord.Embed(
+                title="✅ No-Prefix Status",
+                description=f"**User:** {user_label}\n**Expires:** {exp_text}",
+                color=0x2ECC71,
+            ),
+            mention_author=False,
+        )
 
         async with aiosqlite.connect("db/np.db") as db:
 
