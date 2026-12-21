@@ -1,0 +1,426 @@
+/**
+ * ╔══════════════════════════════════════════════════════════════════╗
+ * ║                                                                  ║
+ * ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
+ * ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
+ * ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
+ * ║                                                                  ║
+ * ║           © 2026 Nylia Devs — All Rights Reserved               ║
+ * ║                                                                  ║
+ * ║   discord  ──  https://discord.gg/avrox                      ║
+ * ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
+ * ║   github   ──  https://github.com/RayExo                        ║
+ * ║                                                                  ║
+ * ╚══════════════════════════════════════════════════════════════════╝
+ */
+
+export interface BotInfo {
+  name: string;
+  id: number | null;
+  guilds: number;
+  users: number;
+  commands: number;
+  latency: string;
+}
+
+export interface BotStatus {
+  user: string;
+  id: number | null;
+  latency: number;
+  guild_count: number;
+  user_count: number;
+  shards: number | null;
+}
+
+export interface GuildSummary {
+  id: number;
+  name: string;
+  icon_url: string | null;
+  owner_id: number;
+  member_count: number;
+}
+
+export interface GuildDetails {
+  id: number;
+  name: string;
+  icon: string | null;
+  owner_id: number;
+  member_count: number;
+  role_count: number;
+  channel_count: number;
+}
+
+export interface PrefixConfig {
+  guild_id: number;
+  prefix: string;
+}
+
+export interface AutomodConfig {
+  guild_id: number;
+  enabled: boolean;
+  punishments: Record<string, string>;
+  ignored_roles: number[];
+  ignored_channels: number[];
+  logging_channel: number | null;
+}
+
+export interface TicketCategory {
+  name: string;
+  emoji: string | null;
+  staff_roles: number[];
+  button_style?: number;
+  discord_category_id?: string | null;
+}
+
+export interface TicketEmbed {
+  title: string | null;
+  description: string | null;
+  color?: number | null;
+  image_url?: string | null;
+  thumbnail_url?: string | null;
+}
+
+export interface TicketConfig {
+  guild_id: string;
+  panel_channel: string | null;
+  panel_message: string | null;
+  logging_channel?: string | null;
+  closed_category?: string | null;
+  panel_type?: string;
+  embed: TicketEmbed;
+  categories: TicketCategory[];
+  staff_roles: number[];
+  open_ticket_count: number;
+}
+
+export interface LevelingEmbedStyle {
+  color: string;
+  thumbnail: boolean;
+  image: string | null;
+}
+
+export interface LevelingConfig {
+  guild_id: number;
+  enabled: boolean;
+  xp_per_message: number;
+  cooldown: number;
+  level_up_channel: number | null;
+  embed_style: LevelingEmbedStyle;
+}
+
+export interface LoggingConfig {
+  guild_id: number;
+  log_enabled: Record<string, boolean>;
+  log_channels: Record<string, number>;
+  ignore_channels: number[];
+  ignore_roles: number[];
+  ignore_users: number[];
+  auto_delete_duration: number | null;
+}
+
+// Update Request Types
+export interface PrefixUpdate {
+  prefix: string;
+}
+
+export interface AutomodUpdate {
+  enabled?: boolean;
+  punishments?: Record<string, string>;
+  ignored_roles?: number[];
+  ignored_channels?: number[];
+  logging_channel?: number;
+}
+
+export interface LevelingUpdate {
+  enabled?: boolean;
+  xp_per_message?: number;
+  cooldown?: number;
+  level_up_channel?: number;
+  embed_color?: string;
+}
+
+export interface LoggingUpdate {
+  log_enabled?: Record<string, boolean>;
+  log_channels?: Record<string, number>;
+}
+
+export interface LeaderboardEntry {
+  user_id: number;
+  name: string;
+  level: number;
+  xp: number;
+}
+
+export interface DiscordChannel {
+  id: string;
+  name: string;
+  type: string;
+}
+
+export interface DiscordRole {
+  id: string;
+  name: string;
+  color: number;
+  position: number;
+}
+
+export interface TicketUpdate {
+  panel_channel?: string | null;
+  logging_channel?: string | null;
+  closed_category?: string | null;
+  panel_type?: string;
+  embed_title?: string | null;
+  embed_description?: string | null;
+  embed_color?: number | null;
+  embed_image_url?: string | null;
+  embed_thumbnail_url?: string | null;
+  categories?: TicketCategory[];
+}
+
+export interface WelcomeEmbedData {
+  message?: string | null;
+  title?: string | null;
+  description?: string | null;
+  color?: string | null;
+  footer_text?: string | null;
+  footer_icon?: string | null;
+  author_name?: string | null;
+  author_icon?: string | null;
+  thumbnail?: string | null;
+  image?: string | null;
+}
+
+export interface WelcomeConfig {
+  guild_id: number;
+  welcome_type?: string | null;
+  welcome_message?: string | null;
+  channel_id?: string | null;
+  embed_data?: WelcomeEmbedData | null;
+  auto_delete_duration?: number | null;
+}
+
+export interface WelcomeUpdate {
+  welcome_type?: string | null;
+  welcome_message?: string | null;
+  channel_id?: number | null;
+  embed_data?: WelcomeEmbedData | null;
+  auto_delete_duration?: number | null;
+}
+
+export type WhitelistPermissions = {
+  ban: boolean;
+  unban: boolean;
+  kick: boolean;
+  prune: boolean;
+  botadd: boolean;
+  serverup: boolean;
+  memup: boolean;
+  chcr: boolean;
+  chdl: boolean;
+  chup: boolean;
+  rlcr: boolean;
+  rlup: boolean;
+  rldl: boolean;
+  meneve: boolean;
+  whcr: boolean;
+  whdl: boolean;
+  whup: boolean;
+  intcr: boolean;
+  intdl: boolean;
+  emocr: boolean;
+  emodl: boolean;
+  emoup: boolean;
+  stickcr: boolean;
+  stickdl: boolean;
+  stickup: boolean;
+};
+
+export interface MemberRef {
+  id: string;
+  name: string;
+  avatar_url?: string | null;
+}
+
+export interface WhitelistUser {
+  user_id: string;
+  name?: string | null;
+  avatar_url?: string | null;
+  permissions: Partial<WhitelistPermissions> & Record<string, boolean>;
+}
+
+export interface WhitelistRoleEntry {
+  role_id: string;
+  name?: string | null;
+  color?: string | null;
+  permissions: Partial<WhitelistPermissions> & Record<string, boolean>;
+}
+
+export interface AuditEntry {
+  action: string;
+  action_label: string;
+  executor_id?: string | null;
+  executor_name?: string | null;
+  target?: string | null;
+  reason?: string | null;
+  created_at?: string | null;
+}
+
+export interface AntiNukeConfig {
+  guild_id: number;
+  status: boolean;
+  whitelisted_users?: string[];
+  whitelist?: WhitelistUser[];
+  whitelisted_roles?: WhitelistRoleEntry[];
+  extra_owners?: MemberRef[];
+  guild_owner_id?: string | null;
+}
+
+export interface AntiNukeUpdate {
+  status?: boolean;
+  add_whitelist?: string;
+  remove_whitelist?: string;
+  whitelist_set?: { user_id: string; permissions: Record<string, boolean> };
+  whitelist_reset?: boolean;
+  extraowner_add?: string;
+  extraowner_remove?: string;
+  extraowner_reset?: boolean;
+  role_whitelist_add?: string;
+  role_whitelist_remove?: string;
+  role_whitelist_set?: { role_id: string; permissions: Record<string, boolean> };
+  role_whitelist_reset?: boolean;
+}
+
+export interface VerificationConfig {
+  guild_id: number;
+  verification_channel_id: string | null;
+  verified_role_id: string | null;
+  log_channel_id: string | null;
+  verification_method: string;
+  enabled: boolean;
+}
+
+export interface VerificationUpdate {
+  verification_channel_id?: string | null;
+  verified_role_id?: string | null;
+  log_channel_id?: string | null;
+  verification_method?: string | null;
+  enabled?: boolean | null;
+}
+
+export interface VanityRoleSetup {
+  vanity: string;
+  role_id: string;
+  log_channel_id: string;
+}
+
+export interface AutoRoleConfig {
+  guild_id: string;
+  bots: string[];
+  humans: string[];
+}
+
+export interface AutoRoleUpdate {
+  bots?: string[];
+  humans?: string[];
+}
+
+export interface AdminNodeStatus {
+  name: string;
+  status: string;
+  load: string;
+  icon: string;
+}
+
+export interface AdminStats {
+  total_users: string;
+  active_servers: string;
+  api_latency: string;
+  db_size: string;
+  nodes: AdminNodeStatus[];
+}
+
+export interface AdminConfig {
+  maintenance_mode: boolean;
+  global_notification: string | null;
+}
+
+export interface AdminConfigUpdate {
+  maintenance_mode?: boolean;
+  global_notification?: string | null;
+}
+
+export interface ChannelLockStatus {
+  id: string;
+  name: string;
+  locked: boolean;
+}
+
+export interface ModerationState {
+  guild_id: string;
+  channels: ChannelLockStatus[];
+  locked_count: number;
+  unlocked_count: number;
+}
+
+export interface LavalinkNodeStats {
+  players: number;
+  playing: number;
+  uptime: number;
+  memory_used: number;
+  memory_allocated: number;
+  cpu_cores: number;
+  cpu_lavalink_load: number;
+}
+
+export interface LavalinkGuildPlayer {
+  connected: boolean;
+  channel_id?: string | null;
+  channel?: string | null;
+  track?: string | null;
+  author?: string | null;
+  volume: number;
+  paused: boolean;
+  queue_length: number;
+}
+
+export interface LavalinkStatus {
+  configured: boolean;
+  connected: boolean;
+  node?: string | null;
+  ping_ms?: number | null;
+  stats?: LavalinkNodeStats | null;
+  guild_player?: LavalinkGuildPlayer | null;
+}
+
+export interface GuildStats {
+  guild_id: string;
+  name: string;
+  owner_id?: string | null;
+  member_count: number;
+  bots: number;
+  humans: number;
+  text_channels: number;
+  voice_channels: number;
+  categories: number;
+  role_count: number;
+  boost_level: number;
+  boost_count: number;
+  created_at?: string | null;
+  bot_guilds: number;
+  bot_users: number;
+  bot_commands: number;
+  bot_latency_ms: number;
+  bot_uptime_seconds: number;
+}
+
+export interface SecurityStatus {
+  guild_id: string;
+  antinuke_enabled: boolean;
+  antinuke_whitelist_count: number;
+  antinuke_extraowner_count: number;
+  automod_enabled: boolean;
+  automod_rules: string[];
+  verification_enabled: boolean;
+  logging_events: string[];
+  score: number;
+}

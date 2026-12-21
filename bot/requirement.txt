@@ -1,0 +1,193 @@
+🚀 ZEINX Bot — Complete Run & Hosting Guide
+
+IMPORTANT
+
+Bot is currently online on your PC (task-2000). Everything below explains how to run it manually, host it 24/7, and host the dashboard.
+
+✅ Part 1 — Run the Bot Manually on Your PC
+Step 1 — Open Terminal (PowerShell or CMD)
+
+Press Win + R, type powershell, hit Enter.
+
+Step 2 — Navigate to the Bot Folder
+powershell
+cd "C:\Users\USER\Downloads\ZyroX-CV2-AIO-With-Dashboard-LOW-DISK-FIXED\bot"
+Step 3 — Install Python Requirements (first time only)
+powershell
+pip install -r requirements.txt
+Step 4 — Start the Bot
+powershell
+python CodeX.py
+
+NOTE
+
+The bot will print the AVROX logo and show Loaded & Online! when it connects successfully. Keep the window open — closing it stops the bot.
+
+Step 5 — Run Dashboard (separate terminal window)
+powershell
+cd "C:\Users\USER\Downloads\ZyroX-CV2-AIO-With-Dashboard-LOW-DISK-FIXED\dashboard"
+node .\node_modules\next\dist\bin\next start
+
+Dashboard is then at: http://localhost:3000
+
+🌐 Part 2 — Host 24/7 on Pterodactyl (VPS/Panel)
+
+Pterodactyl is what your bot is already built for (see the comment in CodeX.py).
+
+What you need:
+A VPS (Virtual Private Server) — cheap options: Hostinger
+, Hetzner
+, Contabo
+Pterodactyl Panel installed on the VPS or use a free panel host like:
+Bloom.host
+ (paid, great)
+Foxomy
+ (free tier)
+WrenchPacks
+ (free tier)
+Steps on Pterodactyl:
+
+1. Create a new Server on the panel
+— Egg: Python (generic Python egg or "Discord Bot" egg)
+— Startup command: python CodeX.py
+— Python version: 3.11+
+
+2. Upload your bot files
+— Go to the File Manager tab
+— Upload the entire bot/ folder
+— OR use the panel's SFTP to transfer files
+
+3. Set Environment Variables
+In the panel go to Startup tab and add:
+
+TOKEN = MTU1NzAzNjYzNTg3...  (your bot token)
+API_PORT = 8000
+API_ENABLED = true
+OWNER_IDS = 1529950916856381444
+PREFIX = >
+
+4. Install requirements
+Open the Console tab and run:
+
+pip install -r requirements.txt
+
+5. Start the server
+Click Start — your bot will go online permanently.
+
+🐧 Part 3 — Host on Linux VPS (Direct, No Panel)
+
+If you have a raw Ubuntu/Debian VPS:
+
+bash
+# 1. Connect via SSH
+ssh root@YOUR_VPS_IP
+# 2. Install Python & git
+apt update && apt install python3 python3-pip git -y
+# 3. Upload bot files (from your PC using SCP)
+# Run this on YOUR PC:
+scp -r "C:\Users\USER\Downloads\ZyroX-CV2-AIO-With-Dashboard-LOW-DISK-FIXED\bot" root@YOUR_VPS_IP:/home/bot/
+# 4. On the VPS - install requirements
+cd /home/bot
+pip3 install -r requirements.txt
+# 5. Run bot permanently with screen (survives logout)
+apt install screen -y
+screen -S zeinx
+python3 CodeX.py
+# Press Ctrl+A then D to detach (bot keeps running)
+# 6. Re-attach to bot console anytime:
+screen -r zeinx
+
+TIP
+
+Use PM2 instead of screen for automatic restarts:
+
+bash
+npm install -g pm2
+pm2 start CodeX.py --interpreter python3 --name zeinx-bot
+pm2 save
+pm2 startup
+🌍 Part 4 — Host Dashboard (Next.js) on a Web Host
+Option A — Vercel (FREE, Easiest) ⭐ Recommended
+Create account at vercel.com
+Install Vercel CLI on your PC:
+powershell
+npm install -g vercel
+Go to dashboard folder and deploy:
+powershell
+cd "C:\Users\USER\Downloads\ZyroX-CV2-AIO-With-Dashboard-LOW-DISK-FIXED\dashboard"
+vercel
+Follow prompts — Vercel gives you a free .vercel.app domain
+Set environment variables in Vercel dashboard:
+NEXT_PUBLIC_API_URL = https://YOUR_BOT_API_URL (from Cloudflare tunnel or VPS IP)
+NEXTAUTH_SECRET = any random string
+DISCORD_CLIENT_ID = your bot's Application ID
+DISCORD_CLIENT_SECRET = from Discord Developer Portal
+Option B — Netlify (FREE)
+Build the dashboard:
+powershell
+cd dashboard
+pnpm run build
+Go to netlify.com
+ → New site → Drag & drop the .next folder
+Or use Netlify CLI:
+powershell
+npm install -g netlify-cli
+netlify deploy --prod
+Option C — Your Own VPS (with nginx)
+bash
+# On VPS:
+cd /home/dashboard
+npm install
+npm run build
+# Install PM2 for keeping it alive
+npm install -g pm2
+pm2 start npm --name "zeinx-dash" -- start
+pm2 save
+# Install nginx
+apt install nginx -y
+# Add reverse proxy config for port 3000
+🔗 Part 5 — Connect Bot API to Dashboard (Important!)
+
+Your bot runs a FastAPI server on port 8000. The dashboard talks to it.
+
+If hosting both on same VPS:
+
+In dashboard/.env:
+
+NEXT_PUBLIC_API_URL=http://localhost:8000
+If bot is on Pterodactyl and dashboard on Vercel:
+
+Your bot already has Cloudflare Tunnel support built-in (utils/tunnel.py).
+
+Go to dash.cloudflare.com
+ → Zero Trust → Tunnels
+Create a tunnel → copy the token
+Paste token in bot/.env:
+CF_TUNNEL_TOKEN=eyJhIjoixxxxxx....
+Cloudflare gives you a permanent URL like https://zeinx-api.yourdomain.com
+Set that URL in your dashboard env:
+NEXT_PUBLIC_API_URL=https://zeinx-api.yourdomain.com
+📋 Quick Reference — All Start Commands
+Service	Command
+Bot (Windows)	cd bot && python CodeX.py
+Bot (Linux/VPS)	python3 CodeX.py
+Dashboard (Dev)	cd dashboard && pnpm run dev
+Dashboard (Prod)	cd dashboard && node ./node_modules/next/dist/bin/next start
+Deploy Dashboard	cd dashboard && vercel --prod
+🆓 Free Hosting Services Summary
+Service	What For	Free Tier
+Vercel
+	Dashboard (Next.js)	✅ Unlimited
+Netlify
+	Dashboard (Next.js)	✅ 100GB bandwidth
+Foxomy
+	Bot (Pterodactyl)	✅ Limited RAM
+WrenchPacks
+	Bot (Pterodactyl)	✅ Python support
+Railway
+	Bot + Dashboard	✅ $5 credit/month
+Render
+	Bot (Python)	✅ Spins down after idle
+Cloudflare Tunnel
+	API Tunneling	✅ Free forever
+    
