@@ -303,29 +303,19 @@ class TimeSelect(Select):
 
 
 
-        embed = CV2Embed(
-
-            description=f"**Added Global No Prefix**:\n{ZHUMAN} User: **{self.user.mention}**\n{MENTION} User Mention: {self.user.mention}\n{ZYROXSYS} User ID: {self.user.id}\n\n__**Additional Info**__:\n{ZYROXHAMMER} Added By: **{self.author.display_name}**\n{TIME} Expiry Time: {expiry_text}\n{BOOST} Timestamp: {expiry_timestamp}",
-
-            color=0xFF0000,
-
+        embed = discord.Embed(
+            title="✅ Added Global No-Prefix",
+            description=(
+                f"**User:** {self.user.mention} (`{self.user.id}`)\n"
+                f"**Added By:** {self.author.mention}\n"
+                f"**Expiry Time:** {expiry_text}\n"
+                f"**Timestamp:** {expiry_timestamp}\n\n"
+                f"*This user can now run commands without `>` or `/`.*"
+            ),
+            color=0x2ECC71,
         )
-
-        embed.set_author(
-
-            name="Added No Prefix",
-
-            icon_url="https://cdn.discordapp.com/icons/1166303696263585852/eeb00b2cf541438e88cdf842394c5b30.png?size=1024",
-
-        )
-
-        embed.set_footer(
-
-            text="DM will be sent to the user in case No prefix is expired."
-
-        )
-
-        await interaction.response.edit_message(view=embed)
+        embed.set_footer(text="DM will be sent to the user when No-Prefix expires.")
+        await interaction.response.edit_message(embed=embed, view=None)
 
 
 
@@ -695,61 +685,90 @@ class NoPrefix(commands.Cog):
 
 
 
-    @_np.command(name="add", help="Add user to no-prefix with time options")
-
+    @_np.command(name="add", help="Add user to no-prefix (e.g. np add @user lifetime or np add @user 1m)")
     @commands.check(is_owner_or_staff)
-
-    async def np_add(self, ctx, user: discord.User):
-
-        async with aiosqlite.connect(self.db_path) as db:
-
-            async with db.execute(
-
-                "SELECT id FROM np WHERE id = ?", (user.id,)
-
-            ) as cursor:
-
-                result = await cursor.fetchone()
-
-            if result:
-
-                embed = CV2Embed(
-
-                    description=f"**{user}** is Already in No prefix list\n\n **Requested By**: [{ctx.author.display_name}](https://discord.com/users/{ctx.author.id})\n",
-
-                    color=0xFF0000,
-
+    async def np_add(self, ctx, user: discord.User, duration: Optional[str] = None):
+        """Grant no-prefix access so the user can run commands without > or /."""
+        # If duration is provided directly (e.g. np add @user 1m / lifetime), grant immediately!
+        if duration:
+            code = duration.strip().lower()
+            aliases = {
+                "perm": "lifetime", "permanent": "lifetime", "forever": "lifetime",
+                "30d": "1m", "90d": "3m", "120d": "4m", "180d": "6m", "365d": "1y",
+                "7d": "1w", "21d": "3w",
+            }
+            code = aliases.get(code, code)
+            duration_mapping = {
+                "10m": timedelta(minutes=10),
+                "1w": timedelta(weeks=1),
+                "3w": timedelta(weeks=3),
+                "1m": timedelta(days=30),
+                "3m": timedelta(days=90),
+                "4m": timedelta(days=120),
+                "6m": timedelta(days=180),
+                "1y": timedelta(days=365),
+                "3y": timedelta(days=365 * 3),
+                "lifetime": None,
+            }
+            if code not in duration_mapping:
+                return await ctx.reply(
+                    embed=discord.Embed(
+                        title="Invalid Duration",
+                        description="Use one of: `10m`, `1w`, `3w`, `1m`, `3m`, `4m`, `6m`, `1y`, `3y`, `lifetime`",
+                        color=0xFF0000,
+                    ),
+                    mention_author=False,
+                )
+            if not can_grant_duration(ctx.author.id, code):
+                return await ctx.reply(
+                    embed=discord.Embed(
+                        title="Permission Denied",
+                        description="Your team tier does not allow granting this duration.",
+                        color=0xFF0000,
+                    ),
+                    mention_author=False,
                 )
 
-                embed.set_author(name="Error")
+            expiry_time = None if code == "lifetime" else datetime.utcnow() + duration_mapping[code]
+            expiry_str = None if expiry_time is None else expiry_time.isoformat()
 
-                await ctx.reply(view=embed)
+            async with aiosqlite.connect(self.db_path) as db:
+                await db.execute(
+                    "INSERT OR REPLACE INTO np (id, expiry_time) VALUES (?, ?)",
+                    (user.id, expiry_str),
+                )
+                await db.commit()
 
-                return
+            if hasattr(self.client, "_np_cache"):
+                self.client._np_cache.add(user.id)
+                self.client._np_cache_time = 0.0
 
+            exp_label = "**Lifetime**" if expiry_time is None else f"<t:{int(expiry_time.timestamp())}:F> (<t:{int(expiry_time.timestamp())}:R>)"
+            return await ctx.reply(
+                embed=discord.Embed(
+                    title="✅ No-Prefix Enabled",
+                    description=(
+                        f"{user.mention} (`{user.id}`) can now run commands **without any prefix** (`>` or `/`)!\n\n"
+                        f"**Duration:** `{code}`\n"
+                        f"**Expires:** {exp_label}\n"
+                        f"**Added By:** {ctx.author.mention}"
+                    ),
+                    color=0x2ECC71,
+                ),
+                mention_author=False,
+            )
 
-
+        # Otherwise show a reliable standard Embed + View dropdown
         view = TimeSelectView(user, self.db_path, ctx.author)
-
-        from discord.ui import ActionRow
-
-
-
-        embed = CV2Embed(
-
-            title="Select No Prefix Duration",
-
-            description="**Choose the duration for how long no-prefix should be enabled for this user:**",
-
-            color=0xFF0000,
-
+        embed = discord.Embed(
+            title="Select No-Prefix Duration",
+            description=(
+                f"Choose how long **{user.mention}** (`{user.id}`) can run commands **without a prefix** (`>` or `/`).\n\n"
+                f"*Tip: You can also run `{ctx.prefix}np add {user.mention} lifetime` directly.*"
+            ),
+            color=0x5865F2,
         )
-
-        for item in view.children:
-
-            embed.children[0].add_item(ActionRow(item))
-
-        await ctx.reply(view=embed)
+        await ctx.reply(embed=embed, view=view, mention_author=False)
 
 
 
