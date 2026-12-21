@@ -26,47 +26,44 @@ from utils.config import BRAND_NAME
 # MODULE DATA — (label, emoji_str, short_desc, [cog_names])
 # emoji_str can be custom <:name:id> or unicode — both safe
 # ============================================================
-MODULE_DATA = [
-    # ── Main Features ──
-    ("Security",        "<:zSafe:1584646158989402192>",       "Antinuke & protection system",         ["Antinuke", "Whitelist", "Unwhitelist", "antinuke", "anti_wl", "anti_unwl"]),
-    ("Automoderation",  "<:zbot:1584646059588845710>",        "AutoMod, antilink, anticaps & spam",   ["Automod", "AntiSpam", "AntiCaps", "AntiLink", "AntiInvite", "AntiMassMention", "AntiEmojiSpam", "automod"]),
-    ("Utility",         "<:zwrench:1584646215109320764>",     "Helpful server utility commands",      ["General", "Timer", "QR", "encryption", "Minecraft", "general", "calc", "snipe", "qr", "timer", "mc", "minecraft", "Toolbox", "Todo"]),
-    ("Music",           "<:zmusic:1584646113514889338>",      "High-quality voice music playback",    ["Music", "music", "Playlist"]),
-    ("Autoreact",       "<:zwifi:1584646210415763679>",       "Autoreact & autoresponder rules",      ["AutoResponder", "AutoReaction", "autoresponder", "autoreact", "react"]),
-    ("Moderation",      "<:zsowrd:1584646175674339491>",      "Moderator tools & punishments",        ["Moderation", "Ban", "Unban", "Mute", "Unmute", "Lock", "Unlock", "Hide", "Unhide", "Kick", "Warn", "Role", "moderation", "ban", "unban", "kick", "lock", "unlock", "hide", "unhide", "warn", "role", "timeout", "nickname"]),
-    ("Autorole",        "<:zpeople:1584646134041673900>",     "Autorole & InVC auto role assignment", ["Autorole", "autorole", "Invc"]),
-    ("Fun",             "<:zrocket:1584646153943785565>",     "Fun, roleplay & social commands",      ["Fun", "fun", "image", "imagine", "ExtraFun"]),
-    ("Games",           "<:games:1584645740892922058>",       "Games & interactive activities",       ["Games", "blackjack", "slots"]),
-    ("Ignore",          "<:zban:1584646054899621980>",        "Ignore channels & user management",   ["ignore", "Ignore"]),
-    ("Server",          "<:zwifi:1584646210415763679>",       "Server stats, info & tools",           ["server", "Server", "general", "stats"]),
-    ("Voice",           "<:zunmute:1584646197228863599>",     "Voice channel moderation",             ["Voice", "voice"]),
-    ("Welcomer",        "<:zseed:1584646164332941372>",       "Custom welcome & farewell greetings",  ["welcome", "Welcomer", "FastGreet", "fastgreet", "greet2"]),
-    ("Giveaway",        "<:ztada:1584646182930747544>",       "Giveaway host & management",           ["Giveaway", "giveaway"]),
-    ("Ticket",          "<:zticket:1584646187863113860>",     "Interactive ticket support system",    ["Ticket", "ticket"]),
-    ("InviteTracker",   "<:zpeople:1584646134041673900>",     "Invite tracking & leaderboard",        ["inviteTracker", "tracking"]),
-    # ── Extra Features ──
-    ("Logging",         "<:zcast:1584646064206778492>",       "Advanced server event logging",        ["Logging", "logging"]),
-    ("Vanityroles",     "<:starr:1584646011563933816>",       "Vanity status & custom role rewards",  ["VanityRoles", "vanityroles", "vanity"]),
-    ("Counting",        "<:zcounting:1584646079842877513>",   "Counting channel mini-game",           ["counting", "Counting"]),
-    ("VoiceMaster",     "<:zyrox_system:1584646277285814312>","Join-to-Create dynamic voice",         ["JoinToCreate", "j2c"]),
-    ("AI",              "<:zai:1584646040693244047>",         "AI chat & smart responses",            ["AI", "ai"]),
-    ("Booster",         "<:boost:1584645657669410897>",       "Boost rewards & perks system",         ["booster", "Booster"]),
-    ("Leveling",        "<:zlevelup:1584646094955221134>",    "XP leveling & rank system",            ["Leveling", "leveling"]),
-    ("Sticky",          "<:zpin:1584646139028967638>",        "Sticky messages & pinned content",     ["sticky", "stickymessage"]),
-    ("Verification",    "<:zyroxthunder:1584646241130913894>","Member verification system",           ["verification", "verify", "Verification"]),
-    ("Encryption",      "<:lock:1584642207174885447>",        "Message & data encryption tools",     ["encryption", "Encryption"]),
-    ("Minecraft",       "<:zmc:1584646099518357554>",         "Minecraft server integration",        ["mc", "minecraft", "Minecraft"]),
-    ("JoinDM",          "<:zmsg:1584646108922257499>",        "Send DMs to new members on join",     ["joindm", "dms"]),
-    ("Birthday",        "<:zcircle:1584646070879780955>",     "Birthday tracking & announcements",   ["Birthday", "birth"]),
-    ("CustomRole",      "<:zcircle:1584646070879780955>",     "Custom server role management",       ["customrole", "Customrole"]),
-    ("Permit",          "<:king:1584642187168186428>",        "Staff permission & extra owner",      ["Extraowner", "extraown", "owner", "owner2"]),
-    ("ReactionRoles",   "<:starr:1584646011563933816>",       "Self-assignable reaction roles",      ["ReactionRoles", "reactionroles"]),
-    ("AutoMod",         "<:mod:1584642226385064058>",         "Manual automod config commands",      ["automod", "filters"]),
-    ("General",         "<:zwrench:1584646215109320764>",     "General bot & server commands",       ["general", "General", "afk", "status", "emergency"]),
-    ("Premium",         "💎",                                "User & Server Premium + License Keys",  ["Premium", "premium", "NoPrefix"]),
-    ("Social",          "💞",                                "Ship, Marry, Profile, Confession",      ["Ship", "Marry", "Profile", "Confession", "Starboard", "ship", "marry"]),
-    ("EmojiSync",       "✨",                                "Sync local icons to Application Emojis",["EmojiSyncCmd", "emojisync"]),
+MAIN_MODULES = [
+    ("Security",       "<:zSafe:1584646158989402192>",       "Antinuke, Whitelist & Emergency",     ["Antinuke", "Whitelist", "Unwhitelist", "Extraowner", "Emergency", "Nightmode"]),
+    ("Automoderation", "<:zbot:1584646059588845710>",        "AutoMod, AntiSpam, AntiLink & Caps",  ["Automod", "Blacklist", "Block", "Ignore"]),
+    ("Moderation",     "<:zsowrd:1584646175674339491>",      "Ban, Kick, Mute, Warn, Jail & Role",  ["Moderation", "Ban", "Unban", "Kick", "Mute", "Unmute", "Warn", "Lock", "Unlock", "Hide", "Unhide", "Jail", "Message", "TopCheck", "Snipe", "Nickname"]),
+    ("Music",          "<:zmusic:1584646113514889338>",      "Music playback, Filters & Playlists", ["Music", "FilterCog", "Playlist"]),
+    ("Utility",        "<:zwrench:1584646215109320764>",     "General, Embed, QR, Steal & Tools",   ["General", "Embed", "QR", "Steal", "Timer", "TranslateCog", "calculator", "afk", "Toolbox", "Todo"]),
+    ("Server",         "<:zwifi:1584646210415763679>",       "Stats, Extra, Media, Status & Roles", ["Stats", "Extra", "Media", "Status", "Messages", "Messagespack", "Role", "Branding"]),
+    ("Roles",          "<:starr:1584646011563933816>",       "Autorole, CustomRole, InVC & React",  ["AutoRole", "Customrole", "Invcrole", "ReactionRoles"]),
+    ("Voice",          "<:zunmute:1584646197228863599>",     "Voice channel moderation & J2C",      ["Voice", "JoinToCreate"]),
+    ("Welcomer",       "<:zseed:1584646164332941372>",       "Welcome, FastGreet & JoinDM",         ["Welcomer", "FastGreet", "joindm"]),
+    ("Giveaway",       "<:ztada:1584646182930747544>",       "Host, reroll & end giveaways",        ["Giveaway"]),
+    ("Ticket",         "<:zticket:1584646187863113860>",     "Interactive ticket support system",   ["Ticket System"]),
+    ("Logging",        "<:zcast:1584646064206778492>",       "Advanced server event logging",       ["Logging"]),
+    ("Autoreact",      "<:zrocket:1584646153943785565>",     "AutoReact & AutoResponder rules",     ["AutoReaction", "AutoResponder"]),
+    ("Leveling",       "<:zlevelup:1584646094955221134>",    "XP, ranks, rewards & leaderboard",    ["Leveling"]),
+    ("Verification",   "<:zyroxthunder:1584646241130913894>","Member verification system",          ["Verification"]),
+    ("AI",             "<:zai:1584646040693244047>",         "AI chat & image generation",          ["AI", "AiStuffCog", "ImageCommands"]),
+    ("Fun",            "<:zrocket:1584646153943785565>",     "Fun, memes, jokes, ship & nitro",     ["Fun", "ExtraFun", "Nitro"]),
+    ("Games",          "<:games:1584645740892922058>",       "Mini-games, Blackjack & Slots",       ["Games", "Blackjack", "Slots"]),
 ]
+
+EXTRA_MODULES = [
+    ("Premium",        "💎",                                 "User & Server Premium + Keys",        ["Premium"]),
+    ("NoPrefix",       "<:king:1584642187168186428>",        "No-Prefix, Team & Owner tools",       ["NoPrefix", "Owner", "Global", "Badges", "StaffDMCog", "EmojiSyncCmd"]),
+    ("Social",         "💞",                                 "Ship, Marry, Profile & Confessions",  ["Ship", "Marry", "Profile", "Confession"]),
+    ("Starboard",      "⭐",                                 "Highlight top starred messages",      ["Starboard"]),
+    ("InviteTracker",  "<:zpeople:1584646134041673900>",     "Invite tracking & leaderboard",       ["Tracking"]),
+    ("Vanityroles",    "<:starr:1584646011563933816>",       "Vanity status role rewards",          ["VanityRoles"]),
+    ("Counting",       "<:zcounting:1584646079842877513>",   "Counting channel mini-game",          ["Counting"]),
+    ("Booster",        "<:boost:1584645657669410897>",       "Booster perks & custom roles",        ["Booster"]),
+    ("Sticky",         "<:zpin:1584646139028967638>",        "Sticky pinned channel messages",      ["StickyMessage"]),
+    ("Encryption",     "<:lock:1584642207174885447>",        "Encrypt & decrypt messages",          ["encryption"]),
+    ("Minecraft",      "<:zmc:1584646099518357554>",         "Minecraft server status & info",      ["Minecraft"]),
+    ("Birthday",       "<:zcircle:1584646070879780955>",     "Birthday tracking & wishes",          ["Birthdays"]),
+    ("Notify",         "<:zmsg:1584646108922257499>",        "YouTube & social notifications",      ["NotifCommands", "Youtube"]),
+]
+
+MODULE_DATA = MAIN_MODULES + EXTRA_MODULES
 
 
 THUMBNAIL_URL = "https://cdn.discordapp.com/embed/avatars/0.png"
@@ -227,37 +224,33 @@ def _parse_emoji(emoji_str: str) -> Optional[discord.PartialEmoji]:
 
 
 class HelpSelect(ui.Select):
-    def __init__(self, help_view):
+    def __init__(self, help_view, modules_list, placeholder: str, row: int, include_home: bool = False):
         self.help_view = help_view
-        options = [
-            discord.SelectOption(
-                label="Home",
-                emoji="🏠",
-                description="Return to the main help dashboard",
-                value="home"
+        options = []
+        if include_home:
+            options.append(
+                discord.SelectOption(
+                    label="Home",
+                    emoji="🏠",
+                    description="Return to the main help dashboard",
+                    value="home",
+                )
             )
-        ]
-        # Build ONE option per unique module name (avoid duplicates)
-        seen = set()
-        for name, emoji_str, desc, _ in MODULE_DATA:
-            if name in seen:
-                continue
-            seen.add(name)
+        for name, emoji_str, desc, _ in modules_list:
             options.append(
                 discord.SelectOption(
                     label=name,
                     emoji=_parse_emoji(emoji_str),
                     description=desc[:50],
-                    value=name
+                    value=name,
                 )
             )
-        # Discord allows max 25 options in a select
-        options = options[:25]
         super().__init__(
-            placeholder="❯ Select Module From Here",
+            placeholder=placeholder,
             min_values=1,
             max_values=1,
-            options=options
+            options=options[:25],
+            row=row,
         )
 
     async def callback(self, interaction: discord.Interaction):
@@ -266,21 +259,21 @@ class HelpSelect(ui.Select):
                 "You must run this command to interact with it.", ephemeral=True
             )
         selected = self.values[0]
+        self.help_view.mode = "home" if selected == "home" else "module"
         self.help_view.current_module = None if selected == "home" else selected
         self.help_view.current_page = 0
-        embed = self.help_view.render_current()
-        await interaction.response.edit_message(embed=embed, view=self.help_view)
+        await interaction.response.edit_message(embed=self.help_view.render_current(), view=self.help_view)
 
 
 class HelpView(ui.View):
     CMDS_PER_PAGE = 10
 
     def __init__(self, bot, author: discord.Member, prefix: str):
-        super().__init__(timeout=180)
+        super().__init__(timeout=240)
         self.bot = bot
         self.author = author
         self.prefix = prefix
-        self.bot_id = bot.user.id if bot.user else 1557036635873615882
+        self.bot_id = bot.user.id if bot.user else 1552382272563576912
         self.invite_url = (
             f"https://discord.com/oauth2/authorize?client_id={self.bot_id}"
             "&permissions=8&scope=bot%20applications.commands"
@@ -288,11 +281,14 @@ class HelpView(ui.View):
         self.support_url = os.getenv("SUPPORT_SERVER", "https://discord.gg/avrox")
         self.website_url = os.getenv("WEBSITE_URL", "")
         self.total_cmds = len(set(bot.walk_commands()))
+        self.total_top_cmds = len(set(bot.commands))
         self.total_slash = len(bot.tree.get_commands())
+        self.mode: str = "home"  # "home" | "module" | "slash"
         self.current_module: Optional[str] = None
         self.current_page: int = 0
         self.total_pages: int = 1
-        self.add_item(HelpSelect(self))
+        self.add_item(HelpSelect(self, MAIN_MODULES, "❯ Main Categories (Security, Mod, Music, Utility...)", row=0, include_home=True))
+        self.add_item(HelpSelect(self, EXTRA_MODULES, "❯ Extra, Premium, Social & Tools", row=1, include_home=False))
         self._update_nav_buttons()
 
     def _get_module_commands(self, module_name: str):
@@ -306,81 +302,87 @@ class HelpView(ui.View):
         seen_cmds = set()
         for cog_name in all_cog_names:
             cog = self.bot.get_cog(cog_name)
+            if not cog:
+                # Case-insensitive fallback
+                cog = next((c for n, c in self.bot.cogs.items() if n.lower() == cog_name.lower()), None)
             if cog:
-                for cmd in cog.get_commands():
-                    if not cmd.hidden and cmd.name not in seen_cmds:
-                        seen_cmds.add(cmd.name)
+                for cmd in cog.walk_commands():
+                    qname = cmd.qualified_name.lower()
+                    if not cmd.hidden and qname not in seen_cmds:
+                        seen_cmds.add(qname)
                         commands_list.append(cmd)
-        commands_list.sort(key=lambda c: c.name)
+        commands_list.sort(key=lambda c: c.qualified_name)
         return mod_entries[0], commands_list
 
+    def _get_slash_commands(self):
+        cmds = list(self.bot.tree.get_commands())
+        cmds.sort(key=lambda c: c.name)
+        return cmds
+
     def _update_nav_buttons(self):
-        if self.current_module is None:
+        if self.mode == "home":
             self.total_pages = 1
             self.current_page = 0
+        elif self.mode == "slash":
+            cmds = self._get_slash_commands()
+            self.total_pages = max(1, (len(cmds) + self.CMDS_PER_PAGE - 1) // self.CMDS_PER_PAGE)
+            self.current_page = max(0, min(self.current_page, self.total_pages - 1))
         else:
-            _, cmds = self._get_module_commands(self.current_module)
+            _, cmds = self._get_module_commands(self.current_module or "")
             self.total_pages = max(1, (len(cmds) + self.CMDS_PER_PAGE - 1) // self.CMDS_PER_PAGE)
             self.current_page = max(0, min(self.current_page, self.total_pages - 1))
         for item in self.children:
             if isinstance(item, ui.Button):
                 if item.custom_id == "help_prev":
-                    item.disabled = self.current_module is None or self.current_page <= 0
+                    item.disabled = self.mode == "home" or self.current_page <= 0
                 elif item.custom_id == "help_next":
-                    item.disabled = self.current_module is None or self.current_page >= self.total_pages - 1
+                    item.disabled = self.mode == "home" or self.current_page >= self.total_pages - 1
                 elif item.custom_id == "help_home":
-                    item.disabled = self.current_module is None
+                    item.disabled = self.mode == "home"
 
     def render_current(self) -> discord.Embed:
         self._update_nav_buttons()
-        if self.current_module is None:
-            return self.get_home_embed()
-        return self.get_module_embed(self.current_module, self.current_page)
+        if self.mode == "slash":
+            return self.get_slash_embed(self.current_page)
+        if self.mode == "module" and self.current_module:
+            return self.get_module_embed(self.current_module, self.current_page)
+        return self.get_home_embed()
 
-    @ui.button(label="◀ Prev", style=discord.ButtonStyle.secondary, custom_id="help_prev", row=1)
+    @ui.button(label="◀ Prev", style=discord.ButtonStyle.secondary, custom_id="help_prev", row=2)
     async def prev_page(self, interaction: discord.Interaction, button: ui.Button):
         if interaction.user.id != self.author.id:
             return await interaction.response.send_message("Run your own `/help` to navigate.", ephemeral=True)
         self.current_page = max(0, self.current_page - 1)
         await interaction.response.edit_message(embed=self.render_current(), view=self)
 
-    @ui.button(label="🏠 Home", style=discord.ButtonStyle.primary, custom_id="help_home", row=1)
+    @ui.button(label="🏠 Home", style=discord.ButtonStyle.primary, custom_id="help_home", row=2)
     async def go_home(self, interaction: discord.Interaction, button: ui.Button):
         if interaction.user.id != self.author.id:
             return await interaction.response.send_message("Run your own `/help` to navigate.", ephemeral=True)
+        self.mode = "home"
         self.current_module = None
         self.current_page = 0
         await interaction.response.edit_message(embed=self.render_current(), view=self)
 
-    @ui.button(label="Next ▶", style=discord.ButtonStyle.secondary, custom_id="help_next", row=1)
+    @ui.button(label="Next ▶", style=discord.ButtonStyle.secondary, custom_id="help_next", row=2)
     async def next_page(self, interaction: discord.Interaction, button: ui.Button):
         if interaction.user.id != self.author.id:
             return await interaction.response.send_message("Run your own `/help` to navigate.", ephemeral=True)
         self.current_page = min(self.total_pages - 1, self.current_page + 1)
         await interaction.response.edit_message(embed=self.render_current(), view=self)
 
+    @ui.button(label="⚡ Slash Commands", style=discord.ButtonStyle.success, custom_id="help_slash", row=2)
+    async def show_slash(self, interaction: discord.Interaction, button: ui.Button):
+        if interaction.user.id != self.author.id:
+            return await interaction.response.send_message("Run your own `/help` to navigate.", ephemeral=True)
+        self.mode = "slash"
+        self.current_module = None
+        self.current_page = 0
+        await interaction.response.edit_message(embed=self.render_current(), view=self)
+
     def get_home_embed(self) -> discord.Embed:
-        main_lines = []
-        extra_lines = []
-        main_modules = [
-            "Security", "Automoderation", "Utility", "Music", "Autoreact",
-            "Moderation", "Autorole", "Fun", "Games", "Ignore", "Server",
-            "Voice", "Welcomer", "Giveaway", "Ticket", "InviteTracker"
-        ]
-        extra_modules = [
-            "Logging", "Vanityroles", "Counting", "VoiceMaster", "AI",
-            "Booster", "Leveling", "Sticky", "Verification", "Encryption",
-            "Minecraft", "JoinDM", "Birthday", "CustomRole", "Premium", "Social"
-        ]
-        seen = set()
-        for name, emoji_str, _, _ in MODULE_DATA:
-            if name in seen:
-                continue
-            seen.add(name)
-            if name in main_modules:
-                main_lines.append(f"> {emoji_str} `»` **{name}**")
-            elif name in extra_modules:
-                extra_lines.append(f"> {emoji_str} `»` **{name}** ✨")
+        main_lines = [f"> {emoji_str} `»` **{name}**" for name, emoji_str, _, _ in MAIN_MODULES]
+        extra_lines = [f"> {emoji_str} `»` **{name}**" for name, emoji_str, _, _ in EXTRA_MODULES]
 
         links = f"[**Invite Me**]({self.invite_url}) | [**Support Server**]({self.support_url})"
         if self.website_url:
@@ -389,23 +391,23 @@ class HelpView(ui.View):
         desc = (
             f"All-in-One multipurpose bot with **Antinuke, Music, Automod, Premium & Dashboard**\n\n"
             f"> **Quick Start:** `{self.prefix}antinuke enable` or `/help`\n"
-            f"> **Server Prefix:** `{self.prefix}` • **Slash:** `/` • **No-Prefix:** Enabled for Team & Premium\n"
-            f"> **Total Commands:** `{self.total_cmds}` prefix • `{self.total_slash}` slash\n\n"
-            f"**〔🌟〕Main Features**\n"
+            f"> **Prefix:** `{self.prefix}` • **Slash:** `/` • **No-Prefix:** Team & Premium\n"
+            f"> **Total Commands:** `{self.total_cmds}` (incl. subcommands) • `{self.total_top_cmds}` top-level • `{self.total_slash}` slash\n\n"
+            f"**〔🌟〕Main Categories**\n"
             f"{chr(10).join(main_lines)}\n\n"
-            f"**〔⚡〕Extra & Premium Features**\n"
+            f"**〔⚡〕Extra, Premium & Tools**\n"
             f"{chr(10).join(extra_lines)}\n\n"
             f"↗ **Links**\n{links}"
         )
         embed = discord.Embed(
             title=f"Hey, I'm {BRAND_NAME}™",
             description=desc,
-            color=0x5865F2
+            color=0x5865F2,
         )
         bot_user = self.bot.user
         thumb = bot_user.display_avatar.url if bot_user else THUMBNAIL_URL
         embed.set_thumbnail(url=thumb)
-        embed.set_footer(text=f"Powered By {BRAND_NAME} Development™ • Select a category below to browse pages")
+        embed.set_footer(text=f"Powered By {BRAND_NAME} Development™ • Use the dropdowns below to browse every command")
         return embed
 
     def get_module_embed(self, module_name: str, page: int = 0) -> discord.Embed:
@@ -419,10 +421,11 @@ class HelpView(ui.View):
         start = page * self.CMDS_PER_PAGE
         page_cmds = commands_list[start:start + self.CMDS_PER_PAGE]
 
+        # NOTE: Discord does NOT render custom <:name:id> emojis inside embed.title.
+        # Put the custom icon inside embed.description so it always renders!
         embed = discord.Embed(
-            title=f"{emoji_str}  {name} Module",
-            description=f"*{desc}*\n\n",
-            color=0x5865F2
+            description=f"## {emoji_str} {name} Module\n*{desc}*\n\n",
+            color=0x5865F2,
         )
         bot_user = self.bot.user
         thumb = bot_user.display_avatar.url if bot_user else THUMBNAIL_URL
@@ -432,22 +435,52 @@ class HelpView(ui.View):
             lines = []
             for cmd in page_cmds:
                 one_liner = clean_command_desc(cmd)
-                is_hybrid = isinstance(cmd, commands.HybridCommand) or isinstance(cmd, commands.HybridGroup)
-                tag = f"`/{cmd.qualified_name}` • `{self.prefix}{cmd.qualified_name}`" if is_hybrid else f"`{self.prefix}{cmd.qualified_name}`"
-                lines.append(f"> {tag} — {one_liner}")
+                is_hybrid = isinstance(cmd, (commands.HybridCommand, commands.HybridGroup))
+                is_sub = cmd.parent is not None
+                prefix_badge = "`/` " if is_hybrid else ""
+                indent = "↳ " if is_sub else ""
+                lines.append(f"> {indent}{prefix_badge}`{self.prefix}{cmd.qualified_name}` — {one_liner}")
             embed.add_field(
-                name=f"Commands ({start + 1}–{start + len(page_cmds)} of {len(commands_list)})",
-                value="\n".join(lines),
+                name=f"Commands & Subcommands ({start + 1}–{start + len(page_cmds)} of {len(commands_list)})",
+                value="\n".join(lines)[:1024],
                 inline=False,
             )
         else:
-            embed.description += (
-                f"> Type `{self.prefix}{name.lower()}` or `/{name.lower()}` to view subcommands and options."
-            )
+            embed.description += f"> No commands loaded for **{name}**."
 
         embed.set_footer(
             text=f"{BRAND_NAME} Help • Page {page + 1}/{total_pages} • Use {self.prefix}help <command> for details"
         )
+        return embed
+
+    def get_slash_embed(self, page: int = 0) -> discord.Embed:
+        cmds = self._get_slash_commands()
+        total_pages = max(1, (len(cmds) + self.CMDS_PER_PAGE - 1) // self.CMDS_PER_PAGE)
+        page = max(0, min(page, total_pages - 1))
+        start = page * self.CMDS_PER_PAGE
+        page_cmds = cmds[start:start + self.CMDS_PER_PAGE]
+
+        lines = []
+        for c in page_cmds:
+            d = (c.description or "Run this slash command.").strip()
+            if len(d) > 65:
+                d = d[:62] + "…"
+            lines.append(f"> `/{c.name}` — {d}")
+
+        embed = discord.Embed(
+            description=(
+                f"## ⚡ Active Slash Commands ({len(cmds)}/100)\n"
+                "*Discord limits global top-level slash commands to **100** per bot. "
+                "All other commands & subcommands work with prefix (`>`) and No-Prefix!*"
+            ),
+            color=0x2ECC71,
+        )
+        embed.add_field(
+            name=f"Slash Commands ({start + 1}–{start + len(page_cmds)} of {len(cmds)})",
+            value="\n".join(lines)[:1024] if lines else "None synced.",
+            inline=False,
+        )
+        embed.set_footer(text=f"{BRAND_NAME} Help • Slash Page {page + 1}/{total_pages}")
         return embed
 
 
