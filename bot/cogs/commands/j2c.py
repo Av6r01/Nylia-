@@ -179,7 +179,7 @@ class JoinToCreate(commands.Cog):
                             except:
                                 pass
                         
-                        if msg:
+                        if msg and msg.author.id == self.bot.user.id:
                             view = ControlPanelView(self, guild)
                             await msg.edit(view=view, embed=None, content=None)
                         else:
@@ -306,25 +306,29 @@ class JoinToCreate(commands.Cog):
                 }
                 await self.save_private_channel(vc.id, member.guild.id, self.private_channels[vc.id])
                 
-                # Send private interface to the newly created temp VC's own text chat
-                # Mention the owner outside and in the upper area above the embed
+                # Send VoiceMaster Interface directly to the temp VC text chat
                 try:
-                    vc_view = ControlPanelView(self, member.guild)
-                    await vc.send(f"{member.mention} **Welcome to your temporary voice channel!**\nUse the controls below to manage your private VC:")
+                    vc_view = ControlPanelView(self, member.guild, owner_mention=member.mention)
                     await vc.send(view=vc_view)
                 except Exception as ex:
                     print(f"Could not send J2C control panel to temp VC chat: {ex}")
             finally:
                 self.creating_vc.discard(member.id)
-            
+
+        # Prevent blocked users from joining a private VC
+        if after.channel and after.channel.id in self.private_channels:
+            if (
+                after.channel.id in self.blocked_users
+                and member.id in self.blocked_users[after.channel.id]
+            ):
+                try:
+                    await member.move_to(None, reason="Blocked from this private VC")
+                except Exception:
+                    pass
+                return
+
         # User left a private channel
         if before.channel and before.channel.id in self.private_channels:
-            # Check if user was blocked
-            if (before.channel.id in self.blocked_users and 
-                member.id in self.blocked_users[before.channel.id]):
-                await member.move_to(None)
-                return
-                
             # Check if channel is empty
             if len(before.channel.members) == 0:
                 try:
@@ -354,62 +358,207 @@ class JoinToCreate(commands.Cog):
         except:
             pass
 
+class RenameVCModal(ui.Modal, title="Rename Voice Channel"):
+    def __init__(self, vc: discord.VoiceChannel):
+        super().__init__()
+        self.vc = vc
+        self.new_name = ui.TextInput(
+            label="New Channel Name",
+            placeholder="Enter a name for your voice channel",
+            default=vc.name[:100],
+            max_length=100,
+        )
+        self.add_item(self.new_name)
+
+    async def on_submit(self, interaction: discord.Interaction):
+        name = self.new_name.value.strip()[:100]
+        if not name:
+            return await interaction.response.send_message("Name cannot be empty.", ephemeral=True)
+        try:
+            await self.vc.edit(name=name)
+            await interaction.response.send_message(f"Renamed your voice channel to **{name}**!", ephemeral=True)
+        except Exception as e:
+            await interaction.response.send_message(f"Failed to rename: {e}", ephemeral=True)
+
+
+class ManageAccessSelect(ui.Select):
+    def __init__(self, parent_view, vc: discord.VoiceChannel):
+        self.parent_view = parent_view
+        self.vc = vc
+        options = [
+            SelectOption(label="Invite / Permit User", value="invite", emoji="📩", description="Allow & invite a user to your VC"),
+            SelectOption(label="Kick User", value="kick", emoji="👢", description="Disconnect a user from your VC"),
+            SelectOption(label="Block User", value="block", emoji="🚫", description="Block a user from joining"),
+            SelectOption(label="Unblock User", value="unblock", emoji="✅", description="Unblock a previously blocked user"),
+            SelectOption(label="Transfer Ownership", value="transfer", emoji="🔁", description="Transfer VC owner role to someone else"),
+            SelectOption(label="Delete Channel", value="delete", emoji="🗑️", description="Delete this temporary voice channel"),
+        ]
+        super().__init__(placeholder="Select member access action…", options=options, min_values=1, max_values=1)
+
+    async def callback(self, interaction: discord.Interaction):
+        action = self.values[0]
+        if action == "invite":
+            await self.parent_view.invite_user(interaction)
+        elif action == "kick":
+            await self.parent_view.kick_user(interaction)
+        elif action == "block":
+            await self.parent_view.block(interaction)
+        elif action == "unblock":
+            await self.parent_view.unblock(interaction)
+        elif action == "transfer":
+            await self.parent_view.transfer(interaction)
+        elif action == "delete":
+            await self.parent_view.delete_vc(interaction)
+
+
 class ControlPanelView(LayoutView):
-    def __init__(self, cog, guild):
+    def __init__(self, cog, guild, owner_mention: Optional[str] = None):
         super().__init__(timeout=None)
         self.cog = cog
-        
-        desc = (
-            "Click the buttons below to customize and control your private voice channel.\n\n"
-            "• **LIMIT** — Set maximum user limit (0 for unlimited)\n"
-            "• **PRIVACY** — Lock or unlock your channel\n"
-            "• **THREAD** — Create an attached text thread\n"
-            "• **UNTRUST** — Remove trusted users\n"
-            "• **INVITE** — Send an invite to a friend\n"
-            "• **KICK** — Disconnect someone from your VC\n"
-            "• **REGION** — Change voice region\n"
-            "• **UNBLOCK** — Unblock a previously blocked user\n"
-            "• **CLAIM** — Claim an abandoned voice channel\n"
-            "• **TRANSFER** — Transfer ownership to someone else\n"
-            "• **DELETE** — Delete your private voice channel\n"
-            "• **BLOCK** — Block a user from joining your channel"
+
+        who = owner_mention or "there"
+        header = (
+            f"### VoiceMaster Interface\n"
+            f"Welcome to your voice channel, {who}\n"
+            f"Use the buttons below to control your voice channel."
+        )
+        usage = (
+            "**Button Usage**\n"
+            "🔒 → **Lock** the voice channel\n"
+            "🔓 → **Unlock** the voice channel\n"
+            "🙈 → **Ghost** the voice channel\n"
+            "👁️ → **Reveal** the voice channel\n"
+            "👑 → **Claim** the voice channel\n"
+            "🎛️ → **Manage** member access\n"
+            "🏷️ → **Rename** the voice channel\n"
+            "ℹ️ → **View** channel information\n"
+            "➕ → **Increase** the user limit\n"
+            "➖ → **Decrease** the user limit"
         )
         container = build_container(
-            TextDisplay("**J2C System**"),
+            TextDisplay(header),
             Separator(visible=True),
-            TextDisplay(desc)
+            TextDisplay(usage),
         )
         self.add_item(container)
 
-        b_limit = ui.Button(label="LIMIT", style=discord.ButtonStyle.blurple, custom_id="j2c:limit", emoji="<:limit:1584642192230846464>")
-        b_limit.callback = self.set_limit
-        b_privacy = ui.Button(label="PRIVACY", style=discord.ButtonStyle.blurple, custom_id="j2c:privacy", emoji="<:lock:1584642207174885447>")
-        b_privacy.callback = self.toggle_privacy
-        b_thread = ui.Button(label="THREAD", style=discord.ButtonStyle.blurple, custom_id="j2c:thread", emoji="<:thread:1584642308949807127>")
-        b_thread.callback = self.create_thread
-        b_untrust = ui.Button(label="UNTRUST", style=discord.ButtonStyle.green, custom_id="j2c:untrust", emoji="<:cross:1584642130377310228>")
-        b_untrust.callback = self.untrust
-        b_invite = ui.Button(label="INVITE", style=discord.ButtonStyle.green, custom_id="j2c:invite", emoji="<:invite:1584642177496129626>")
-        b_invite.callback = self.invite_user
-        b_kick = ui.Button(label="KICK", style=discord.ButtonStyle.green, custom_id="j2c:kick", emoji="<:kick:1584642182218780822>")
-        b_kick.callback = self.kick_user
-        b_region = ui.Button(label="REGION", style=discord.ButtonStyle.green, custom_id="j2c:region", emoji="<:region:1584642246198689793>")
-        b_region.callback = self.set_region
-        b_unblock = ui.Button(label="UNBLOCK", style=discord.ButtonStyle.red, custom_id="j2c:unblock", emoji="<:unlock:1584642337416413198>")
-        b_unblock.callback = self.unblock
-        b_claim = ui.Button(label="CLAIM", style=discord.ButtonStyle.red, custom_id="j2c:claim", emoji="<:claim:1584642114426503430>")
+        # Row 1: Lock, Unlock, Ghost, Reveal, Claim (icon-only secondary buttons matching screenshot)
+        b_lock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:lock", emoji="🔒")
+        b_lock.callback = self.lock_vc
+        b_unlock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:unlock", emoji="🔓")
+        b_unlock.callback = self.unlock_vc
+        b_ghost = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:ghost", emoji="🙈")
+        b_ghost.callback = self.ghost_vc
+        b_reveal = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:reveal", emoji="👁️")
+        b_reveal.callback = self.reveal_vc
+        b_claim = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:claim", emoji="👑")
         b_claim.callback = self.claim
-        b_transfer = ui.Button(label="TRANSFER", style=discord.ButtonStyle.red, custom_id="j2c:transfer", emoji="<:transfer:1584642328054861977>")
-        b_transfer.callback = self.transfer
-        b_delete = ui.Button(label="DELETE", style=discord.ButtonStyle.red, custom_id="j2c:delete", emoji="<:delete:1584642141253013707>")
-        b_delete.callback = self.delete_vc
-        b_block = ui.Button(label="BLOCK", style=discord.ButtonStyle.danger, custom_id="j2c:block", emoji="<:block:1584642084885893224>")
-        b_block.callback = self.block
 
-        self.add_item(ActionRow(b_limit, b_privacy, b_thread))
-        self.add_item(ActionRow(b_untrust, b_invite, b_kick, b_region))
-        self.add_item(ActionRow(b_unblock, b_claim, b_transfer, b_delete))
-        self.add_item(ActionRow(b_block))
+        # Row 2: Manage, Rename, Info, Increase, Decrease
+        b_manage = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:manage", emoji="🎛️")
+        b_manage.callback = self.manage_access
+        b_rename = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:rename", emoji="🏷️")
+        b_rename.callback = self.rename_vc
+        b_info = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:info", emoji="ℹ️")
+        b_info.callback = self.view_info
+        b_inc = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:inc", emoji="➕")
+        b_inc.callback = self.increase_limit
+        b_dec = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:dec", emoji="➖")
+        b_dec.callback = self.decrease_limit
+
+        self.add_item(ActionRow(b_lock, b_unlock, b_ghost, b_reveal, b_claim))
+        self.add_item(ActionRow(b_manage, b_rename, b_info, b_inc, b_dec))
+
+    async def lock_vc(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        await vc.set_permissions(interaction.guild.default_role, connect=False)
+        self.cog.private_channels[vc.id]["is_locked"] = True
+        await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
+        await interaction.response.send_message("🔒 Your voice channel is now **locked**.", ephemeral=True)
+
+    async def unlock_vc(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        await vc.set_permissions(interaction.guild.default_role, connect=True)
+        self.cog.private_channels[vc.id]["is_locked"] = False
+        await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
+        await interaction.response.send_message("🔓 Your voice channel is now **unlocked**.", ephemeral=True)
+
+    async def ghost_vc(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        await vc.set_permissions(interaction.guild.default_role, view_channel=False)
+        await interaction.response.send_message("🙈 Your voice channel is now **hidden (ghosted)**.", ephemeral=True)
+
+    async def reveal_vc(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        await vc.set_permissions(interaction.guild.default_role, view_channel=True)
+        await interaction.response.send_message("👁️ Your voice channel is now **visible**.", ephemeral=True)
+
+    async def manage_access(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        v = ui.View(timeout=60)
+        v.add_item(ManageAccessSelect(self, vc))
+        await interaction.response.send_message("🎛️ **Manage Member Access** — pick an action:", view=v, ephemeral=True)
+
+    async def rename_vc(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        await interaction.response.send_modal(RenameVCModal(vc))
+
+    async def view_info(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            if interaction.user.voice and interaction.user.voice.channel and interaction.user.voice.channel.id in self.cog.private_channels:
+                vc = interaction.user.voice.channel
+            else:
+                return await interaction.response.send_message("You are not in or owning a private VC!", ephemeral=True)
+        data = self.cog.private_channels.get(vc.id, {})
+        owner_id = data.get("owner")
+        locked = "Locked 🔒" if data.get("is_locked") else "Unlocked 🔓"
+        lim = vc.user_limit if vc.user_limit else "Unlimited"
+        embed = discord.Embed(
+            title=f"ℹ️ {vc.name}",
+            description=(
+                f"**Owner:** <@{owner_id}>\n"
+                f"**Status:** {locked}\n"
+                f"**Members:** `{len(vc.members)}` / `{lim}`\n"
+                f"**Bitrate:** `{vc.bitrate // 1000} kbps`\n"
+                f"**Blocked Users:** `{len(self.cog.blocked_users.get(vc.id, []))}`"
+            ),
+            color=0x2B2D31,
+        )
+        await interaction.response.send_message(embed=embed, ephemeral=True)
+
+    async def increase_limit(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        new_lim = min(99, (vc.user_limit or 0) + 1)
+        await vc.edit(user_limit=new_lim)
+        self.cog.private_channels[vc.id]["limit"] = new_lim
+        await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
+        await interaction.response.send_message(f"➕ User limit increased to **`{new_lim}`**.", ephemeral=True)
+
+    async def decrease_limit(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        new_lim = max(0, (vc.user_limit or 0) - 1)
+        await vc.edit(user_limit=new_lim)
+        self.cog.private_channels[vc.id]["limit"] = new_lim
+        await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
+        label = "Unlimited" if new_lim == 0 else str(new_lim)
+        await interaction.response.send_message(f"➖ User limit decreased to **`{label}`**.", ephemeral=True)
     
     async def get_owned_vc(self, interaction: discord.Interaction) -> Optional[discord.VoiceChannel]:
         # 1. If clicked inside a private voice channel owned by the user

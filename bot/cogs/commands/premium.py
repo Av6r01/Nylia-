@@ -273,9 +273,9 @@ class Premium(commands.Cog):
             )
         await ctx.send(embed=embed)
 
-    @premium.command(name="add", help="Grant user premium by @mention or User/Client ID (Owner/Team only).")
-    @app_commands.describe(user="User @mention or User/Client ID", duration="e.g. 30d, 12h, 3m, 1y, lifetime", tier="Tier name (default: Pro)")
-    async def premium_add(self, ctx: commands.Context, user: str, duration: str = "30d", tier: str = "Pro"):
+    @premium.command(name="add", help="Grant user premium by @mention or User/Client ID (default: lifetime).")
+    @app_commands.describe(user="User @mention or User/Client ID", duration="Default: lifetime (or 30d, 12h, 3m, 1y)", tier="Tier name (default: Pro)")
+    async def premium_add(self, ctx: commands.Context, user: str, duration: str = "lifetime", tier: str = "Pro"):
         if not self._is_manager(ctx.author.id):
             return await ctx.send("Only bot owners or team members can grant premium.", ephemeral=True)
         resolved = await _resolve_user(self.bot, user)
@@ -317,16 +317,16 @@ class Premium(commands.Cog):
             color=0xE74C3C,
         ))
 
-    @premium.command(name="addserver", help="Grant server premium by Server ID (or current server).")
-    @app_commands.describe(guild_id="Server ID (or duration like 30d for current server)", duration="e.g. 30d, 3m, 1y, lifetime", tier="Tier name (default: Pro)")
-    async def premium_addserver(self, ctx: commands.Context, guild_id: Optional[str] = None, duration: str = "30d", tier: str = "Pro"):
+    @premium.command(name="addserver", help="Grant server premium by Server ID (default: lifetime).")
+    @app_commands.describe(guild_id="Server ID (or duration like 30d for current server)", duration="Default: lifetime (or 30d, 3m, 1y)", tier="Tier name (default: Pro)")
+    async def premium_addserver(self, ctx: commands.Context, guild_id: Optional[str] = None, duration: str = "lifetime", tier: str = "Pro"):
         if not self._is_manager(ctx.author.id):
             return await ctx.send("Only bot owners or team members can grant server premium.", ephemeral=True)
 
         # Smart detection: if someone ran `/premium addserver 30d` or `lifetime` without a guild_id
         gid = _extract_id(guild_id)
         if guild_id and gid is None and _parse_duration(guild_id) is not None:
-            tier = duration if duration != "30d" else tier
+            tier = duration if duration != "lifetime" else tier
             duration = guild_id
             gid = ctx.guild.id if ctx.guild else 0
         elif not gid:

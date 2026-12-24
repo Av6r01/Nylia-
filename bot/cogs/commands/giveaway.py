@@ -81,7 +81,10 @@ class Giveaway(commands.Cog):
         self.GiveawayEnd.start()
 
     async def cog_unload(self) -> None:
-        await self.connection.close()
+        if self.GiveawayEnd.is_running():
+            self.GiveawayEnd.cancel()
+        if getattr(self, "connection", None) is not None:
+            await self.connection.close()
 
     async def check_for_ended_giveaways(self):
         await self.cursor.execute("SELECT ends_at, guild_id, message_id, host_id, winners, prize, channel_id FROM Giveaway WHERE ends_at <= ?", (datetime.datetime.now().timestamp(),))
@@ -151,10 +154,15 @@ class Giveaway(commands.Cog):
 
     @tasks.loop(seconds=5)
     async def GiveawayEnd(self):
-        await self.cursor.execute("SELECT ends_at, guild_id, message_id, host_id, winners, prize, channel_id FROM Giveaway WHERE ends_at <= ?", (datetime.datetime.now().timestamp(),))
-        ends_raw = await self.cursor.fetchall()
-        for giveaway in ends_raw:
-            await self.end_giveaway(giveaway)
+        if getattr(self, "connection", None) is None or getattr(self, "cursor", None) is None:
+            return
+        try:
+            await self.cursor.execute("SELECT ends_at, guild_id, message_id, host_id, winners, prize, channel_id FROM Giveaway WHERE ends_at <= ?", (datetime.datetime.now().timestamp(),))
+            ends_raw = await self.cursor.fetchall()
+            for giveaway in ends_raw:
+                await self.end_giveaway(giveaway)
+        except ValueError:
+            return
 
 
 

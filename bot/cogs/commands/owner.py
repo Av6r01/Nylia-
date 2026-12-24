@@ -1518,11 +1518,25 @@ class Owner(commands.Cog):
 
 
 
-    @team_group.command(name="add", help="Add user to team: >team add <user> <owner|manager|core>")
+    @team_group.command(name="add", help="Add user to team: >team add <@user|ID> <owner|manager|core>")
 
     @commands.is_owner()
 
-    async def team_add(self, ctx: Context, user: discord.User, role: str = "core_team"):
+    async def team_add(self, ctx: Context, user: str, role: str = "core_team"):
+
+        cleaned = str(user).strip().strip("<@!>").strip()
+        target = None
+        if cleaned.isdigit():
+            uid = int(cleaned)
+            target = self.client.get_user(uid)
+            if target is None:
+                try:
+                    target = await self.client.fetch_user(uid)
+                except Exception:
+                    target = None
+        if target is None:
+            return await ctx.send("<:cross:1584642130377310228> Could not find that user. Pass a valid **@mention** or **User ID**.")
+        user = target
 
         role_norm = role.lower().strip()
 
@@ -1532,7 +1546,7 @@ class Owner(commands.Cog):
 
             tier_name = "Core Team (Max 1 Month No-Prefix)"
 
-        elif role_norm in ("manager", "mgr"):
+        elif role_norm in ("manager", "mgr", "dev", "developer"):
 
             role_norm = "manager"
 
@@ -1628,7 +1642,7 @@ class Owner(commands.Cog):
 
         embed = discord.Embed(
 
-            title="<:guard:1584642166683074683> ZEINX Team Hierarchy & Permissions",
+            title=f"<:guard:1584642166683074683> {BRAND_NAME} Team Hierarchy & Permissions",
 
             color=0x5865F2,
 

@@ -27,7 +27,8 @@ from typing import Optional
 from utils.Tools import blacklist_check, ignore_check
 from utils.config import BRAND_NAME, OWNER_IDS, BOT_OWNER_IDS
 
-TEAM_DB_PATH = "bot/db/team.db"
+from pathlib import Path
+TEAM_DB_PATH = str(Path(__file__).resolve().parents[2] / "db" / "team.db")
 
 def analyze_codebase(path="."):
     py_files = 0
@@ -63,15 +64,15 @@ def get_real_team_data():
                 rows = cur.execute("SELECT user_id, role FROM team_members").fetchall()
                 for uid, role in rows:
                     r = role.lower().strip()
-                    if r in ("owner",):
+                    if r in ("owner", "bot_owner"):
                         if uid not in owners:
                             owners.append(uid)
-                    elif r in ("manager", "developer", "dev"):
-                        managers.append((uid, role))
+                    elif r in ("manager", "mgr", "developer", "dev"):
+                        managers.append((uid, role.replace("_", " ").title()))
                     elif r in ("core", "core_team", "coreteam"):
-                        core_team.append((uid, role))
+                        core_team.append((uid, role.replace("_", " ").title()))
                     elif r in ("bug_hunter", "bughunter", "hunter"):
-                        bug_hunters.append((uid, role))
+                        bug_hunters.append((uid, role.replace("_", " ").title()))
         except Exception:
             pass
 
