@@ -182,7 +182,7 @@ export default function DocsPage() {
                   The Nylia Engine utilizes a decentralized event stream processing model. When a Discord event is received, it is instantly routed to the nearest edge cluster.
                 </p>
                 <div className="bg-black/40 p-6 rounded-2xl border border-white/5 font-mono text-sm text-red-500 mb-8">
-                  $ zeinx initialize --cluster-shard [neural_07] --mode enterprise
+                  $ nylia initialize --cluster-shard [neural_07] --mode enterprise
                 </div>
              </div>
           </div>
