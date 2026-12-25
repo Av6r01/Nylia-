@@ -61,6 +61,87 @@ class SelfRolePanelView(discord.ui.View):
             self.add_item(SelfRoleButton(role))
 
 
+class RRPanelModal(discord.ui.Modal, title="Create Self-Role Panel"):
+    panel_title = discord.ui.TextInput(label="Panel Title", placeholder="Self Roles", max_length=100, required=True)
+    panel_desc = discord.ui.TextInput(
+        label="Description",
+        style=discord.TextStyle.paragraph,
+        placeholder="React below to pick your roles!",
+        max_length=1500,
+        required=True,
+    )
+    panel_color = discord.ui.TextInput(label="Hex Color (optional)", placeholder="#5865F2", max_length=7, required=False)
+    panel_image = discord.ui.TextInput(label="Image / Banner URL (optional)", placeholder="https://...", max_length=300, required=False)
+
+    def __init__(self, bot, target_channel: discord.TextChannel, prefix: str):
+        super().__init__()
+        self.bot = bot
+        self.target_channel = target_channel
+        self.prefix = prefix
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        color_val = 0x5865F2
+        raw_c = self.panel_color.value.strip().lstrip("#")
+        if raw_c:
+            try:
+                color_val = int(raw_c, 16)
+            except ValueError:
+                pass
+
+        embed = discord.Embed(
+            title=self.panel_title.value.strip(),
+            description=self.panel_desc.value.strip(),
+            color=color_val,
+        )
+        img_url = self.panel_image.value.strip()
+        if img_url.startswith("http"):
+            embed.set_image(url=img_url)
+        embed.set_footer(text=f"{BRAND_NAME} Self Roles • React below to claim your role")
+
+        msg = None
+        ch = self.target_channel
+        if ch.permissions_for(interaction.guild.me).manage_webhooks:
+            try:
+                hooks = await ch.webhooks()
+                wh = next((h for h in hooks if h.name == BRAND_NAME and h.token), None)
+                if not wh:
+                    wh = await ch.create_webhook(name=BRAND_NAME, reason="Self-role webhook panel")
+                avatar_url = self.bot.user.display_avatar.url if self.bot.user else None
+                msg = await wh.send(embed=embed, username=BRAND_NAME, avatar_url=avatar_url, wait=True)
+            except (discord.Forbidden, discord.HTTPException):
+                msg = None
+
+        if msg is None:
+            msg = await ch.send(embed=embed)
+
+        await interaction.followup.send(
+            f"{TICK} Self-role panel posted in {ch.mention}!\n"
+            f"**Message ID:** `{msg.id}`\n"
+            f"Add reaction roles:\n`{self.prefix}createrr {ch.mention} {msg.id} <emoji> <@role>`",
+            ephemeral=True,
+        )
+
+
+class RRPanelLauncherView(discord.ui.View):
+    def __init__(self, bot, author_id: int, target_channel: discord.TextChannel, prefix: str):
+        super().__init__(timeout=120)
+        self.bot = bot
+        self.author_id = author_id
+        self.target_channel = target_channel
+        self.prefix = prefix
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != self.author_id:
+            await interaction.response.send_message("Only the command requester can use this builder.", ephemeral=True)
+            return False
+        return True
+
+    @discord.ui.button(label="Open Panel Builder", style=discord.ButtonStyle.primary, emoji="📝")
+    async def open_modal(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_modal(RRPanelModal(self.bot, self.target_channel, self.prefix))
+
+
 class ReactionRoles(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -174,12 +255,22 @@ class ReactionRoles(commands.Cog):
     @commands.command(
         name="rrpanel",
         aliases=["whrr", "selfrolepanel"],
-        help="Send a clean webhook-backed Reaction Role / Self-Role panel.",
-        usage="rrpanel [#channel] <Title | Description>",
+        help="Open an interactive modal box to create a webhook-backed Self-Role panel (or pass Title | Description).",
+        usage="rrpanel [#channel] [Title | Description]",
     )
     @commands.has_permissions(manage_roles=True)
-    async def rrpanel(self, ctx: Context, channel: Optional[discord.TextChannel] = None, *, content: str):
+    async def rrpanel(self, ctx: Context, channel: Optional[discord.TextChannel] = None, *, content: Optional[str] = None):
         target_ch = channel or ctx.channel
+        if not content:
+            return await ctx.reply(
+                embed=discord.Embed(
+                    title="📝 Self-Role Panel Builder",
+                    description=f"Click **Open Panel Builder** below to customize **Title**, **Description**, **Color**, and **Image URL** for {target_ch.mention}.",
+                    color=0x5865F2,
+                ),
+                view=RRPanelLauncherView(self.bot, ctx.author.id, target_ch, ctx.clean_prefix),
+                mention_author=False,
+            )
         if "|" in content:
             title, desc = [part.strip() for part in content.split("|", 1)]
         else:

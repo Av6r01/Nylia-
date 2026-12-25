@@ -138,24 +138,84 @@ class BrandingView(ui.View):
         return True
 
     # Row 1: Avatar, Banner, Nickname, Bio (Secondary)
-    @ui.button(label="Avatar", style=discord.ButtonStyle.secondary, row=0, custom_id="brand:avatar")
+    @ui.button(label="Avatar (URL)", style=discord.ButtonStyle.secondary, row=0, custom_id="brand:avatar")
     async def avatar_btn(self, interaction: discord.Interaction, button: ui.Button):
         await interaction.response.send_modal(AvatarModal())
 
-    @ui.button(label="Banner", style=discord.ButtonStyle.secondary, row=0, custom_id="brand:banner")
+    @ui.button(label="Upload Avatar", style=discord.ButtonStyle.success, row=0, custom_id="brand:avatar_upload")
+    async def avatar_upload_btn(self, interaction: discord.Interaction, button: ui.Button):
+        await self._wait_and_apply_upload(interaction, target="avatar")
+
+    @ui.button(label="Banner (URL)", style=discord.ButtonStyle.secondary, row=0, custom_id="brand:banner")
     async def banner_btn(self, interaction: discord.Interaction, button: ui.Button):
         await interaction.response.send_modal(BannerModal())
 
-    @ui.button(label="Nickname", style=discord.ButtonStyle.secondary, row=0, custom_id="brand:nick")
+    @ui.button(label="Upload Banner", style=discord.ButtonStyle.success, row=0, custom_id="brand:banner_upload")
+    async def banner_upload_btn(self, interaction: discord.Interaction, button: ui.Button):
+        await self._wait_and_apply_upload(interaction, target="banner")
+
+    @ui.button(label="Nickname", style=discord.ButtonStyle.secondary, row=1, custom_id="brand:nick")
     async def nick_btn(self, interaction: discord.Interaction, button: ui.Button):
         await interaction.response.send_modal(NicknameModal())
 
-    @ui.button(label="Bio", style=discord.ButtonStyle.secondary, row=0, custom_id="brand:bio")
+    @ui.button(label="Bio", style=discord.ButtonStyle.secondary, row=1, custom_id="brand:bio")
     async def bio_btn(self, interaction: discord.Interaction, button: ui.Button):
         await interaction.response.send_modal(BioModal())
 
+    async def _wait_and_apply_upload(self, interaction: discord.Interaction, target: str):
+        await interaction.response.send_message(
+            f"📤 Please upload your **{target}** image (PNG / JPG / GIF / WEBP) in this channel within **60 seconds**.",
+            ephemeral=True,
+        )
+
+        def check(m: discord.Message) -> bool:
+            return (
+                m.author.id == interaction.user.id
+                and m.channel.id == interaction.channel.id
+                and len(m.attachments) > 0
+            )
+
+        try:
+            msg = await interaction.client.wait_for("message", timeout=60.0, check=check)
+        except Exception:
+            return await interaction.followup.send(
+                f"<:cross:1584642130377310228> Timed out waiting for **{target}** image upload.", ephemeral=True
+            )
+
+        att = msg.attachments[0]
+        if att.content_type and not att.content_type.startswith("image/"):
+            return await interaction.followup.send(
+                "<:cross:1584642130377310228> Please upload a valid image file (PNG / JPG / GIF / WEBP).", ephemeral=True
+            )
+
+        try:
+            data = await att.read()
+            if target == "avatar":
+                try:
+                    await interaction.guild.me.edit(avatar=data)
+                    await interaction.followup.send("<:tick:1584642316575047690> Bot **server avatar** updated from uploaded image!", ephemeral=True)
+                except Exception:
+                    await interaction.client.user.edit(avatar=data)
+                    await interaction.followup.send("<:tick:1584642316575047690> Bot **global avatar** updated from uploaded image!", ephemeral=True)
+            else:
+                try:
+                    await interaction.guild.me.edit(banner=data)
+                    await interaction.followup.send("<:tick:1584642316575047690> Bot **server banner** updated from uploaded image!", ephemeral=True)
+                except Exception as ex:
+                    await interaction.followup.send(
+                        f"<:warning:1584642360158195892> Server banner requires Tier 2+ Server Boost: {ex}", ephemeral=True
+                    )
+            try:
+                await msg.delete()
+            except (discord.Forbidden, discord.NotFound, discord.HTTPException):
+                pass
+        except discord.HTTPException as e:
+            await interaction.followup.send(f"<:cross:1584642130377310228> Discord error: {e}", ephemeral=True)
+        except Exception as e:
+            await interaction.followup.send(f"<:cross:1584642130377310228> Upload failed: {e}", ephemeral=True)
+
     # Row 2: Name Style (Primary / Blurple)
-    @ui.button(label="Name Style", style=discord.ButtonStyle.primary, row=1, custom_id="brand:style")
+    @ui.button(label="Name Style", style=discord.ButtonStyle.primary, row=2, custom_id="brand:style")
     async def name_style_btn(self, interaction: discord.Interaction, button: ui.Button):
         curr_nick = interaction.guild.me.display_name or self.bot_name
         view = ui.View()
@@ -200,8 +260,8 @@ class Branding(commands.Cog):
 
         desc = (
             "Customize the bot's server profile.\n\n"
-            "**Avatar** — Set profile picture\n"
-            "**Banner** — Set profile banner\n"
+            "**Avatar / Upload Avatar** — Set profile picture via URL or direct image upload\n"
+            "**Banner / Upload Banner** — Set profile banner via URL or direct image upload\n"
             "**Nickname** — Set server nickname\n"
             "**Bio** — Set server profile bio\n"
             "**Name Style** — Font, effect & colors\n\n"
