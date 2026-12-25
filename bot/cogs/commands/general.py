@@ -446,3 +446,129 @@ class General(commands.Cog):
             "**[Support Server](https://discord.gg/nylia)**"
         )
         await ctx.send(view=CV2(f"{NYLIACONNECTION} {BotName} Integration Hub!", invite_text))
+
+    async def _get_or_create_webhook(self, channel: discord.TextChannel, name: Optional[str] = None) -> Optional[discord.Webhook]:
+        me = channel.guild.me
+        if not me or not channel.permissions_for(me).manage_webhooks:
+            return None
+        wh_name = name or f"{BotName} Webhook"
+        try:
+            webhooks = await channel.webhooks()
+            for wh in webhooks:
+                if wh.name == wh_name and wh.token:
+                    return wh
+            avatar_bytes = None
+            if self.bot.user:
+                try:
+                    avatar_bytes = await self.bot.user.display_avatar.read()
+                except Exception:
+                    avatar_bytes = None
+            return await channel.create_webhook(name=wh_name, avatar=avatar_bytes, reason=f"{BotName} webhook delivery")
+        except (discord.Forbidden, discord.HTTPException):
+            return None
+
+    @commands.command(
+        name="say",
+        aliases=["echo", "botmsg"],
+        help="Make the bot repeat your exact message (preserves mentions) and delete your command.",
+        usage="say <message>",
+    )
+    @blacklist_check()
+    @ignore_check()
+    @commands.has_permissions(manage_messages=True)
+    @commands.cooldown(1, 2, commands.BucketType.user)
+    async def say(self, ctx: commands.Context, *, message: str):
+        ref = ctx.message.reference if ctx.message else None
+        allow_everyone = bool(
+            ctx.guild and getattr(ctx.author, "guild_permissions", None) and ctx.author.guild_permissions.mention_everyone
+        )
+        mentions = discord.AllowedMentions(users=True, roles=True, everyone=allow_everyone, replied_user=False)
+        try:
+            if ctx.message is not None:
+                await ctx.message.delete()
+        except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+            pass
+
+        reply_target = None
+        if ref and ref.message_id:
+            try:
+                reply_target = await ctx.channel.fetch_message(ref.message_id)
+            except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                reply_target = None
+
+        if reply_target is not None:
+            await reply_target.reply(message, allowed_mentions=mentions)
+        else:
+            await ctx.channel.send(message, allowed_mentions=mentions)
+
+    @commands.command(
+        name="whsay",
+        aliases=["hooksay", "webhook"],
+        help="Send a message via webhook (deletes your command message).",
+        usage="whsay [#channel] <message>",
+    )
+    @blacklist_check()
+    @ignore_check()
+    @commands.guild_only()
+    @commands.has_permissions(manage_webhooks=True)
+    @commands.cooldown(1, 3, commands.BucketType.user)
+    async def whsay(self, ctx: commands.Context, channel: Optional[discord.TextChannel] = None, *, message: str):
+        target_ch = channel or ctx.channel
+        try:
+            if ctx.message is not None:
+                await ctx.message.delete()
+        except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+            pass
+
+        allow_everyone = bool(
+            getattr(ctx.author, "guild_permissions", None) and ctx.author.guild_permissions.mention_everyone
+        )
+        mentions = discord.AllowedMentions(users=True, roles=True, everyone=allow_everyone)
+
+        wh = await self._get_or_create_webhook(target_ch, name=f"{BotName}")
+        if wh is not None:
+            avatar_url = self.bot.user.display_avatar.url if self.bot.user else None
+            await wh.send(
+                content=message,
+                username=BotName,
+                avatar_url=avatar_url,
+                allowed_mentions=mentions,
+            )
+        else:
+            await target_ch.send(message, allowed_mentions=mentions)
+
+    @commands.command(
+        name="announce",
+        aliases=["ann", "whannounce"],
+        help="Send a clean announcement via webhook (falls back to bot send if Manage Webhooks is missing).",
+        usage="announce [#channel] <message>",
+    )
+    @blacklist_check()
+    @ignore_check()
+    @commands.guild_only()
+    @commands.has_permissions(manage_messages=True)
+    @commands.cooldown(1, 3, commands.BucketType.user)
+    async def announce(self, ctx: commands.Context, channel: Optional[discord.TextChannel] = None, *, message: str):
+        target_ch = channel or ctx.channel
+        try:
+            if ctx.message is not None:
+                await ctx.message.delete()
+        except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+            pass
+
+        embed = discord.Embed(
+            title=f"📢 {BotName} Announcement",
+            description=message,
+            color=0x5865F2,
+            timestamp=discord.utils.utcnow(),
+        )
+        if ctx.guild.icon:
+            embed.set_thumbnail(url=ctx.guild.icon.url)
+        embed.set_footer(text=f"Announced by {ctx.author}", icon_url=ctx.author.display_avatar.url)
+
+        wh = await self._get_or_create_webhook(target_ch, name=f"{BotName}")
+        if wh is not None:
+            avatar_url = self.bot.user.display_avatar.url if self.bot.user else None
+            await wh.send(embed=embed, username=BotName, avatar_url=avatar_url)
+        else:
+            await target_ch.send(embed=embed)
