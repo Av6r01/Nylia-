@@ -13,11 +13,14 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from __future__ import annotations
+import traceback
+
 from core import nylia
 from colorama import Fore, Style, init
 
 
 from .commands.help import Help
+from .commands.core import Utility, Webhooks
 from .commands.general import General
 from .commands.music import Music
 from .commands.automod import Automod
@@ -210,213 +213,49 @@ from .moderation.snipe import Snipe
 from utils.config import BotName
 
 async def setup(bot: nylia):
-  cogs_to_load = [
-        Help, General, Moderation, Automod, Welcomer, Fun, Games, Extra,
-        Voice, Owner, Customrole, afk, Embed, Media, Ignore, TicketCog, Logging,
-        Invcrole, Steal, Timer,
-        Blacklist, Block, Nightmode, Badges, Antinuke, Whitelist, 
-        Unwhitelist, Extraowner, Blackjack, Slots, Guild, Errors, Autorole2, Autorole, greet, AutoResponder,
-        Mention, AutoRole, React, AntiMemberUpdate, AntiBan, AntiBotAdd,
-        AntiChannelCreate, AntiChannelDelete, AntiChannelUpdate, AntiEveryone, AntiGuildUpdate,
-        AntiIntegration, AntiKick, AntiPrune, AntiRoleCreate, AntiRoleDelete,
-        AntiRoleUpdate, AntiWebhookUpdate, AntiWebhookCreate, 
-        AntiWebhookDelete, AntiSpam, AntiCaps, AntiLink, AntiInvite, AntiMassMention, Stats, Status, NoPrefix, FilterCog, AutoReaction, AutoReactListener, Ban, Unban, Mute, Unmute, Lock, Unlock, Hide, Unhide, Kick, Warn, Role, Message, Moderation, TopCheck, Snipe, Global, QR, VanityRoles, ReactionRoles, Messages, TranslateCog, FastGreet, Jail, inviteTracker,Counting,AI
+  # Resilient loader: one cog failing (duplicate command, missing optional
+  # service, bad constructor) must never abort the whole extension --
+  # previously a single failure rolled back every cog, leaving only the
+  # bot-level commands from CodeX.py ("No Category", no play/help alias,
+  # no slash commands). Errors/Help load first so error handling and the
+  # custom help command are present even if later cogs fail.
+  cog_classes = [
+        Help, Utility, Webhooks, Errors, General, Music, Automod, Welcomer, Fun, Tracking, Games, Extra,
+        Voice, Owner, Customrole, afk, Embed, Media, Ignore, Invcrole, Giveaway, Steal, Booster, Timer,
+        Blacklist, Block, Nightmode, Badges, Antinuke, Whitelist, Unwhitelist, Extraowner, Slots, Blackjack,
+        Stats, Emergency, Status, NoPrefix, FilterCog, Global, TicketCog, Logging, QR, VanityRoles,
+        ReactionRoles, Messages, TranslateCog, FastGreet, Jail, Nickname, JoinToCreate, AI, StaffDMCog,
+        Leveling, StickyMessage, Verification, encryption, calculator, joindm, Birthdays, Nitro,
+        ImageCommands, Youtube, Branding, Premium, Ship, Marry, EmojiSyncCmd, Profile, Starboard,
+        Confession, Todo, Playlist, ExtraFun, Toolbox, ServerOverview, VCAdmin, Apply, TagRole,
+        ExtraGames, DumpAndTools, SecurityPlus, Economy, SocialRP,
+        _antinuke, _extra, _general, _automod, _moderation, _music, _fun, _games, _ignore, _server,
+        _voice, _welcome, _giveaway, _ticket, _logging, _vanity, inviteTracker, Counting, _Counting,
+        _J2C, _ai, __boost, _leveling, _sticky, _verify, _encrypt, _joindm, _birth, _nickname,
+        Guild, Autorole2, Autorole, greet, AutoResponder, Mention, AutoRole, React, AutoReaction,
+        AutoReactListener, NotifCommands, StickyMessageListener, AIResponses,
+        AntiMemberUpdate, AntiBan, AntiBotAdd, AntiChannelCreate, AntiChannelDelete, AntiChannelUpdate,
+        AntiEveryone, AntiGuildUpdate, AntiIntegration, AntiKick, AntiPrune, AntiRoleCreate,
+        AntiRoleDelete, AntiRoleUpdate, AntiWebhookUpdate, AntiWebhookCreate, AntiWebhookDelete,
+        AntiSpam, AntiCaps, AntiInvite, AntiLink, AntiMassMention, AntiEmojiSpam,
+        Ban, Unban, Mute, Unmute, Lock, Unlock, Hide, Unhide, Kick, Warn, Role, Message, Moderation,
+        TopCheck, Snipe
     ]
-
-
-  await bot.add_cog(Help(bot))
-  await bot.add_cog(General(bot))
-  await bot.add_cog(Music(bot))
-  await bot.add_cog(Automod(bot))
-  await bot.add_cog(Welcomer(bot))
-  await bot.add_cog(Fun(bot))
-  await bot.add_cog(Tracking(bot))
-  await bot.add_cog(Games(bot))
-  await bot.add_cog(Extra(bot))
-  await bot.add_cog(Voice(bot))
-  await bot.add_cog(Owner(bot))
-  await bot.add_cog(Customrole(bot))
-  await bot.add_cog(afk(bot))
-  await bot.add_cog(Embed(bot))
-  await bot.add_cog(Media(bot))
-  await bot.add_cog(Ignore(bot))
-  await bot.add_cog(Invcrole(bot))
-  await bot.add_cog(Giveaway(bot))
-  await bot.add_cog(Steal(bot))
-  await bot.add_cog(Booster(bot))
-  await bot.add_cog(Timer(bot))
-  await bot.add_cog(Blacklist(bot))
-  await bot.add_cog(Block(bot))
-  await bot.add_cog(Nightmode(bot))
-  await bot.add_cog(Badges(bot))
-  await bot.add_cog(Antinuke(bot))
-  await bot.add_cog(Whitelist(bot))
-  await bot.add_cog(Unwhitelist(bot))
-  await bot.add_cog(Extraowner(bot))
-  await bot.add_cog(Slots(bot))
-  await bot.add_cog(Blackjack(bot))
-  await bot.add_cog(Stats(bot))
-  await bot.add_cog(Emergency(bot))
-  await bot.add_cog(Status(bot))
-  await bot.add_cog(NoPrefix(bot))
-  await bot.add_cog(FilterCog(bot))
-  await bot.add_cog(Global(bot))
- # await bot.add_cog(Map(bot))
-  await bot.add_cog(TicketCog(bot))
-  await bot.add_cog(Logging(bot))
-  await bot.add_cog(QR(bot))
-  await bot.add_cog(VanityRoles(bot))
-  await bot.add_cog(ReactionRoles(bot))
-  await bot.add_cog(Messages(bot))
-  await bot.add_cog(TranslateCog(bot))
-  await bot.add_cog(FastGreet(bot))
-  await bot.add_cog(Jail(bot))
-  await bot.add_cog(Nickname(bot))
-  await bot.add_cog(JoinToCreate(bot))
-  await bot.add_cog(AI(bot))
-  await bot.add_cog(StaffDMCog(bot))
-  await bot.add_cog(Leveling(bot))
-  await bot.add_cog(StickyMessage(bot))
-  await bot.add_cog(Verification(bot))
-  #await bot.add_cog(Minecraft(bot))
-  await bot.add_cog(encryption(bot))
-  await bot.add_cog(calculator(bot))
-  await bot.add_cog(joindm(bot))
-  await bot.add_cog(Birthdays(bot))
-  await bot.add_cog(Nitro(bot))
-  await bot.add_cog(ImageCommands(bot))
-  await bot.add_cog(Youtube(bot))
-  await bot.add_cog(Branding(bot))
-  await bot.add_cog(Premium(bot))
-  await bot.add_cog(Ship(bot))
-  await bot.add_cog(Marry(bot))
-  await bot.add_cog(EmojiSyncCmd(bot))
-  await bot.add_cog(Profile(bot))
-  await bot.add_cog(Starboard(bot))
-  await bot.add_cog(Confession(bot))
-  await bot.add_cog(Todo(bot))
-  await bot.add_cog(Playlist(bot))
-  await bot.add_cog(ExtraFun(bot))
-  await bot.add_cog(Toolbox(bot))
-  await bot.add_cog(ServerOverview(bot))
-  await bot.add_cog(VCAdmin(bot))
-  await bot.add_cog(Apply(bot))
-  await bot.add_cog(TagRole(bot))
-  await bot.add_cog(ExtraGames(bot))
-  await bot.add_cog(DumpAndTools(bot))
-  await bot.add_cog(SecurityPlus(bot))
-  await bot.add_cog(Economy(bot))
-  await bot.add_cog(SocialRP(bot))
-
-  await bot.add_cog(_antinuke(bot))
-  await bot.add_cog(_extra(bot))
-  await bot.add_cog(_general(bot))
-  await bot.add_cog(_automod(bot))  
-  await bot.add_cog(_moderation(bot))
-  await bot.add_cog(_music(bot))
-  await bot.add_cog(_fun(bot))
-  await bot.add_cog(_games(bot))
-  await bot.add_cog(_ignore(bot))
-  await bot.add_cog(_server(bot))
-  await bot.add_cog(_voice(bot))   
-  await bot.add_cog(_welcome(bot))
-  await bot.add_cog(_giveaway(bot))
-  await bot.add_cog(_ticket(bot))
-  await bot.add_cog(_logging(bot))
-  await bot.add_cog(_vanity(bot))
-  await bot.add_cog(inviteTracker(bot))
-  await bot.add_cog(Counting(bot))
-  await bot.add_cog(_Counting(bot))
-  await bot.add_cog(_J2C(bot))
-  await bot.add_cog(_ai(bot))
-  await bot.add_cog(__boost(bot))
-  await bot.add_cog(_leveling(bot))
-  await bot.add_cog(_sticky(bot))
-  await bot.add_cog(_verify(bot))
-  await bot.add_cog(_encrypt(bot))
-  #await bot.add_cog(_mc(bot))
-  await bot.add_cog(_joindm(bot))
-  await bot.add_cog(_birth(bot))
-  await bot.add_cog(_nickname(bot))
-
-
-  
-  #await bot.add_cog(AutoBlacklist(bot))
-  await bot.add_cog(Guild(bot))
-  await bot.add_cog(Errors(bot))
-  await bot.add_cog(Autorole2(bot))
-  await bot.add_cog(Autorole(bot))
-  await bot.add_cog(greet(bot))
-  await bot.add_cog(AutoResponder(bot))
-  await bot.add_cog(Mention(bot))
-  await bot.add_cog(AutoRole(bot))
-  await bot.add_cog(React(bot))
-  await bot.add_cog(AutoReaction(bot))
-  await bot.add_cog(AutoReactListener(bot))
-  await bot.add_cog(NotifCommands(bot))
-  await bot.add_cog(StickyMessageListener(bot))
-  await bot.add_cog(AIResponses(bot))
-
-
-  await bot.add_cog(AntiMemberUpdate(bot))
-  await bot.add_cog(AntiBan(bot))
-  await bot.add_cog(AntiBotAdd(bot))
-  await bot.add_cog(AntiChannelCreate(bot))
-  await bot.add_cog(AntiChannelDelete(bot))
-  await bot.add_cog(AntiChannelUpdate(bot))
-  await bot.add_cog(AntiEveryone(bot))
-  await bot.add_cog(AntiGuildUpdate(bot))
-  await bot.add_cog(AntiIntegration(bot))
-  await bot.add_cog(AntiKick(bot))
-  await bot.add_cog(AntiPrune(bot))
-  await bot.add_cog(AntiRoleCreate(bot))
-  await bot.add_cog(AntiRoleDelete(bot))
-  await bot.add_cog(AntiRoleUpdate(bot))
-  await bot.add_cog(AntiWebhookUpdate(bot))
-  await bot.add_cog(AntiWebhookCreate(bot))
-  await bot.add_cog(AntiWebhookDelete(bot))
-
-
-#Extra Optional Events 
-
-  #await bot.add_cog(AntiEmojiCreate(bot))
-  #await bot.add_cog(AntiEmojiDelete(bot))
-  #await bot.add_cog(AntiEmojiUpdate(bot))
-  #await bot.add_cog(AntiSticker(bot))
-  #await bot.add_cog(AntiUnban(bot))
-
-
-  await bot.add_cog(AntiSpam(bot))
-  await bot.add_cog(AntiCaps(bot))
-  await bot.add_cog(AntiInvite(bot))
-  await bot.add_cog(AntiLink(bot))
-  await bot.add_cog(AntiMassMention(bot))
-  await bot.add_cog(AntiEmojiSpam(bot))
-
-
-
-
-
-
-
-  await bot.add_cog(Ban(bot))
-  await bot.add_cog(Unban(bot))
-  await bot.add_cog(Mute(bot))
-  await bot.add_cog(Unmute(bot))
-  await bot.add_cog(Lock(bot))
-  await bot.add_cog(Unlock(bot))
-  await bot.add_cog(Hide(bot))
-  await bot.add_cog(Unhide(bot))
-  await bot.add_cog(Kick(bot))
-  await bot.add_cog(Warn(bot))
-  await bot.add_cog(Role(bot))
-  await bot.add_cog(Message(bot))
-  await bot.add_cog(Moderation(bot))
-  await bot.add_cog(TopCheck(bot))
-  await bot.add_cog(Snipe(bot))
-  
-
-
-  for cog in cogs_to_load:
-    print(Fore.RED + Style.BRIGHT + f"Loaded cog: {cog.__name__}")
-  print(Fore.RED + Style.BRIGHT + f"All {BotName} Cogs loaded successfully.")
+  loaded, failed = 0, []
+  seen = set()
+  for cog_cls in cog_classes:
+    if cog_cls in seen:
+      continue
+    seen.add(cog_cls)
+    try:
+      await bot.add_cog(cog_cls(bot))
+      loaded += 1
+      print(Fore.RED + Style.BRIGHT + f"Loaded cog: {cog_cls.__name__}")
+    except Exception as exc:
+      failed.append(cog_cls.__name__)
+      print(Fore.RED + Style.BRIGHT + f"FAILED to load cog {cog_cls.__name__}: {type(exc).__name__}: {exc}")
+      traceback.print_exc()
+  summary = f"Loaded {loaded} cogs"
+  if failed:
+      summary += f"; FAILED ({len(failed)}): {', '.join(failed)}"
+  print(Fore.GREEN + Style.BRIGHT + summary + f" -- {BotName} cogs processed.")

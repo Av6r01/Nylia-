@@ -353,8 +353,8 @@ class MusicControlView(LayoutView):
 class Music(commands.Cog):
     def __init__(self, client: nylia):
         self.client = client
-        self.client.loop.create_task(self.connect_nodes())
-        self.client.loop.create_task(self.monitor_inactivity())
+        asyncio.get_running_loop().create_task(self.connect_nodes())
+        asyncio.get_running_loop().create_task(self.monitor_inactivity())
         
         self.inactivity_timeout = 120 
         self.player_inactivity = {}  
@@ -528,7 +528,7 @@ class Music(commands.Cog):
             if not vc.playing:
                 await vc.play(await vc.queue.get_wait())
                 await self.display_player_embed(vc, track, ctx)
-            self.client.loop.create_task(self.check_inactivity(ctx.guild.id))
+            asyncio.get_running_loop().create_task(self.check_inactivity(ctx.guild.id))
            # await interaction.response.defer()
 
 

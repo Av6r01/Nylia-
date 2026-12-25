@@ -1,3 +1,4 @@
+import asyncio
 from utils.team_manager import (
 
     get_user_team_role,
@@ -381,9 +382,9 @@ class NoPrefix(commands.Cog):
 
         self.db_path = "db/np.db"
 
-        self.client.loop.create_task(self.load_staff())
+        asyncio.get_running_loop().create_task(self.load_staff())
 
-        self.client.loop.create_task(self.setup_database())
+        asyncio.get_running_loop().create_task(self.setup_database())
 
         self.expiry_check.start()
 

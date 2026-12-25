@@ -131,6 +131,6 @@ class calculator(commands.Cog):
         view.message = await ctx.send(content="**Calculator**\n```\n \n```", view=view)
 
 # Add the cog to the bot
-def setup(bot):
-    bot.add_cog(calculator(bot))
+async def setup(bot):
+    await bot.add_cog(calculator(bot))
 

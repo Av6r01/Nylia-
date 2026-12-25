@@ -245,7 +245,7 @@ async def schedule_owner_grace(client, guild_id: int) -> None:
         except asyncio.CancelledError:
             pass
 
-    _grace_tasks[guild_id] = client.loop.create_task(_grace_coro())
+    _grace_tasks[guild_id] = asyncio.get_running_loop().create_task(_grace_coro())
 
 
 async def update_voice_channel_status(client, guild_id: int, channel_id: int) -> None:

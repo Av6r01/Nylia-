@@ -136,7 +136,9 @@ class nylia(commands.AutoShardedBot):
             if not prefix:
                 try:
                     data = await getConfig(guild_id)
-                    prefix = data.get("prefix", ">")
+                    # An empty stored prefix would make every message a command
+                    # candidate for everyone; fall back to the default.
+                    prefix = data.get("prefix", ">") or ">"
                     self._prefix_cache[guild_id] = prefix
                 except Exception:
                     prefix = ">"
@@ -151,6 +153,20 @@ class nylia(commands.AutoShardedBot):
                 return commands.when_mentioned_or('>', '')(self, message)
             else:
                 return commands.when_mentioned_or('>')(self, message)
+
+    async def on_command_error(self, context: Context, error: Exception) -> None:
+        """Swallow plain-chat/no-prefix CommandNotFound noise at Bot level.
+
+        discord.py's default handler prints "Ignoring exception in command
+        None" for every unknown word typed by no-prefix users (empty prefix
+        matches every message) and for bare mentions. Unknown commands are
+        not genuine errors; everything else keeps the default traceback
+        printing so real failures stay visible in logs. The Errors cog
+        listener still runs and handles user-facing replies for real errors.
+        """
+        if isinstance(error, commands.CommandNotFound):
+            return
+        await super().on_command_error(context, error)
 
     def set_cached_prefix(self, guild_id: int, prefix: str) -> None:
         """Immediately update the in-memory prefix cache for a guild."""

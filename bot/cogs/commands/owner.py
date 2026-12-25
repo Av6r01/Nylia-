@@ -672,11 +672,11 @@ class Owner(commands.Cog):
 
 
 
-        self.client.loop.create_task(self.setup_database())
+        asyncio.get_running_loop().create_task(self.setup_database())
 
 
 
-        self.client.loop.create_task(self.load_staff())
+        asyncio.get_running_loop().create_task(self.load_staff())
 
 
 

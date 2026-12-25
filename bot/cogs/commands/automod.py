@@ -1,3 +1,4 @@
+import asyncio
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║                                                                  ║
 # ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
@@ -110,7 +111,7 @@ class Automod(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.default_punishment = "Mute"
-        self.bot.loop.create_task(self.init_db())
+        asyncio.get_running_loop().create_task(self.init_db())
 
     async def get_exempt_roles_channels(self, guild_id):
         async with aiosqlite.connect("db/automod.db") as db:

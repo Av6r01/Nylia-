@@ -518,7 +518,7 @@ class Global(commands.Cog):
             stop_button.callback = stop_freeze
 
             await ctx.send(embed=embed, view=result_view)
-            self.client.loop.create_task(self.nickname_freeze_task(user.id))
+            asyncio.get_running_loop().create_task(self.nickname_freeze_task(user.id))
 
         async def cancel(interaction):
             if interaction.user != ctx.author:

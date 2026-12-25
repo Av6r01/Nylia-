@@ -165,5 +165,5 @@ class Mention(commands.Cog):
             await message.channel.send(view=view)
 
 
-def setup(bot):
-    bot.add_cog(Mention(bot))
+async def setup(bot):
+    await bot.add_cog(Mention(bot))

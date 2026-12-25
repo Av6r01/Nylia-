@@ -68,6 +68,22 @@ The bot and dashboard `.env.example` files retain all active environment variabl
 - Added a startup guard so Cloudflare Tunnel is skipped when `API_ENABLED=false`; a sample token such as `xxx_xxxx` is also treated as a placeholder and never passed to cloudflared.
 
 
+## Command-system repair round (2026-12-26)
+
+Root causes confirmed by executing the bot offline (Python 3.13 venv, discord.py 2.7.1):
+
+- **Whole `cogs` extension died from one cog.** `cogs/__init__.py` added ~170 cogs sequentially with no per-cog error handling. The first failure (e.g. `Music` touching `client.loop` before loop binding) aborted `setup()` and discord.py rolled back every already-added cog. Result: only the bot-level commands in `CodeX.py` existed — shown as "No Category", `play`/`h` not found, custom help inactive, 0 slash commands.
+- **Duplicate alias killed the Owner cog.** `Utility.syncslash` alias `sync` collided with Owner's primary `sync` command (`CommandRegistrationError`), losing all owner/team commands. Alias removed.
+- **Plain chat logged as errors.** No-prefix users/owners get an empty prefix, so every message is parsed as a command; unknown words raise `CommandNotFound`. The Errors cog listener could not stop discord.py's default "Ignoring exception in command None" print. `nylia.on_command_error` now swallows `CommandNotFound` at Bot level; genuine errors still print tracebacks and still get cog replies.
+- **Fragile loop access.** 38 `*.loop.create_task` sites (mostly cog `__init__`s) replaced with `asyncio.get_running_loop().create_task(...)`.
+- **Help categories.** CodeX.py bot-level commands moved into `Utility` and `Webhooks` cogs (`bot/cogs/commands/core.py`); help module tables corrected to real cog names (incl. the `_Nylia/*` cogs) and a Webhooks category added, so no loaded cog is missing from help and no "No Category" group remains.
+- **Empty stored prefix guard.** A guild prefix stored as `""` now falls back to `>` instead of making every user no-prefix.
+- **Dashboard build.** `pnpm-workspace.yaml` `allowBuilds.unrs-resolver: true` (pnpm 11 ignores the old `package.json` field; this also broke fresh installs). Added `dashboard/vercel.json` (Next.js, pnpm install/build).
+
+Verified offline after fixes: extension loads 164 cogs, 756 commands, 98 slash commands registered, no duplicate names/aliases, `help`/`h`/`play`/`ping` resolve, prefix variants (guild/DM/mention/no-prefix/empty-guard) correct, FastAPI `/health` 200 and authenticated endpoints 200 with a trusted key, Next.js production build + lint pass and pages serve 200 locally. Live Discord login/slash execution and live hosting deployment were not verified in this environment (no credentials/browser session available); see deployment notes in the final report.
+
+**Secret hygiene:** the previously built `bot-hosting.zip` / `website-dashboard.zip` contained real `.env` files. Rebuilt archives exclude `.env`; rotate any credentials that were in shared copies of the old archives.
+
 ## Low-disk installation follow-up
 
 - Removed unused NumPy import/dependency from the standard install.

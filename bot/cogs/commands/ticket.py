@@ -645,7 +645,7 @@ class TicketCog(commands.Cog, name="Ticket System"):
     def __init__(self, bot):
         self.bot = bot
         self.db = TicketDatabase(DB_PATH)
-        self.bot.loop.create_task(self.load_views())
+        asyncio.get_running_loop().create_task(self.load_views())
 
     async def _is_ticket_staff(self, interaction: discord.Interaction) -> bool:
         """True if the user is ticket staff (roles picked in /ticket setup)

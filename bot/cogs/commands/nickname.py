@@ -3,6 +3,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from __future__ import annotations
+import asyncio
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -120,7 +121,7 @@ class Nickname(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.color = 0xFF0000
-        self.bot.loop.create_task(init_nickname_db())
+        asyncio.get_running_loop().create_task(init_nickname_db())
 
     # ── Top-level Nick Group ──────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+import asyncio
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║                                                                  ║
 # ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
@@ -373,7 +374,7 @@ class Stats(commands.Cog):
             psutil.cpu_percent(interval=None)
         except Exception:
             pass
-        self.bot.loop.create_task(self.init_stats_db())
+        asyncio.get_running_loop().create_task(self.init_stats_db())
 
     async def init_stats_db(self):
         try:

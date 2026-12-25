@@ -1,3 +1,4 @@
+import asyncio
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║                                                                  ║
 # ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
@@ -24,7 +25,7 @@ DB_PATH = "db/vanity.db"
 class VanityRoles(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.loop.create_task(self.initialize_db())
+        asyncio.get_running_loop().create_task(self.initialize_db())
 
     async def initialize_db(self):
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)

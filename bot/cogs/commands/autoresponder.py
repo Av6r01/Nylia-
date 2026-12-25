@@ -1,3 +1,4 @@
+import asyncio
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║                                                                  ║
 # ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
@@ -30,7 +31,7 @@ DB_PATH = "db/autoresponder.db"
 class AutoResponder(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.loop.create_task(self.initialize_db())
+        asyncio.get_running_loop().create_task(self.initialize_db())
 
     async def initialize_db(self):
         if not os.path.exists(os.path.dirname(DB_PATH)):
