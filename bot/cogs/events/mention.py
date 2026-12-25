@@ -13,7 +13,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from utils import getConfig
-from utils.config import BotName, OWNER_IDS
+from utils.config import BotName, OWNER_IDS, SUPPORT_SERVER, get_invite_url
 import discord
 from utils.emoji import ARROWRED, CODEBASE, HEART3, INDEX, NYLIALINKS
 from discord.ui import LayoutView, TextDisplay, Separator, Container, ActionRow, Select
@@ -99,8 +99,8 @@ class MentionSelectView(LayoutView):
         elif selected == "Links":
             bot_id = self.bot.user.id if self.bot.user else 1396114795102470196
             content = (
-                f"**[Invite {BotName}](https://discord.com/oauth2/authorize?client_id={bot_id}&permissions=8&integration_type=0&scope=bot+applications.commands)**\n"
-                "**[Join Support Server](https://discord.gg/nylia)**"
+                f"**[Invite {BotName}]({get_invite_url(bot_id)})**\n"
+                f"**[Join Support Server]({SUPPORT_SERVER})**"
             )
         else:
             content = f"> Use `{self.prefix}help` for commands."

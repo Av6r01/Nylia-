@@ -27,7 +27,7 @@ from discord.ext.commands.errors import BadArgument
 from discord.ui import ActionRow, Button, LayoutView, MediaGallery, Separator, TextDisplay, View
 
 from utils.Tools import blacklist_check, ignore_check
-from utils.config import BotName
+from utils.config import BotName, SUPPORT_SERVER, get_invite_url
 from utils.cv2 import CV2, build_container
 from utils.emoji import CROSS, TICK, ZWARNING, NYLIACONNECTION, NYLIALINKS
 
@@ -442,8 +442,8 @@ class General(commands.Cog):
         invite_text = (
             "```Empower your server with blazing-fast features and 24/7 support!```\n"
             f"{NYLIALINKS} **Quick Actions**\n"
-            f">>> **[Invite {BotName}](https://discord.com/oauth2/authorize?client_id={bot_id}&permissions=8&integration_type=0&scope=bot+applications.commands)**\n"
-            "**[Support Server](https://discord.gg/nylia)**"
+            f">>> **[Invite {BotName}]({get_invite_url(bot_id)})**\n"
+            f"**[Support Server]({SUPPORT_SERVER})**"
         )
         await ctx.send(view=CV2(f"{NYLIACONNECTION} {BotName} Integration Hub!", invite_text))
 

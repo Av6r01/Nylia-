@@ -24,9 +24,18 @@ BRAND_NAME = os.environ.get("brand_name", "Nylia")
 NAME       = BRAND_NAME
 BotName    = BRAND_NAME
 
-server     = os.environ.get("SUPPORT_SERVER", "https://discord.gg/nylia")
-serverLink = server
-ch         = "https://discord.gg/nylia"
+server         = os.environ.get("SUPPORT_SERVER", "https://discord.gg/nylia").strip() or "https://discord.gg/nylia"
+SUPPORT_SERVER = server
+serverLink     = server
+ch             = server
+
+BOT_INVITE_URL = os.environ.get("BOT_INVITE_URL", "").strip()
+
+def get_invite_url(bot_id: int | str) -> str:
+    """Return custom BOT_INVITE_URL from .env if set, otherwise build it dynamically from bot_id."""
+    if BOT_INVITE_URL:
+        return BOT_INVITE_URL
+    return f"https://discord.com/oauth2/authorize?client_id={bot_id}&permissions=8&integration_type=0&scope=bot+applications.commands"
 
 CMD_WEBHOOK_URL = os.getenv("CMD_WEBHOOK_URL")
 

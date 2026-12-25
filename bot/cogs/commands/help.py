@@ -20,7 +20,7 @@ from discord import ui
 import asyncio
 from typing import Optional, List
 from utils.Tools import blacklist_check, ignore_check, getConfig
-from utils.config import BRAND_NAME
+from utils.config import BRAND_NAME, SUPPORT_SERVER, get_invite_url
 
 # ============================================================
 # MODULE DATA — (label, emoji_str, short_desc, [cog_names])
@@ -284,11 +284,8 @@ class HelpView(ui.View):
         self.prefix = prefix
         self.message: Optional[discord.Message] = None
         self.bot_id = bot.user.id if bot.user else 1552382272563576912
-        self.invite_url = (
-            f"https://discord.com/oauth2/authorize?client_id={self.bot_id}"
-            "&permissions=8&scope=bot%20applications.commands"
-        )
-        self.support_url = os.getenv("SUPPORT_SERVER", "https://discord.gg/nylia")
+        self.invite_url = get_invite_url(self.bot_id)
+        self.support_url = SUPPORT_SERVER
         self.website_url = os.getenv("WEBSITE_URL", "")
         self.total_cmds = len(set(bot.walk_commands()))
         self.total_top_cmds = len(set(bot.commands))
