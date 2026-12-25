@@ -4,16 +4,16 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                          ║
+# ║   discord  ──  https://discord.gg/nylia                          ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 """
-Application Emoji & PNG Icon Sync Utility for ZEINX Bot.
+Application Emoji & PNG Icon Sync Utility for NYLIA Bot.
 
 Reads local PNG icons from `bot/assets/icons/`, checks them against
 the bot's Discord application emojis, uploads missing icons directly

@@ -4,16 +4,16 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                          ║
+# ║   discord  ──  https://discord.gg/nylia                          ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 """
-PNG Icon & Asset Manager for ZEINX Bot.
+PNG Icon & Asset Manager for NYLIA Bot.
 Handles local PNG icon assets stored in `bot/assets/icons/`,
 mapping them to bot emojis and embeds, and uploading them as Discord
 application emojis when enabled.
@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Optional, Dict, List
 import discord
 
-logger = logging.getLogger("zeinx.icons")
+logger = logging.getLogger("nylia.icons")
 
 BOT_DIR = Path(__file__).resolve().parents[1]
 ICONS_DIR = BOT_DIR / "assets" / "icons"

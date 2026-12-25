@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -44,7 +44,7 @@ class Nitro(commands.Cog):
         claim_button = Button(
             style=discord.ButtonStyle.link,
             label="Claim Nitro",
-            url="https://discord.gg/avrox",
+            url="https://discord.gg/nylia",
             disabled=False,
         )
 

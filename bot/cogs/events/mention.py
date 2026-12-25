@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -100,7 +100,7 @@ class MentionSelectView(LayoutView):
             bot_id = self.bot.user.id if self.bot.user else 1396114795102470196
             content = (
                 f"**[Invite {BotName}](https://discord.com/oauth2/authorize?client_id={bot_id}&permissions=8&integration_type=0&scope=bot+applications.commands)**\n"
-                "**[Join Support Server](https://discord.gg/avrox)**"
+                "**[Join Support Server](https://discord.gg/nylia)**"
             )
         else:
             content = f"> Use `{self.prefix}help` for commands."

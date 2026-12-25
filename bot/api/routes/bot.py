@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -20,12 +20,12 @@ from utils.config import BRAND_NAME
 
 
 if TYPE_CHECKING:
-    from core.zyrox import zyrox
+    from core.nylia import nylia
 
 router = APIRouter()
 
 @router.get("/status", response_model=BotStatus, summary="Get bot status", description="Returns real-time health metrics, latency, and scale information.")
-async def get_status(bot: "zyrox" = Depends(get_bot)):
+async def get_status(bot: "nylia" = Depends(get_bot)):
     """
     Returns the live status of the bot.
     """
@@ -39,7 +39,7 @@ async def get_status(bot: "zyrox" = Depends(get_bot)):
     )
 
 @router.get("/info", response_model=BotInfo, summary="Get bot info", description="Returns general information about the bot including command count and user reach.")
-async def get_bot_info(bot: "zyrox" = Depends(get_bot)):
+async def get_bot_info(bot: "nylia" = Depends(get_bot)):
     """
     Get general information about the Discord bot.
     """
@@ -57,7 +57,7 @@ async def get_bot_info(bot: "zyrox" = Depends(get_bot)):
 
 
 @router.get("/commands", summary="List all live bot commands", description="Returns every loaded command and subcommand grouped by category.")
-async def get_commands(bot: "zyrox" = Depends(get_bot)):
+async def get_commands(bot: "nylia" = Depends(get_bot)):
     from discord.ext import commands as dcommands
 
     items = []
@@ -89,7 +89,7 @@ async def get_commands(bot: "zyrox" = Depends(get_bot)):
 
 
 @router.get("/servers", summary="Public server list", description="Returns a summary of servers where Nylia is active.")
-async def get_servers(bot: "zyrox" = Depends(get_bot)):
+async def get_servers(bot: "nylia" = Depends(get_bot)):
     guilds = sorted(bot.guilds, key=lambda g: g.member_count or 0, reverse=True)
     return {
         "total": len(guilds),

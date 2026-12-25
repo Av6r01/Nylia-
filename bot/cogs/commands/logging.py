@@ -10,11 +10,11 @@
 
 # ║                                                                  ║
 
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 
 # ║                                                                  ║
 
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 
@@ -3240,7 +3240,7 @@ class Logging(commands.Cog):
 
     async def log_create(self, ctx: commands.Context):
 
-        """Create the ZEINX Logs category and 7 locked channels shown in screenshot."""
+        """Create the NYLIA Logs category and 7 locked channels shown in screenshot."""
 
         status_msg = await ctx.send("⏳ Setting up log category and 7 channels...")
 

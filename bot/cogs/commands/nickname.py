@@ -1,5 +1,5 @@
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║                  ZEINX Nickname Management Cog                   ║
+# ║                  NYLIA Nickname Management Cog                   ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from __future__ import annotations

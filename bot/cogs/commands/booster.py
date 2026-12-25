@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -28,7 +28,7 @@ import datetime
 import re 
 from typing import *
 from time import strftime 
-from core import Cog ,zyrox ,Context 
+from core import Cog ,nylia ,Context 
 from discord.ui import LayoutView, TextDisplay, Separator, Container
 from utils.cv2 import CV2, build_container
 
@@ -49,7 +49,7 @@ datefmt ="%H:%M:%S",
 )
 
 class Booster (Cog ):
-    def __init__ (self ,bot : Zyrox ):
+    def __init__ (self ,bot : Nylia ):
         self .bot =bot 
         self .color =0xFF0000 
         self .db_path ="db/boost.db"

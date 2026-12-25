@@ -4,16 +4,16 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from __future__ import annotations
-from core import zyrox
+from core import nylia
 from colorama import Fore, Style, init
 
 
@@ -121,37 +121,37 @@ from .events.ai import AIResponses
 from .events.stickymessage import StickyMessageListener
 
 ########-------HELP-------########
-from .zyrox.antinuke import _antinuke
-from .zyrox.extra import _extra
-from .zyrox.general import _general
-from .zyrox.automod import _automod 
-from .zyrox.moderation import _moderation
-#from .zeinx.inviteTracker import _inviteTracker
-from .zyrox.music import _music
-from .zyrox.fun import _fun
-from .zyrox.games import _games
-from .zyrox.ignore import _ignore
-from .zyrox.server import _server
-from .zyrox.voice import _voice 
-from .zyrox.welcome import _welcome 
-from .zyrox.giveaway import _giveaway
-from .zyrox.ticket import _ticket
+from .Nylia.antinuke import _antinuke
+from .Nylia.extra import _extra
+from .Nylia.general import _general
+from .Nylia.automod import _automod 
+from .Nylia.moderation import _moderation
+#from .nylia.inviteTracker import _inviteTracker
+from .Nylia.music import _music
+from .Nylia.fun import _fun
+from .Nylia.games import _games
+from .Nylia.ignore import _ignore
+from .Nylia.server import _server
+from .Nylia.voice import _voice 
+from .Nylia.welcome import _welcome 
+from .Nylia.giveaway import _giveaway
+from .Nylia.ticket import _ticket
 #from .axon.vanityroles import Vanityroles69999
-from .zyrox.logging import _logging
-from .zyrox.vanity import _vanity
-from .zyrox.inviteTracker import inviteTracker 
-from .zyrox.counting import _Counting
-from .zyrox.j2c import _J2C
-from .zyrox.ai import _ai
-from .zyrox.booster import __boost 
-from .zyrox.leveling import _leveling
-from .zyrox.sticky import _sticky
-from .zyrox.verify import _verify
-from .zyrox.encryption import _encrypt
-from .zyrox.mc import _mc
-from .zyrox.joindm import _joindm
-from .zyrox.birth import _birth
-from .zyrox.nickname import _nickname
+from .Nylia.logging import _logging
+from .Nylia.vanity import _vanity
+from .Nylia.inviteTracker import inviteTracker 
+from .Nylia.counting import _Counting
+from .Nylia.j2c import _J2C
+from .Nylia.ai import _ai
+from .Nylia.booster import __boost 
+from .Nylia.leveling import _leveling
+from .Nylia.sticky import _sticky
+from .Nylia.verify import _verify
+from .Nylia.encryption import _encrypt
+from .Nylia.mc import _mc
+from .Nylia.joindm import _joindm
+from .Nylia.birth import _birth
+from .Nylia.nickname import _nickname
 
 #########ANTINUKE#########
 
@@ -209,7 +209,7 @@ from .moderation.snipe import Snipe
 
 from utils.config import BotName
 
-async def setup(bot: zyrox):
+async def setup(bot: nylia):
   cogs_to_load = [
         Help, General, Moderation, Automod, Welcomer, Fun, Games, Extra,
         Voice, Owner, Customrole, afk, Embed, Media, Ignore, TicketCog, Logging,

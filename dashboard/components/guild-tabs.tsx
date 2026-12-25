@@ -7,7 +7,7 @@
  * ║                                                                  ║
  * ║           © 2026 Nylia Devs — All Rights Reserved               ║
  * ║                                                                  ║
- * ║   discord  ──  https://discord.gg/avrox                      ║
+ * ║   discord  ──  https://discord.gg/nylia                      ║
  * ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
  * ║   github   ──  https://github.com/RayExo                        ║
  * ║                                                                  ║

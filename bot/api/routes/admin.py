@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -20,7 +20,7 @@ import os
 import aiosqlite
 
 if TYPE_CHECKING:
-    from core.zyrox import zyrox
+    from core.nylia import nylia
 
 router = APIRouter()
 
@@ -38,7 +38,7 @@ import psutil
 import time
 
 @router.get("/stats", response_model=AdminStats)
-async def get_admin_stats(bot: "zeinx" = Depends(get_bot)):
+async def get_admin_stats(bot: "nylia" = Depends(get_bot)):
     # Calculate DB size and shard info
     total_size: float = 0.0
     db_count = 0

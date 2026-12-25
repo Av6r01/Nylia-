@@ -1,5 +1,5 @@
 /**
- * ZyroX-CV2 AIO With Dashboard
+ * Nylia-CV2 AIO With Dashboard
  * © 2026 Nylia Devs — All Rights Reserved
  */
 

@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                         ║
+# ║   discord  ──  https://discord.gg/nylia                         ║
 # ║   youtube  ──  https://youtube.com/@AvroxDevs                   ║
 # ║   github   ──  https://github.com/AvroxDevs                     ║
 # ║                                                                  ║
@@ -24,9 +24,9 @@ BRAND_NAME = os.environ.get("brand_name", "Nylia")
 NAME       = BRAND_NAME
 BotName    = BRAND_NAME
 
-server     = os.environ.get("SUPPORT_SERVER", "https://discord.gg/avrox")
+server     = os.environ.get("SUPPORT_SERVER", "https://discord.gg/nylia")
 serverLink = server
-ch         = "https://discord.gg/avrox"
+ch         = "https://discord.gg/nylia"
 
 CMD_WEBHOOK_URL = os.getenv("CMD_WEBHOOK_URL")
 

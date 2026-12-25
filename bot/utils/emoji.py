@@ -4,16 +4,16 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 """
-Centralized emoji module for the Zyrox bot.
+Centralized emoji module for the Nylia bot.
 All emoji definitions are stored here for easy management and consistency.
 """
 
@@ -136,7 +136,7 @@ ZYROX_COMMAND = "<:zyrox_command:1584646251922726992>"
 ZYROX_GLOBAL = "<:zyrox_global:1584646257073463509>"
 ZYROX_OWNER = "<:zyrox_owner:1584646267227742339>"
 ZYROX_SEARCH = "<:zyrox_search:1584646272348979291>"
-# ZEINX Brand Aliases
+# NYLIA Brand Aliases
 ZEINXCONNECTION = ZYROXCONNECTION
 ZEINXHAMMER = ZYROXHAMMER
 ZEINXLINKS = ZYROXLINKS

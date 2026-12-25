@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -939,7 +939,7 @@ class Voice(commands.Cog):
 
             if perms.move_members:
                 try:
-                    await member.move_to(None, reason="ZEINX VC Guard: unauthorized member")
+                    await member.move_to(None, reason="NYLIA VC Guard: unauthorized member")
                     disconnected = True
                 except Exception as e:
                     logger.warning(f"[VC Guard] Disconnect failed: {e}")

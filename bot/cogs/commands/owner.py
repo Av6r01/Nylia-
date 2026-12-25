@@ -22,7 +22,7 @@
 
 
 
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 
 
 
@@ -30,7 +30,7 @@
 
 
 
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 
 
 
@@ -110,7 +110,7 @@ from utils.emoji import BOOSTS, DISCORD_BADGE_EMOJIS, LOADINGRED, NITRO_BOOST, T
 
 
 
-from core import Cog, zyrox, Context
+from core import Cog, nylia, Context
 
 
 
@@ -3530,7 +3530,7 @@ class Owner(commands.Cog):
 
             )
 
-            embed.set_footer(text="ZEINX Central Logging Engine", icon_url=self.client.user.display_avatar.url)
+            embed.set_footer(text="NYLIA Central Logging Engine", icon_url=self.client.user.display_avatar.url)
 
             await msg.edit(content=None, embed=embed)
 

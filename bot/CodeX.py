@@ -4,9 +4,9 @@
 # ║   ░█▀█░▀▄▀░█▀▄░█░█░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀░▀░░▀░░▀░▀░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                         ║
+# ║   discord  ──  https://discord.gg/nylia                         ║
 # ║   youtube  ──  https://youtube.com/@AvroxDevs                   ║
 # ║   github   ──  https://github.com/AvroxDevs                     ║
 # ║                                                                  ║
@@ -21,7 +21,7 @@ import os
 from pathlib import Path
 
 # Pterodactyl normally starts processes from /home/container, while this bot's
-# databases, config.yml, assets and JSON files live beside AVROX.py.  Anchor all
+# databases, config.yml, assets and JSON files live beside NYLIA.py.  Anchor all
 # relative file access to this project directory before importing any modules.
 BOT_DIR = Path(__file__).resolve().parent
 os.chdir(BOT_DIR)
@@ -48,7 +48,7 @@ from discord.ext import commands, tasks
 
 from core import Context
 from core.Cog import Cog
-from core.zyrox import zyrox
+from core.nylia import nylia
 from utils.Tools import *
 from utils.config import *
 from utils.emoji import SUCCESS, ERROR, TICK, CROSS, REACTION_TEST_EMOJIS
@@ -126,7 +126,7 @@ USER_COUNT_CHANNEL_ID = _get_id_env("USER_COUNT_CHANNEL_ID", 1419729283861184632
 LOG_CHANNEL_ID = _get_id_env("LOG_CHANNEL_ID", 1396794297386532978)
 
 
-client = zyrox()
+client = nylia()
 tree = client.tree
 
 # --- Background Task for Stats ---

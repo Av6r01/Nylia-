@@ -4,16 +4,16 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                          ║
+# ║   discord  ──  https://discord.gg/nylia                          ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 """
-Global Main Server Logging System for ZEINX Bot.
+Global Main Server Logging System for NYLIA Bot.
 
 Allows the bot owner to register exactly ONE designated main server
 that receives all logs (A to Z) from every server where the bot is present.
@@ -29,7 +29,7 @@ from typing import Optional, Dict, Any, Tuple
 import discord
 from utils.config import BRAND_NAME
 
-logger = logging.getLogger("zeinx.main_logger")
+logger = logging.getLogger("nylia.main_logger")
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "jsondb"
 CONFIG_FILE = CONFIG_DIR / "main_server_logs.json"

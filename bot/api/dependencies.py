@@ -1,6 +1,6 @@
 ﻿# ╔══════════════════════════════════════════════════════════════════╗
 # ║                                                                  ║
-# ║   ZEINX Dashboard API authentication and dependencies            ║
+# ║   NYLIA Dashboard API authentication and dependencies            ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
@@ -25,12 +25,12 @@ from utils.config import OWNER_IDS
 logger = logging.getLogger("discord_auth")
 
 if TYPE_CHECKING:
-    from core.zyrox import zyrox
+    from core.nylia import nylia
 
 # API traffic can come either from the trusted Next.js server (private API key)
 # or from a signed-in dashboard user (their Discord OAuth access token).
 limiter = Limiter(key_func=get_remote_address, default_limits=["300 per minute"])
-_bot_instance: Optional["zeinx"] = None
+_bot_instance: Optional["nylia"] = None
 security = HTTPBearer(auto_error=False)
 
 # Discord profile/guild permissions are cached briefly to avoid a Discord API
@@ -309,13 +309,13 @@ async def verify_api_key(
     return user_id
 
 
-def set_bot(bot_instance: "zeinx"):
+def set_bot(bot_instance: "nylia"):
     """Store the Discord bot instance for FastAPI route dependencies."""
     global _bot_instance
     _bot_instance = bot_instance
 
 
-def get_bot() -> "zeinx":
+def get_bot() -> "nylia":
     """Return the active Discord bot instance."""
     if _bot_instance is None:
         raise HTTPException(status_code=503, detail="Discord bot instance is not initialized yet.")

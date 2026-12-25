@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                          ║
+# ║   discord  ──  https://discord.gg/nylia                          ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -279,7 +279,7 @@ class HelpView(ui.View):
             f"https://discord.com/oauth2/authorize?client_id={self.bot_id}"
             "&permissions=8&scope=bot%20applications.commands"
         )
-        self.support_url = os.getenv("SUPPORT_SERVER", "https://discord.gg/avrox")
+        self.support_url = os.getenv("SUPPORT_SERVER", "https://discord.gg/nylia")
         self.website_url = os.getenv("WEBSITE_URL", "")
         self.total_cmds = len(set(bot.walk_commands()))
         self.total_top_cmds = len(set(bot.commands))

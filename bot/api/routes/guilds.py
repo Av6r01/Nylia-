@@ -4,9 +4,9 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -45,13 +45,13 @@ import json
 import os
 
 if TYPE_CHECKING:
-    from core.zyrox import zyrox
+    from core.nylia import nylia
 
 router = APIRouter()
 
 
 @router.get("/", response_model=List[GuildSummary], summary="List all guilds", description="Returns a summary of all guilds the bot is currently in.")
-async def list_guilds(request: Request, bot: "zeinx" = Depends(get_bot)):
+async def list_guilds(request: Request, bot: "nylia" = Depends(get_bot)):
     """
     Lists bot guilds. Discord OAuth callers only receive guilds they can manage.
     """
@@ -71,7 +71,7 @@ async def list_guilds(request: Request, bot: "zeinx" = Depends(get_bot)):
     return guilds_list
 
 @router.get("/{guild_id}", response_model=GuildDetails, summary="Get guild details", description="Returns detailed metrics and metadata for a specific Discord guild.")
-async def get_guild_details(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_details(guild_id: int, bot: "nylia" = Depends(get_bot)):
     """
     Returns detailed info for a specific guild by its ID.
     """
@@ -427,7 +427,7 @@ def _resolve_user_ref(bot, user_id: int) -> MemberRef:
 
 
 @router.get("/{guild_id}/antinuke", response_model=AntiNukeConfig, summary="Get AntiNuke config")
-async def get_guild_antinuke(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_antinuke(guild_id: int, bot: "nylia" = Depends(get_bot)):
     import aiosqlite
 
     from utils.antinuke_wl import WHITELIST_COLUMNS as WB_COLS, ensure_whitelist_schema
@@ -645,7 +645,7 @@ async def patch_guild_antinuke(guild_id: int, data: AntiNukeUpdate):
 
 
 @router.get("/{guild_id}/members", response_model=List[MemberRef], summary="Search guild members", description="Returns members visible to the bot, optionally filtered by a name query.")
-async def get_guild_members(guild_id: int, q: Optional[str] = None, limit: int = 25, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_members(guild_id: int, q: Optional[str] = None, limit: int = 25, bot: "nylia" = Depends(get_bot)):
     guild = bot.get_guild(guild_id)
     if not guild:
         raise HTTPException(status_code=404, detail="Guild not found")
@@ -670,7 +670,7 @@ async def get_guild_members(guild_id: int, q: Optional[str] = None, limit: int =
 
 
 @router.get("/{guild_id}/security/audit", response_model=List[AuditEntry], summary="Recent audit log entries", description="Returns the most recent moderation audit-log entries Discord recorded for this guild.")
-async def get_guild_audit(guild_id: int, limit: int = 30, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_audit(guild_id: int, limit: int = 30, bot: "nylia" = Depends(get_bot)):
     guild = bot.get_guild(guild_id)
     if not guild:
         raise HTTPException(status_code=404, detail="Guild not found")
@@ -992,7 +992,7 @@ async def get_guild_j2c(guild_id: int):
     return J2CConfig(guild_id=str(guild_id))
 
 @router.patch("/{guild_id}/j2c", summary="Update J2C config")
-async def patch_guild_j2c(guild_id: int, data: J2CUpdate, bot: "zeinx" = Depends(get_bot)):
+async def patch_guild_j2c(guild_id: int, data: J2CUpdate, bot: "nylia" = Depends(get_bot)):
     import aiosqlite
     
     def to_id(val):
@@ -1177,7 +1177,7 @@ async def patch_guild_customroles(guild_id: int, data: CustomRoleUpdate):
     return {"status": "success"}
 
 @router.get("/{guild_id}/logging", response_model=LoggingConfig, summary="Get Logging config", description="Retrieves the event logging configuration and designated log channels.")
-async def get_guild_logging(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_logging(guild_id: int, bot: "nylia" = Depends(get_bot)):
     """
     Retrieves the logging configuration for a specific guild.
     """
@@ -1221,7 +1221,7 @@ async def get_guild_logging(guild_id: int, bot: "zeinx" = Depends(get_bot)):
     )
 
 @router.patch("/{guild_id}/logging", summary="Update Logging config", description="Updates which Discord events are logged and where they are posted.")
-async def patch_guild_logging(guild_id: int, data: LoggingUpdate, bot: "zeinx" = Depends(get_bot)):
+async def patch_guild_logging(guild_id: int, data: LoggingUpdate, bot: "nylia" = Depends(get_bot)):
     """
     Updates the logging configuration for a specific guild.
     """
@@ -1253,7 +1253,7 @@ async def patch_guild_logging(guild_id: int, data: LoggingUpdate, bot: "zeinx" =
     return {"status": "success", "guild_id": guild_id}
 
 @router.get("/{guild_id}/leveling/leaderboard", response_model=List[LeaderboardEntry], summary="Get leveling leaderboard", description="Returns top users by XP for a specific guild.")
-async def get_leveling_leaderboard(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_leveling_leaderboard(guild_id: int, bot: "nylia" = Depends(get_bot)):
     db = await db_manager.get_connection('db/leveling.db')
     cursor = await db.execute(
         "SELECT user_id, xp FROM user_xp WHERE guild_id = ? ORDER BY xp DESC LIMIT 100", 
@@ -1293,7 +1293,7 @@ async def get_leveling_leaderboard(guild_id: int, bot: "zeinx" = Depends(get_bot
     return leaderboard
 
 @router.get("/{guild_id}/channels", response_model=List[DiscordChannel], summary="Get guild channels", description="Returns a list of all channels for the specific guild.")
-async def get_guild_channels(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_channels(guild_id: int, bot: "nylia" = Depends(get_bot)):
     guild = bot.get_guild(guild_id)
     if not guild:
         raise HTTPException(status_code=404, detail="Guild not found")
@@ -1313,7 +1313,7 @@ async def get_guild_channels(guild_id: int, bot: "zeinx" = Depends(get_bot)):
     return channels
 
 @router.get("/{guild_id}/roles", response_model=List[DiscordRole], summary="Get guild roles", description="Returns a list of roles for the specific guild.")
-async def get_guild_roles(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_roles(guild_id: int, bot: "nylia" = Depends(get_bot)):
     guild = bot.get_guild(guild_id)
     if not guild:
         raise HTTPException(status_code=404, detail="Guild not found")
@@ -1562,7 +1562,7 @@ def _channel_locked(channel) -> bool:
 
 
 @router.get("/{guild_id}/moderation", response_model=ModerationState, summary="Get live moderation state", description="Returns the current channel lockdown status managed by the moderation lock/unlock commands.")
-async def get_guild_moderation(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_moderation(guild_id: int, bot: "nylia" = Depends(get_bot)):
     guild = bot.get_guild(guild_id)
     if guild is None:
         raise HTTPException(status_code=404, detail="Bot is not in this Discord server.")
@@ -1602,29 +1602,29 @@ def _get_text_channel_locked(bot, guild_id: int, channel_id: int):
 
 
 @router.post("/{guild_id}/moderation/channel/{channel_id}/lock", summary="Lock a channel", description="Locks the channel for @everyone, mirroring the `lock` command.")
-async def post_lock_channel(guild_id: int, channel_id: int, bot: "zeinx" = Depends(get_bot)):
+async def post_lock_channel(guild_id: int, channel_id: int, bot: "nylia" = Depends(get_bot)):
     channel = _get_text_channel_locked(bot, guild_id, channel_id)
     overwrite = channel.overwrites_for(channel.guild.default_role)
     overwrite.send_messages = False
     overwrite.send_messages_in_threads = False
-    await channel.set_permissions(channel.guild.default_role, overwrite=overwrite, reason="Lockdown from the ZEINX dashboard.")
+    await channel.set_permissions(channel.guild.default_role, overwrite=overwrite, reason="Lockdown from the NYLIA dashboard.")
     return {"status": "success", "channel": str(channel.id), "locked": True}
 
 
 @router.post("/{guild_id}/moderation/channel/{channel_id}/unlock", summary="Unlock a channel", description="Unlocks the channel for @everyone, mirroring the `unlock` command.")
-async def post_unlock_channel(guild_id: int, channel_id: int, bot: "zeinx" = Depends(get_bot)):
+async def post_unlock_channel(guild_id: int, channel_id: int, bot: "nylia" = Depends(get_bot)):
     channel = _get_text_channel_locked(bot, guild_id, channel_id)
     overwrite = channel.overwrites_for(channel.guild.default_role)
     overwrite.send_messages = True
     overwrite.send_messages_in_threads = True
-    await channel.set_permissions(channel.guild.default_role, overwrite=overwrite, reason="Lockdown lifted from the ZEINX dashboard.")
+    await channel.set_permissions(channel.guild.default_role, overwrite=overwrite, reason="Lockdown lifted from the NYLIA dashboard.")
     return {"status": "success", "channel": str(channel.id), "locked": False}
 
 
 # ========== LAVALINK NODE MONITORING ==========
 
 @router.get("/{guild_id}/lavalink", response_model=LavalinkStatus, summary="Get Lavalink node state", description="Returns the music node configuration, health metrics, and this guild's active player.")
-async def get_guild_lavalink(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_lavalink(guild_id: int, bot: "nylia" = Depends(get_bot)):
     import wavelink
 
     host = os.getenv("LAVALINK_HOST", "").strip()
@@ -1688,7 +1688,7 @@ async def get_guild_lavalink(guild_id: int, bot: "zeinx" = Depends(get_bot)):
 # ========== GUILD / BOT STATISTICS ==========
 
 @router.get("/{guild_id}/stats", response_model=GuildStats, summary="Get guild and bot statistics", description="Returns per-guild composition metrics alongside bot-wide health numbers.")
-async def get_guild_stats(guild_id: int, bot: "zeinx" = Depends(get_bot)):
+async def get_guild_stats(guild_id: int, bot: "nylia" = Depends(get_bot)):
     import time as _time
 
     guild = bot.get_guild(guild_id)

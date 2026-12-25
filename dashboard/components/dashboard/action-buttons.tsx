@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export function GetPremiumButton({ className }: { className?: string }) {
   return (
     <a
-      href="https://discord.gg/avrox"
+      href="https://discord.gg/nylia"
       target="_blank"
       rel="noopener noreferrer"
       className={cn(

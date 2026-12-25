@@ -4,16 +4,16 @@
 # ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/avrox                          ║
+# ║   discord  ──  https://discord.gg/nylia                          ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 """
-3-Tier Team & No-Prefix Permission Manager for ZEINX Bot.
+3-Tier Team & No-Prefix Permission Manager for NYLIA Bot.
 
 Tier Hierarchy:
 1. Bot Owner (owner)   → Unlimited / Any duration (Lifetime, 3y, 1y, 6m, 4m, 3m, 1m, 3w, 1w, 10m)

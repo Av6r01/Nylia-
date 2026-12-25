@@ -1,5 +1,5 @@
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║                  ZEINX VC Guard Utility Module                   ║
+# ║                  NYLIA VC Guard Utility Module                   ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from __future__ import annotations

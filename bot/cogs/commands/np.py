@@ -24,11 +24,11 @@ from utils.team_manager import (
 
 # ║                                                                  ║
 
-# ║            © 2026 AVROX Devs — All Rights Reserved              ║
+# ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 
 # ║                                                                  ║
 
-# ║   discord  ──  https://discord.gg/avrox                      ║
+# ║   discord  ──  https://discord.gg/nylia                      ║
 
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
 
@@ -607,7 +607,7 @@ class NoPrefix(commands.Cog):
 
                             style=discord.ButtonStyle.link,
 
-                            url=f"https://discord.gg/avrox",
+                            url=f"https://discord.gg/nylia",
 
                         )
 
@@ -1382,7 +1382,7 @@ class NoPrefix(commands.Cog):
 
             title="Congratulations you got 2 months No Prefix!",
 
-            description=f"You've been credited 2 months of global No Prefix for boosting our Partnered Servers. You can now use my commands without prefix. If you wish to remove it, please reach out [Support Server](https://discord.gg/avrox).",
+            description=f"You've been credited 2 months of global No Prefix for boosting our Partnered Servers. You can now use my commands without prefix. If you wish to remove it, please reach out [Support Server](https://discord.gg/nylia).",
 
             color=0xFF0000,
 
@@ -1458,7 +1458,7 @@ class NoPrefix(commands.Cog):
 
             title=f"{ICONS_WARNING} Global No Prefix Expired",
 
-            description=f"Hey {user.mention}, your global no prefix has expired!\n\n__**Reason:**__ Unboosting our partnered Server.\nIf you think this is a mistake then please reach out [Support Server](https://discord.gg/avrox).",
+            description=f"Hey {user.mention}, your global no prefix has expired!\n\n__**Reason:**__ Unboosting our partnered Server.\nIf you think this is a mistake then please reach out [Support Server](https://discord.gg/nylia).",
 
             color=0xFF0000,
 
