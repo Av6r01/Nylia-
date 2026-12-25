@@ -111,11 +111,18 @@ async def update_guild_prefix(guild_id: int, data: PrefixUpdate):
     db = await db_manager.get_connection('db/prefix.db')
     await db.execute(
         "INSERT OR REPLACE INTO prefixes (guild_id, prefix) VALUES (?, ?)",
-        (guild_id, data.prefix)
+        (guild_id, data.prefix.strip())
     )
     await db.commit()
+    try:
+        from api.dependencies import get_bot
+        bot = get_bot()
+        if bot is not None and hasattr(bot, "_prefix_cache"):
+            bot._prefix_cache[guild_id] = data.prefix.strip()
+    except Exception:
+        pass
     
-    return {"status": "success", "guild_id": guild_id, "new_prefix": data.prefix}
+    return {"status": "success", "guild_id": guild_id, "new_prefix": data.prefix.strip()}
 
 
 

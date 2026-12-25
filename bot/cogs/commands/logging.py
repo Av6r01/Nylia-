@@ -2584,7 +2584,7 @@ class Logging(commands.Cog):
 
         ignore_users: List[int],
 
-        auto_delete_duration: Optional[int],
+        auto_delete_duration: Optional[int] = None,
 
     ):
 

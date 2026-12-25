@@ -59,7 +59,6 @@ EXTRA_MODULES = [
     ("Booster",        "<:boost:1584645657669410897>",       "Booster perks & custom roles",        ["Booster"]),
     ("Sticky",         "<:zpin:1584646139028967638>",        "Sticky pinned channel messages",      ["StickyMessage"]),
     ("Encryption",     "<:lock:1584642207174885447>",        "Encrypt & decrypt messages",          ["encryption"]),
-    ("Minecraft",      "<:zmc:1584646099518357554>",         "Minecraft server status & info",      ["Minecraft"]),
     ("Birthday",       "<:zcircle:1584646070879780955>",     "Birthday tracking & wishes",          ["Birthdays"]),
     ("Notify",         "<:zmsg:1584646108922257499>",        "YouTube & social notifications",      ["NotifCommands", "Youtube"]),
 ]
@@ -194,7 +193,6 @@ CMD_DESCRIPTIONS = {
     "autorole":         "Configure roles given to new members.",
     "counting":         "Set up a counting channel for your server.",
     "snipe":            "Recover the last deleted message in channel.",
-    "minecraft":        "Check a Minecraft server's online status.",
 }
 
 
@@ -270,10 +268,11 @@ class HelpView(ui.View):
     CMDS_PER_PAGE = 10
 
     def __init__(self, bot, author: discord.Member, prefix: str):
-        super().__init__(timeout=240)
+        super().__init__(timeout=120)
         self.bot = bot
         self.author = author
         self.prefix = prefix
+        self.message: Optional[discord.Message] = None
         self.bot_id = bot.user.id if bot.user else 1552382272563576912
         self.invite_url = (
             f"https://discord.com/oauth2/authorize?client_id={self.bot_id}"
@@ -291,6 +290,23 @@ class HelpView(ui.View):
         self.add_item(HelpSelect(self, MAIN_MODULES, "❯ Main Categories (Security, Mod, Music, Utility...)", row=0, include_home=True))
         self.add_item(HelpSelect(self, EXTRA_MODULES, "❯ Extra, Premium, Social & Tools", row=1, include_home=False))
         self._update_nav_buttons()
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != self.author.id:
+            await interaction.response.send_message(
+                "You must run your own `help` command to interact with this menu.", ephemeral=True
+            )
+            return False
+        return True
+
+    async def on_timeout(self) -> None:
+        for item in self.children:
+            item.disabled = True
+        if self.message is not None:
+            try:
+                await self.message.edit(view=self)
+            except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                pass
 
     def _get_module_commands(self, module_name: str):
         mod_entries = [m for m in MODULE_DATA if m[0] == module_name]
@@ -498,7 +514,7 @@ class HelpCommand(commands.HelpCommand):
 
         view = HelpView(self.context.bot, ctx.author, prefix)
         embed = view.get_home_embed()
-        await ctx.reply(embed=embed, view=view, mention_author=False)
+        view.message = await ctx.reply(embed=embed, view=view, mention_author=False)
 
     async def send_command_help(self, command):
         ctx = self.context
@@ -586,6 +602,10 @@ class Help(commands.Cog, name="help"):
 
         view = HelpView(self.client, interaction.user, prefix)
         await interaction.response.send_message(embed=view.get_home_embed(), view=view)
+        try:
+            view.message = await interaction.original_response()
+        except (discord.NotFound, discord.HTTPException):
+            pass
 
     async def cog_unload(self):
         self.client.help_command = self._original_help_command

@@ -42,12 +42,13 @@ class Dropdown(discord.ui.Select):
 class View(LayoutView):
 
     def __init__(self, mapping: dict, ctx, homeembed, ui: int):
-        super().__init__(timeout=None)
+        super().__init__(timeout=120)
         self.mapping = mapping
         self.ctx = ctx
         self.index = 0
         self.current_page = 0
         self.ui = ui
+        self.message = None
 
         self.options, self.pages, self.total_pages = self.gen_pages(homeembed)
         self.pages[0]['footer'] = f"• Help page 1/{self.total_pages} | Requested by: {getattr(self.ctx.author, 'nick', None) or self.ctx.author.display_name}"
@@ -228,3 +229,10 @@ class View(LayoutView):
         self.current_page = page
         self._rebuild()
         await interaction.response.edit_message(view=self)
+
+    async def on_timeout(self):
+        if self.message is not None:
+            try:
+                await self.message.edit(view=None)
+            except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                pass

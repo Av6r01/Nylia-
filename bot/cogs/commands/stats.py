@@ -88,7 +88,23 @@ class StatsView(ui.View):
         self.songs_played = songs_played
         self.cmds_used = cmds_used
         self.current_tab = "system"
+        self.message: Optional[discord.Message] = None
         self._update_buttons()
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != self.author.id:
+            await interaction.response.send_message("Only the command requester can switch tabs.", ephemeral=True)
+            return False
+        return True
+
+    async def on_timeout(self) -> None:
+        for item in self.children:
+            item.disabled = True
+        if self.message is not None:
+            try:
+                await self.message.edit(view=self)
+            except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                pass
 
     def _update_buttons(self):
         self.clear_items()
@@ -129,19 +145,19 @@ class StatsView(ui.View):
             embed = discord.Embed(color=color)
             embed.set_author(name=f"{BRAND_NAME} Statistics", icon_url=bot_avatar)
             
-            # Hardware
-            phys_cores = psutil.cpu_count(logical=False) or 4
-            log_cores = psutil.cpu_count(logical=True) or 4
+            # Hardware (real live metrics — no fake fallbacks)
+            phys_cores = psutil.cpu_count(logical=False) or psutil.cpu_count(logical=True) or 1
+            log_cores = psutil.cpu_count(logical=True) or phys_cores
             cpu_pct = psutil.cpu_percent(interval=None)
             try:
-                freq = psutil.cpu_freq().current
-                freq_str = f"{freq:.2f} MHz"
+                freq_info = psutil.cpu_freq()
+                freq_str = f"{freq_info.current:.2f} MHz" if freq_info and freq_info.current else "N/A"
             except Exception:
-                freq_str = "3423.68 MHz"
-            proc = platform.processor() or "AMD / Intel"
+                freq_str = "N/A"
+            proc = platform.processor() or platform.machine() or "Unknown"
             if len(proc) > 16:
                 proc = proc[:15] + "…"
-            arch = platform.machine() or "x86_64"
+            arch = platform.machine() or "Unknown"
 
             hw_val = (
                 f"**CPU Cores** `{phys_cores}P / {log_cores}L`\n"
@@ -226,7 +242,7 @@ class StatsView(ui.View):
                 f"**Cogs** `{cogs_count}`\n"
                 f"**Extensions** `{ext_count}`\n"
                 f"**Songs Played** `{self.songs_played}`\n"
-                f"**Commands Used** `{self.cmds_used or 6520}`"
+                f"**Commands Used** `{self.cmds_used}`"
             )
             embed.add_field(name="Commands", value=cmd_val, inline=True)
 
@@ -352,11 +368,18 @@ class Stats(commands.Cog):
         self.songs_played = 0
         self.cmds_used = 0
         self._cached_code_stats: Optional[tuple] = None
+        # Prime psutil CPU counter so the very first >stats call returns real usage instead of 0.0%
+        try:
+            psutil.cpu_percent(interval=None)
+        except Exception:
+            pass
         self.bot.loop.create_task(self.init_stats_db())
 
     async def init_stats_db(self):
         try:
-            async with aiosqlite.connect("bot/db/stats.db") as db:
+            stats_db = str(Path(__file__).resolve().parents[2] / "db" / "stats.db")
+            Path(stats_db).parent.mkdir(parents=True, exist_ok=True)
+            async with aiosqlite.connect(stats_db) as db:
                 await db.execute("CREATE TABLE IF NOT EXISTS stats (key TEXT PRIMARY KEY, value INTEGER)")
                 await db.commit()
                 async with db.execute("SELECT value FROM stats WHERE key = 'total_songs_played'") as cur:
@@ -378,7 +401,7 @@ class Stats(commands.Cog):
     @commands.cooldown(1, 5, commands.BucketType.user)
     async def stats(self, ctx):
         if not self._cached_code_stats:
-            self._cached_code_stats = analyze_codebase("bot")
+            self._cached_code_stats = analyze_codebase(str(Path(__file__).resolve().parents[2]))
 
         view = StatsView(
             bot=self.bot,
@@ -389,7 +412,7 @@ class Stats(commands.Cog):
             cmds_used=self.cmds_used
         )
         embed = view.get_embed()
-        await ctx.reply(embed=embed, view=view, mention_author=False)
+        view.message = await ctx.reply(embed=embed, view=view, mention_author=False)
 
 async def setup(bot):
     await bot.add_cog(Stats(bot))

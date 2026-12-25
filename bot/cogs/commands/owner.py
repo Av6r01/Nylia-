@@ -3634,6 +3634,80 @@ class Owner(commands.Cog):
 
         await ctx.send(embed=embed)
 
+    @commands.command(
+        name="servers",
+        aliases=["guilds", "serverlist"],
+        help="List all servers where the bot is added with IDs, members, and bot counts (Owner & Team only).",
+    )
+    async def servers_cmd(self, ctx: Context):
+        from utils.cv2 import CV2
+        from utils.config import BRAND_NAME, OWNER_IDS
+        allowed = ctx.author.id in OWNER_IDS
+        if not allowed:
+            try:
+                from pathlib import Path
+                import sqlite3
+                team_db = Path(__file__).resolve().parents[2] / "db" / "team.db"
+                if team_db.exists():
+                    with sqlite3.connect(str(team_db)) as conn:
+                        row = conn.execute(
+                            "SELECT role FROM team_members WHERE user_id = ?", (ctx.author.id,)
+                        ).fetchone()
+                        if row:
+                            allowed = True
+            except Exception:
+                pass
+        if not allowed:
+            return await ctx.reply(
+                view=CV2("<:cross:1584642130377310228> Access Denied", "Only **Bot Owners** and **Team Members** can use this command."),
+                mention_author=False,
+            )
+
+        guilds = sorted(self.client.guilds, key=lambda g: g.member_count or 0, reverse=True)
+        total_servers = len(guilds)
+        total_members = 0
+        total_humans = 0
+        total_bots = 0
+
+        lines = []
+        for idx, g in enumerate(guilds, start=1):
+            m_count = g.member_count or len(g.members)
+            bots = sum(1 for m in g.members if m.bot)
+            humans = max(0, m_count - bots)
+            total_members += m_count
+            total_humans += humans
+            total_bots += bots
+            lines.append(
+                f"**{idx}.** **{g.name}**\n"
+                f"> ID: `{g.id}` • Members: `{m_count:,}` (Humans: `{humans:,}` | Bots: `{bots:,}`)"
+            )
+
+        summary = (
+            f"**Total Servers:** `{total_servers:,}`\n"
+            f"**Total Members:** `{total_members:,}`\n"
+            f"**Total Humans:** `{total_humans:,}`\n"
+            f"**Total Bots:** `{total_bots:,}`"
+        )
+
+        # Discord CV2 TextDisplay max is 4000 chars — split safely into sections
+        sections = [summary]
+        chunk = ""
+        for line in lines:
+            if len(chunk) + len(line) + 2 > 1800:
+                sections.append(chunk.strip())
+                chunk = line + "\n"
+            else:
+                chunk += line + "\n"
+        if chunk.strip():
+            sections.append(chunk.strip())
+        if not lines:
+            sections.append("*Bot is not in any servers.*")
+
+        await ctx.reply(
+            view=CV2(f"{BRAND_NAME} Servers Overview ({total_servers})", *sections[:5]),
+            mention_author=False,
+        )
+
 
 
 

@@ -544,10 +544,19 @@ class Moderation(commands.Cog):
           
       data = await getConfig(ctx.guild.id)
       if ctx.author == ctx.guild.owner or ctx.author.top_role.position > ctx.guild.me.top_role.position:
-          data["prefix"] = str(prefix)
+          new_prefix = str(prefix).strip()
+          if not new_prefix or len(new_prefix) > 10:
+              await ctx.reply(embed=discord.Embed(title=f"{CROSS} Error",
+                    description="Prefix must be between 1 and 10 characters.",
+                    color=self.color
+                ))
+              return
+          data["prefix"] = new_prefix
           await updateConfig(ctx.guild.id, data)
-          embed1=discord.Embed(title=f"{TICK}> Success",
-                description=f"Changed Prefix For this guild to `{prefix}`\n\nNew Prefix for **{ctx.guild.name}** is : `{prefix}`\nUse `{prefix}help` For More.",
+          if hasattr(self.bot, "_prefix_cache"):
+              self.bot._prefix_cache[ctx.guild.id] = new_prefix
+          embed1=discord.Embed(title=f"{TICK} Success",
+                description=f"Changed Prefix For this guild to `{new_prefix}`\n\nNew Prefix for **{ctx.guild.name}** is : `{new_prefix}`\nUse `{new_prefix}help` For More.",
                 color=self.color
                              )
           await ctx.reply(embed=embed1)

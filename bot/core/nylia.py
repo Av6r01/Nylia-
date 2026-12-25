@@ -77,12 +77,8 @@ class nylia(commands.AutoShardedBot):
         if not self.guilds:
             return
 
-        guild = self.guilds[0]
-        try:
-            config = await getConfig(guild.id)
-            prefix = config.get("prefix", ">")
-        except Exception:
-            prefix = ">"
+        # Keep bot presence showing the global default prefix '>' (never leak a single guild's custom prefix)
+        prefix = ">"
 
         user_count = sum(g.member_count or 0 for g in self.guilds)
         guild_count = len(self.guilds)
@@ -145,15 +141,20 @@ class nylia(commands.AutoShardedBot):
                 except Exception:
                     prefix = ">"
 
+            # Support case-insensitive prefix matching (e.g. 'a' and 'A' both work)
+            prefix_variants = list(dict.fromkeys([prefix, prefix.lower(), prefix.upper()]))
             if is_np:
-                return commands.when_mentioned_or(prefix, '')(self, message)
-            else:
-                return commands.when_mentioned_or(prefix)(self, message)
+                prefix_variants.append('')
+            return commands.when_mentioned_or(*prefix_variants)(self, message)
         else:
             if is_np:
                 return commands.when_mentioned_or('>', '')(self, message)
             else:
                 return commands.when_mentioned_or('>')(self, message)
+
+    def set_cached_prefix(self, guild_id: int, prefix: str) -> None:
+        """Immediately update the in-memory prefix cache for a guild."""
+        self._prefix_cache[guild_id] = prefix
 
     async def on_message_edit(self, before, after):
         ctx: Context = await self.get_context(after, cls=Context)
