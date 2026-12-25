@@ -54,3 +54,54 @@ async def get_bot_info(bot: "zeinx" = Depends(get_bot)):
         commands=total_cmds,
         latency=f"{round(bot.latency * 1000, 2)}ms"
     )
+
+
+@router.get("/commands", summary="List all live bot commands", description="Returns every loaded command and subcommand grouped by category.")
+async def get_commands(bot: "zyrox" = Depends(get_bot)):
+    from discord.ext import commands as dcommands
+
+    items = []
+    seen = set()
+    slash_names = {c.name.lower() for c in bot.tree.get_commands()}
+    for cmd in sorted(bot.walk_commands(), key=lambda c: c.qualified_name):
+        if cmd.hidden:
+            continue
+        q = cmd.qualified_name
+        if q in seen:
+            continue
+        seen.add(q)
+        items.append({
+            "name": q,
+            "category": cmd.cog_name or "General",
+            "description": (cmd.short_doc or cmd.help or f"Run the {q} command.").strip().split("\n")[0][:140],
+            "aliases": list(cmd.aliases or []),
+            "is_subcommand": cmd.parent is not None,
+            "is_slash": (
+                isinstance(cmd, (dcommands.HybridCommand, dcommands.HybridGroup))
+                or cmd.name.lower() in slash_names
+            ),
+        })
+    return {
+        "total": len(items),
+        "slash_count": len(slash_names),
+        "commands": items,
+    }
+
+
+@router.get("/servers", summary="Public server list", description="Returns a summary of servers where Nylia is active.")
+async def get_servers(bot: "zyrox" = Depends(get_bot)):
+    guilds = sorted(bot.guilds, key=lambda g: g.member_count or 0, reverse=True)
+    return {
+        "total": len(guilds),
+        "servers": [
+            {
+                "id": str(g.id),
+                "name": g.name,
+                "members": g.member_count or 0,
+                "boosts": g.premium_subscription_count or 0,
+                "boost_level": g.premium_tier,
+                "icon_url": str(g.icon.url) if g.icon else None,
+            }
+            for g in guilds[:50]
+        ],
+    }

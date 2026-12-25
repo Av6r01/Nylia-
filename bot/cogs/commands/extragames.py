@@ -59,11 +59,12 @@ class TriviaView(ui.View):
                 return
             self.answered = True
             for i, item in enumerate(self.children):
-                item.disabled = True
-                if i == self.correct_idx:
-                    item.style = discord.ButtonStyle.success
-                elif i == idx:
-                    item.style = discord.ButtonStyle.danger
+                if isinstance(item, ui.Button):
+                    item.disabled = True
+                    if i == self.correct_idx:
+                        item.style = discord.ButtonStyle.success
+                    elif i == idx:
+                        item.style = discord.ButtonStyle.danger
             msg = f"🎉 Correct! The answer is **{label}**." if idx == self.correct_idx else "❌ Wrong answer! The correct option is highlighted in green."
             await interaction.response.edit_message(content=msg, view=self)
         return cb
@@ -156,7 +157,7 @@ class ExtraGames(commands.Cog):
         import time
         start = time.monotonic()
         try:
-            msg = await self.bot.wait_for(
+            await self.bot.wait_for(
                 "message",
                 timeout=20.0,
                 check=lambda m: m.author == ctx.author and m.channel == ctx.channel and m.content.strip().lower() == target,
