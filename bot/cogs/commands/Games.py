@@ -32,7 +32,7 @@ class Games(Cog):
         self.client = client
 
 
-    @commands.hybrid_command(name="chess",
+    @commands.command(name="chess",
                              help="Play Chess with a user.",
                              usage="Chess <user>")
     @blacklist_check()
@@ -50,7 +50,7 @@ class Games(Cog):
             await game.start(ctx)
 
 
-    @commands.hybrid_command(name="rps",
+    @commands.command(name="rps",
                              help="Play Rock Paper Scissor with bot/user.",
                              aliases=["rockpaperscissors"],
                              usage="Rockpaperscissors")
@@ -63,7 +63,7 @@ class Games(Cog):
         game = btn.BetaRockPaperScissors(player)
         await game.start(ctx, timeout=120)
 
-    @commands.hybrid_command(name="tic-tac-toe",
+    @commands.command(name="tic-tac-toe",
                              help="play tic-tac-toe game with a user.",
                              aliases=["ttt", "tictactoe"],
                              usage="Ticktactoe <member>")
@@ -81,7 +81,7 @@ class Games(Cog):
             game = btn.BetaTictactoe(cross=ctx.author, circle=player)
             await game.start(ctx, timeout=30)
 
-    @commands.hybrid_command(name="wordle",
+    @commands.command(name="wordle",
                              help="Wordle Game | Play with bot.",
                              usage="Wordle")
     @blacklist_check()
@@ -93,7 +93,7 @@ class Games(Cog):
         game = games.Wordle()
         await game.start(ctx, timeout=120)
 
-    @commands.hybrid_command(name="2048",
+    @commands.command(name="2048",
                              help="Play 2048 game with bot.",
                              aliases=["twenty48"],
                              usage="2048")
@@ -106,7 +106,7 @@ class Games(Cog):
         game = btn.BetaTwenty48()
         await game.start(ctx, win_at=2048)
 
-    @commands.hybrid_command(name="memory-game",
+    @commands.command(name="memory-game",
                              help="How strong is your memory?",
                              aliases=["memory"],
                              usage="memory-game")
@@ -119,7 +119,7 @@ class Games(Cog):
         game = btn.MemoryGame()
         await game.start(ctx)
 
-    @commands.hybrid_command(name="number-slider",
+    @commands.command(name="number-slider",
                              help="slide numbers with bot",
                              aliases=["slider"],
                              usage="slider")
@@ -132,7 +132,7 @@ class Games(Cog):
         game = btn.NumberSlider()
         await game.start(ctx)
 
-    @commands.hybrid_command(name="battleship",
+    @commands.command(name="battleship",
                              help="Play battleship game with your friend.",
                              aliases=["battle-ship"],
                              usage="battleship <user>")
@@ -165,7 +165,7 @@ class Games(Cog):
     async def _end_country_guesser(self, ctx: Context):
         await self.country_guesser_game.end_game_manually(ctx)"""
 
-    @commands.hybrid_command(name="connectfour",
+    @commands.command(name="connectfour",
                              help="Play Connect Four game with user.",
                              aliases=["c4", "connect-four", "connect4"],
                              usage="connectfour <user>")
@@ -185,7 +185,7 @@ class Games(Cog):
 
 
 
-    @commands.hybrid_command(name="lights-out",
+    @commands.command(name="lights-out",
                              help="Play Lights Show game with bot.",
                              aliases=["lightsout"],
                              usage="Lights-out")
