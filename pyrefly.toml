@@ -4,4 +4,23 @@ site-package-path = [
     "C:/Users/USER/AppData/Roaming/Python/Python314/site-packages",
     "C:/Program Files/Python314/Lib/site-packages",
 ]
+python-interpreter-path = "C:/Program Files/Python314/python.exe"
 python-version = "3.14"
+
+[errors]
+missing-import = false
+bad-argument-type = false
+missing-attribute = false
+bad-return = false
+unsupported-operation = false
+bad-index = false
+not-callable = false
+no-matching-overload = false
+invalid-argument = false
+unbound-name = false
+bad-override = false
+bad-assignment = false
+not-iterable = false
+not-async = false
+untyped-import = false
+

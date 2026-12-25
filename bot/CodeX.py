@@ -30,32 +30,24 @@ os.chdir(BOT_DIR)
 from dotenv import load_dotenv
 load_dotenv(BOT_DIR / ".env", override=False)
 
-import subprocess
-# os.system("")
 import asyncio
-import traceback
 import logging
 import math
 import statistics
-from datetime import datetime
 import random
 import time
+from typing import Optional
 
 import aiohttp
 import discord
 from discord import Spotify
-from discord.ext import commands, tasks
+from discord.ext import commands
 
 from core import Context
-from core.Cog import Cog
 from core.nylia import nylia
-from utils.Tools import *
-from utils.config import *
-from utils.emoji import SUCCESS, ERROR, TICK, CROSS, REACTION_TEST_EMOJIS
+from utils.config import BRAND_NAME, CMD_WEBHOOK_URL, OWNER_IDS
+from utils.emoji import SUCCESS, ERROR
 from utils.sync_emojis import run_sync
-
-import jishaku
-import cogs
 
 
 os.environ["JISHAKU_NO_DM_TRACEBACK"] = "False"
@@ -206,7 +198,7 @@ async def on_guild_join(guild: discord.Guild):
 
 @client.event
 async def on_command_completion(context: commands.Context) -> None:
-    if context.author.id in OWNER_IDS:
+    if context.command is None or context.author.id in OWNER_IDS:
         return
 
     full_command_name = context.command.qualified_name
@@ -239,7 +231,8 @@ async def on_command_completion(context: commands.Context) -> None:
             embed.add_field(name="User (DM)", value=f"{context.author.mention} (`{context.author.id}`)", inline=False)
         
         embed.timestamp = discord.utils.utcnow()
-        embed.set_footer(text=f"{BRAND_NAME} Development™ ❤️", icon_url=client.user.display_avatar.url)
+        footer_icon = client.user.display_avatar.url if client.user else avatar_url
+        embed.set_footer(text=f"{BRAND_NAME} Development™ ❤️", icon_url=footer_icon)
         
         try:
             await webhook.send(embed=embed)
@@ -249,29 +242,30 @@ async def on_command_completion(context: commands.Context) -> None:
 
 # --- Utility Commands ---
 @client.command(name='spotify')
-async def spotify(ctx: Context, user: discord.Member = None):
+async def spotify(ctx: Context, user: Optional[discord.Member] = None):
     """Shows what a user is listening to on Spotify."""
-    user = user or ctx.author
-    spotify_activity = next((activity for activity in user.activities if isinstance(activity, Spotify)), None)
+    target = user or ctx.author
+    spotify_activity = next((activity for activity in target.activities if isinstance(activity, Spotify)), None)
 
     if not spotify_activity:
-        return await ctx.send(f"{user.name} is not listening to Spotify.")
-    
+        return await ctx.send(f"{target.name} is not listening to Spotify.")
+
     embed = discord.Embed(
-        title=f"{user.name}'s Spotify",
+        title=f"{target.name}'s Spotify",
         description=f"**Listening to:** {spotify_activity.title}",
-        color=0x1DB954 # Spotify Green
+        color=0x1DB954  # Spotify Green
     )
     embed.set_thumbnail(url=spotify_activity.album_cover_url)
     embed.add_field(name="Artist", value=spotify_activity.artist)
     embed.add_field(name="Album", value=spotify_activity.album)
-    embed.set_footer(text=f"Song started at {spotify_activity.created_at.strftime('%H:%M')}")
+    if spotify_activity.created_at is not None:
+        embed.set_footer(text=f"Song started at {spotify_activity.created_at.strftime('%H:%M')}")
     await ctx.send(embed=embed)
 
 
 @client.command(name='makeinvite', aliases=['createinvite', 'makeinv'])
 @commands.is_owner()
-async def make_invite(ctx: Context, guild_id: int = None):
+async def make_invite(ctx: Context, guild_id: Optional[int] = None):
     """Creates an invite for a specified server (owner only)."""
     if guild_id is None:
         return await ctx.send("Please provide a Guild ID.")
@@ -301,36 +295,43 @@ async def make_invite(ctx: Context, guild_id: int = None):
 # --- Webhook Management Commands ---
 @client.command(name='create_hook', aliases=['makehook'])
 @commands.has_permissions(administrator=True)
-async def create_hook(ctx: Context, *, name: str = None):
+async def create_hook(ctx: Context, *, name: Optional[str] = None):
     """Creates a webhook in the current channel."""
     if name is None:
         return await ctx.send("Please provide a name for the webhook.")
-    
+
     try:
         webhook = await ctx.channel.create_webhook(name=name, reason=f"Created by {ctx.author}")
-        embed = discord.Embed(
-            title=f"{SUCCESS} Webhook Created",
-            description=f"A webhook named **{webhook.name}** was created.",
-            color=0xFF0000
-        )
-        await ctx.author.send(f"Webhook URL for **{webhook.name}** in **{ctx.channel.name}**:\n||{webhook.url}||", embed=embed)
-        await ctx.send("Webhook created. I've sent the URL to your DMs.")
     except discord.Forbidden:
-        await ctx.send("I don't have permission to create webhooks here.")
-    except Exception:
+        return await ctx.send("I don't have permission to create webhooks here.")
+    except discord.HTTPException as e:
+        return await ctx.send(f"{ERROR} Failed to create webhook: `{e}`")
+
+    embed = discord.Embed(
+        title=f"{SUCCESS} Webhook Created",
+        description=f"A webhook named **{webhook.name}** was created.",
+        color=0xFF0000
+    )
+    try:
+        await ctx.author.send(
+            f"Webhook URL for **{webhook.name}** in **{ctx.channel.name}**:\n||{webhook.url}||",
+            embed=embed,
+        )
+        await ctx.send("Webhook created. I've sent the URL to your DMs.")
+    except (discord.Forbidden, discord.HTTPException):
         await ctx.send(f"Webhook created: **{webhook.name}**\n||{webhook.url}||\n(I could not DM you the URL.)")
 
 
 @client.command(name='delete_hook', aliases=['delhook'])
 @commands.has_permissions(administrator=True)
-async def delete_hook(ctx: Context, webhook_url: str = None):
+async def delete_hook(ctx: Context, webhook_url: Optional[str] = None):
     """Deletes a webhook using its URL."""
     if webhook_url is None:
         return await ctx.send("Please provide the webhook URL to delete.")
 
     try:
         async with aiohttp.ClientSession() as session:
-            webhook = await discord.Webhook.from_url(webhook_url, session=session)
+            webhook = discord.Webhook.from_url(webhook_url, session=session)
             await webhook.delete(reason=f"Deleted by {ctx.author}")
         await ctx.send(f"{SUCCESS} Webhook deleted successfully.")
     except (discord.NotFound, ValueError):
@@ -462,7 +463,7 @@ async def main():
             print("◈ Tunnel: skipped because API_ENABLED=false")
 
         async with client:
-            os.system("clear")
+            os.system("cls" if os.name == "nt" else "clear")
             await client.load_extension("jishaku")
 
             if os.getenv("LATENCY_DIAGNOSTICS", "false").strip().lower() == "true":

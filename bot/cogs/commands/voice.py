@@ -14,6 +14,7 @@
 
 import discord
 from utils.emoji import CROSS, TICK
+from utils.cv2 import CV2
 from discord.ext import commands
 from discord.utils import get
 import os
@@ -23,6 +24,7 @@ from discord.ext.commands import Context
 from utils import Paginator, DescriptionEmbedPaginator, FieldPagePaginator, TextPaginator
 from utils import *
 from utils.vcGuard import (
+    load_all_guards,
     get_guard,
     set_guard,
     disable_guard,
@@ -37,6 +39,11 @@ import logging
 
 logger = logging.getLogger("voice_guard")
 notice_cooldown = {}
+attempt_counts = {}
+
+
+def _vc_guard_box(title: str, *sections: str) -> CV2:
+    return CV2(title, *sections)
 
 
 class Voice(commands.Cog):
@@ -44,6 +51,124 @@ class Voice(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.color = 0xFF0000
+
+    async def cog_load(self):
+        await load_all_guards()
+
+    def _resolve_vc(self, ctx: commands.Context, channel: Optional[discord.VoiceChannel] = None) -> Optional[discord.VoiceChannel]:
+        if channel is not None:
+            return channel
+        if ctx.author.voice and isinstance(ctx.author.voice.channel, discord.VoiceChannel):
+            return ctx.author.voice.channel
+        return None
+
+    def _can_manage_guard(self, ctx: commands.Context, guard: dict) -> bool:
+        return (
+            ctx.author.id == int(guard["ownerId"])
+            or ctx.author.id == ctx.guild.owner_id
+            or ctx.author.guild_permissions.manage_channels
+            or ctx.author.guild_permissions.administrator
+        )
+
+    async def _set_vc_status_safe(self, channel: discord.VoiceChannel, status_text: Optional[str]) -> bool:
+        try:
+            await channel.edit(status=status_text)
+            return True
+        except (TypeError, discord.Forbidden, discord.HTTPException):
+            return False
+
+    async def _apply_guard_permissions(
+        self,
+        channel: discord.VoiceChannel,
+        allowed_member_ids: list[int],
+        bot_member: Optional[discord.Member],
+    ) -> tuple[bool, int]:
+        """Lock @everyone connect=False and grant connect=True to allowed members + bot."""
+        locked = False
+        granted = 0
+        try:
+            await channel.set_permissions(
+                channel.guild.default_role,
+                connect=False,
+                reason="NYLIA VC Guard: locked for everyone except allowed session members",
+            )
+            locked = True
+        except (discord.Forbidden, discord.HTTPException) as e:
+            logger.warning(f"[VC Guard] Failed to lock @everyone: {e}")
+
+        if bot_member is not None:
+            try:
+                await channel.set_permissions(
+                    bot_member,
+                    connect=True,
+                    view_channel=True,
+                    move_members=True,
+                    reason="NYLIA VC Guard: bot guard permissions",
+                )
+            except (discord.Forbidden, discord.HTTPException):
+                pass
+
+        for uid in allowed_member_ids:
+            m = channel.guild.get_member(uid)
+            if m is None:
+                continue
+            try:
+                await channel.set_permissions(
+                    m,
+                    connect=True,
+                    reason="NYLIA VC Guard: allowed session member",
+                )
+                granted += 1
+            except (discord.Forbidden, discord.HTTPException) as e:
+                logger.warning(f"[VC Guard] Failed to grant connect to {uid}: {e}")
+
+        return locked, granted
+
+    async def _clear_guard_permissions(
+        self,
+        channel: discord.VoiceChannel,
+        guard: dict,
+    ) -> None:
+        """Unlock @everyone and clear session connect overwrites added by VC Guard."""
+        try:
+            await channel.set_permissions(
+                channel.guild.default_role,
+                connect=None,
+                reason="NYLIA VC Guard: session ended (unguard)",
+            )
+        except (discord.Forbidden, discord.HTTPException) as e:
+            logger.warning(f"[VC Guard] Failed to unlock @everyone: {e}")
+
+        for uid in guard.get("allowed_users", []):
+            m = channel.guild.get_member(int(uid))
+            if m is None:
+                continue
+            try:
+                await channel.set_permissions(
+                    m,
+                    connect=None,
+                    reason="NYLIA VC Guard: session ended (unguard)",
+                )
+            except (discord.Forbidden, discord.HTTPException):
+                pass
+
+        for rid in guard.get("allowed_roles", []):
+            r = channel.guild.get_role(int(rid))
+            if r is None:
+                continue
+            try:
+                await channel.set_permissions(
+                    r,
+                    connect=None,
+                    reason="NYLIA VC Guard: session ended (unguard)",
+                )
+            except (discord.Forbidden, discord.HTTPException):
+                pass
+
+    def _clear_channel_attempts(self, guild_id: int, channel_id: int) -> None:
+        stale = [k for k in attempt_counts if k[0] == guild_id and k[1] == channel_id]
+        for k in stale:
+            attempt_counts.pop(k, None)
 
     @commands.group(name="voice", invoke_without_command=True, aliases=['vc'])
     @blacklist_check()
@@ -75,7 +200,7 @@ class Voice(commands.Cog):
         ch = member.voice.channel.mention
         await member.edit(voice_channel=None,
                           reason=f"Disconnected by {str(ctx.author)}")
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{str(member)} has been disconnected from {ch}",
             color=self.color)
@@ -112,7 +237,7 @@ class Voice(commands.Cog):
                 voice_channel=None,
                 reason=f"Disconnect All Command Executed By: {str(ctx.author)}")
             count += 1
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"Disconnected {count} members from {ch}",
             color=self.color)
@@ -166,7 +291,7 @@ class Voice(commands.Cog):
 
         await member.edit(mute=True)
         embed = discord.Embed(
-            title=f"{TICK}> Success",
+            title=f"{TICK} Success",
             description=f"{str(member)} has been muted in {member.voice.channel.mention}.",
             color=self.color
         )
@@ -207,7 +332,7 @@ class Voice(commands.Cog):
             embed2.set_thumbnail(url="https://cdn.discordapp.com/emojis/1279464563150032991.png")
             return await ctx.reply(embed=embed2)
         ch = member.voice.channel.mention
-        embed3 = discord.Embed(title=f"{TICK}> Success",
+        embed3 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{str(member)} has been unmuted in {ch}",
             color=self.color)
@@ -246,7 +371,7 @@ class Voice(commands.Cog):
                     reason=
                     f"voice muteall Command Executed by {str(ctx.author)}")
                 count += 1
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
                                description=f"Muted {count} members in {ch}",
                                color=self.color)
         embed2.set_footer(text=f"Requested by: {ctx.author}",
@@ -283,7 +408,7 @@ class Voice(commands.Cog):
                     reason=
                     f"Voice unmuteall Command Executed by: {str(ctx.author)}")
                 count += 1
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
                                description=f"Unmuted {count} members in {ch}",
                                color=self.color)
         embed2.set_footer(text=f"Requested by: {ctx.author}",
@@ -322,7 +447,7 @@ class Voice(commands.Cog):
             embed2.set_thumbnail(url="https://cdn.discordapp.com/emojis/1279464563150032991.png")
             return await ctx.reply(embed=embed2)
         ch = member.voice.channel.mention
-        embed3 = discord.Embed(title=f"{TICK}> Success",
+        embed3 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{str(member)} has been Deafened in {ch}",
             color=self.color)
@@ -363,7 +488,7 @@ class Voice(commands.Cog):
             embed2.set_thumbnail(url="https://cdn.discordapp.com/emojis/1279464563150032991.png")
             return await ctx.reply(embed=embed2)
         ch = member.voice.channel.mention
-        embed3 = discord.Embed(title=f"{TICK}> Success",
+        embed3 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{str(member)} has been undeafened in {ch}",
             color=self.color)
@@ -403,7 +528,7 @@ class Voice(commands.Cog):
                     reason=
                     f"voice deafenall Command Executed by {str(ctx.author)}")
                 count += 1
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
                                description=f"Deafened {count} members in {ch}",
                                color=self.color)
         embed2.set_footer(text=f"Requested by: {ctx.author}",
@@ -440,7 +565,7 @@ class Voice(commands.Cog):
                     reason=
                     f"Voice undeafenall Command Executed by: {str(ctx.author)}")
                 count += 1
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"Undeafened {count} members in {ch}",
             color=self.color)
@@ -479,7 +604,7 @@ class Voice(commands.Cog):
                     reason=
                     f"voice moveall Command Executed by: {str(ctx.author)}")
                 count += 1
-            embed2 = discord.Embed(title=f"{TICK}> Success",
+            embed2 = discord.Embed(title=f"{TICK} Success",
 
                 description=f"{count} Members moved from {ch} to {nch}",
                 color=self.color)
@@ -530,7 +655,7 @@ class Voice(commands.Cog):
                         count += 1
                     except:
                         pass
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
                                description=f"Moved {count} members to {channel.mention}",
                                color=self.color)
         embed2.set_footer(text=f"Requested by: {ctx.author}",
@@ -571,7 +696,7 @@ class Voice(commands.Cog):
             return await ctx.reply(embed=embed)
         await member.edit(voice_channel=channel,
                           reason=f"Moved by {str(ctx.author)}")
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{str(member)} has been moved to {channel.mention}",
             color=self.color)
@@ -623,7 +748,7 @@ class Voice(commands.Cog):
             return await ctx.reply(embed=embed)
         await member.edit(voice_channel=ctx.author.voice.channel,
                           reason=f"Pulled by {str(ctx.author)}")
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{str(member)} has been pulled to your voice channel.",
             color=self.color)
@@ -656,7 +781,7 @@ class Voice(commands.Cog):
         await ctx.author.voice.channel.set_permissions(ctx.guild.default_role,
                                                        connect=False,
                                                        reason=f"Locked by {str(ctx.author)}")
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{ch} has been locked.",
             color=self.color)
@@ -689,7 +814,7 @@ class Voice(commands.Cog):
         await ctx.author.voice.channel.set_permissions(ctx.guild.default_role,
                                                        connect=True,
                                                        reason=f"Unlocked by {str(ctx.author)}")
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{ch} has been unlocked.",
             color=self.color)
@@ -723,7 +848,7 @@ class Voice(commands.Cog):
                                                        connect=False,
                                                        view_channel=False,
                                                        reason=f"Made private by {str(ctx.author)}")
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{ch} has been made private.",
             color=self.color)
@@ -757,7 +882,7 @@ class Voice(commands.Cog):
                                                        connect=True,
                                                        view_channel=True,
                                                        reason=f"Made public by {str(ctx.author)}")
-        embed2 = discord.Embed(title=f"{TICK}> Success",
+        embed2 = discord.Embed(title=f"{TICK} Success",
 
             description=f"{ch} has been made public.",
             color=self.color)
@@ -766,141 +891,571 @@ class Voice(commands.Cog):
         embed2.set_thumbnail(url="https://cdn.discordapp.com/emojis/1279464563150032991.png")
         return await ctx.reply(embed=embed2)
 
-    # ── VC Guard System ──────────────────────────────────────────────────────────
-    @vc.group(name="guard", invoke_without_command=True, help="Manage the VC Guard protection system.")
+    # ── Channel & Guard System ───────────────────────────────────────────────────
+    @vc.command(
+        name="status",
+        help="Set or clear the voice channel status text.",
+        usage="voice status <text|clear>",
+    )
     @blacklist_check()
     @ignore_check()
-    async def vc_guard(self, ctx: commands.Context):
-        if ctx.subcommand_passed is None:
-            await ctx.send_help(ctx.command)
+    @commands.guild_only()
+    async def vc_status(self, ctx: commands.Context, *, text: str):
+        target_vc = self._resolve_vc(ctx)
+        if target_vc is None:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Voice Status Error",
+                    "You must be connected to a voice channel to change its status.",
+                )
+            )
 
-    @vc_guard.command(name="setup", help="Set up VC Guard for a voice channel.")
+        perms = target_vc.permissions_for(ctx.author)
+        if not (perms.manage_channels or perms.administrator or ctx.author.id == ctx.guild.owner_id):
+            guard = get_guard(self.bot, ctx.guild.id)
+            if not (guard and int(guard["channelId"]) == target_vc.id and int(guard["ownerId"]) == ctx.author.id):
+                return await ctx.reply(
+                    view=_vc_guard_box(
+                        f"{CROSS} Permission Denied",
+                        "You need **Manage Channels** permission or active guard ownership.",
+                    )
+                )
+
+        new_status = None if text.strip().lower() == "clear" else text.strip()[:500]
+        try:
+            await target_vc.edit(status=new_status, reason=f"Voice status updated by {ctx.author}")
+        except TypeError:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Unsupported",
+                    "Voice channel status is not supported by this discord.py version.",
+                )
+            )
+        except discord.Forbidden:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Missing Permission",
+                    f"I don't have permission to edit **{target_vc.name}**'s status.",
+                )
+            )
+        except discord.HTTPException as e:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Update Failed",
+                    f"Failed to update status: `{e}`",
+                )
+            )
+
+        if new_status is None:
+            await ctx.reply(
+                view=_vc_guard_box(
+                    f"{TICK} Voice Status Cleared",
+                    f"**Channel:** {target_vc.mention}\n**Status:** *Cleared*",
+                )
+            )
+        else:
+            await ctx.reply(
+                view=_vc_guard_box(
+                    f"{TICK} Voice Status Updated",
+                    f"**Channel:** {target_vc.mention}\n**Status:** `{new_status}`",
+                )
+            )
+
+    @vc.command(
+        name="limit",
+        help="Set the user limit (0-99) for a voice channel.",
+        usage="voice limit <0-99> [#vc]",
+    )
     @blacklist_check()
     @ignore_check()
-    @commands.has_permissions(manage_channels=True)
-    async def guard_setup(self, ctx: commands.Context, channel: discord.VoiceChannel, owner: Optional[discord.Member] = None, grace_period: int = 60):
-        target_owner = owner or ctx.author
-        set_guard(
+    @commands.guild_only()
+    async def vc_limit(self, ctx: commands.Context, limit: int, channel: Optional[discord.VoiceChannel] = None):
+        if limit < 0 or limit > 99:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Invalid Limit",
+                    "User limit must be between **`0`** (unlimited) and **`99`**.",
+                )
+            )
+
+        target_vc = self._resolve_vc(ctx, channel)
+        if target_vc is None:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} No Voice Channel",
+                    f"Join a voice channel or mention one: `{ctx.clean_prefix}vc limit {limit} #vc`",
+                )
+            )
+
+        perms = target_vc.permissions_for(ctx.author)
+        if not (perms.manage_channels or perms.administrator or ctx.author.id == ctx.guild.owner_id):
+            guard = get_guard(self.bot, ctx.guild.id)
+            if not (guard and int(guard["channelId"]) == target_vc.id and int(guard["ownerId"]) == ctx.author.id):
+                return await ctx.reply(
+                    view=_vc_guard_box(
+                        f"{CROSS} Permission Denied",
+                        "You need **Manage Channels** permission to change the user limit.",
+                    )
+                )
+
+        try:
+            await target_vc.edit(user_limit=limit, reason=f"Voice limit updated by {ctx.author}")
+        except discord.Forbidden:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Missing Permission",
+                    f"I need **Manage Channels** permission for **{target_vc.name}**.",
+                )
+            )
+        except discord.HTTPException as e:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Update Failed",
+                    f"Failed to set user limit: `{e}`",
+                )
+            )
+
+        label = "Unlimited" if limit == 0 else f"{limit} members"
+        await ctx.reply(
+            view=_vc_guard_box(
+                f"{TICK} Voice Limit Updated",
+                f"**Channel:** {target_vc.mention}\n**Limit:** `{label}`",
+            )
+        )
+
+    @vc.command(
+        name="region",
+        help="Set the RTC region (or auto) for a voice channel.",
+        usage="voice region <region|auto> [#vc]",
+    )
+    @blacklist_check()
+    @ignore_check()
+    @commands.guild_only()
+    async def vc_region(self, ctx: commands.Context, region: str, channel: Optional[discord.VoiceChannel] = None):
+        target_vc = self._resolve_vc(ctx, channel)
+        if target_vc is None:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} No Voice Channel",
+                    f"Join a voice channel or mention one: `{ctx.clean_prefix}vc region {region} #vc`",
+                )
+            )
+
+        perms = target_vc.permissions_for(ctx.author)
+        if not (perms.manage_channels or perms.administrator or ctx.author.id == ctx.guild.owner_id):
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Permission Denied",
+                    "You need **Manage Channels** permission to change the RTC region.",
+                )
+            )
+
+        r_raw = region.strip().lower()
+        valid_regions = {
+            "auto": None,
+            "brazil": "brazil",
+            "hongkong": "hongkong",
+            "india": "india",
+            "japan": "japan",
+            "rotterdam": "rotterdam",
+            "russia": "russia",
+            "singapore": "singapore",
+            "southafrica": "southafrica",
+            "sydney": "sydney",
+            "us-central": "us-central",
+            "us-east": "us-east",
+            "us-south": "us-south",
+            "us-west": "us-west",
+        }
+        if r_raw not in valid_regions:
+            choices = ", ".join(f"`{k}`" for k in valid_regions)
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Invalid Region",
+                    f"Valid options:\n{choices}",
+                )
+            )
+
+        try:
+            await target_vc.edit(rtc_region=valid_regions[r_raw], reason=f"Voice region updated by {ctx.author}")
+        except discord.Forbidden:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Missing Permission",
+                    f"I need **Manage Channels** permission for **{target_vc.name}**.",
+                )
+            )
+        except discord.HTTPException as e:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Update Failed",
+                    f"Failed to set region: `{e}`",
+                )
+            )
+
+        await ctx.reply(
+            view=_vc_guard_box(
+                f"{TICK} Voice Region Updated",
+                f"**Channel:** {target_vc.mention}\n**Region:** `{r_raw}`",
+            )
+        )
+
+    @vc.command(
+        name="guard",
+        help="Immediately guard your current (or specified) voice channel for this session.",
+        usage="voice guard [#vc]",
+    )
+    @blacklist_check()
+    @ignore_check()
+    @commands.guild_only()
+    async def vc_guard(self, ctx: commands.Context, channel: Optional[discord.VoiceChannel] = None):
+        target_vc = self._resolve_vc(ctx, channel)
+        if target_vc is None:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Join a Voice Channel First",
+                    f"Join any voice channel and run `{ctx.clean_prefix}vc guard`, or specify one:\n"
+                    f"`{ctx.clean_prefix}vc guard #voice-channel`",
+                )
+            )
+
+        current_members = [m.id for m in target_vc.members if not m.bot]
+        if ctx.author.id not in current_members:
+            current_members.append(ctx.author.id)
+
+        self._clear_channel_attempts(ctx.guild.id, target_vc.id)
+
+        await set_guard(
             client=self.bot,
             guild_id=ctx.guild.id,
-            channel_id=channel.id,
-            owner_id=target_owner.id,
-            grace_period=grace_period
+            channel_id=target_vc.id,
+            owner_id=ctx.author.id,
+            grace_period=60,
+            allowed_users=current_members,
+            allowed_roles=[],
+            reset_access=True,
         )
-        embed = discord.Embed(
-            title=f"{TICK} VC Guard Activated",
-            description=(
-                f"**Channel:** {channel.mention} (`{channel.id}`)\n"
-                f"**Channel Owner:** {target_owner.mention} (`{target_owner.id}`)\n"
-                f"**Grace Period:** `{grace_period}` seconds\n\n"
-                f"Unauthorized members joining this voice channel will be disconnected automatically."
-            ),
-            color=self.color
-        )
-        embed.set_footer(text=f"Activated by {ctx.author}", icon_url=ctx.author.display_avatar.url)
-        await ctx.reply(embed=embed)
 
-    @vc_guard.command(name="disable", help="Disable VC Guard in this server.")
+        locked, granted = await self._apply_guard_permissions(
+            target_vc, current_members, ctx.guild.me
+        )
+
+        status_updated = await self._set_vc_status_safe(
+            target_vc, f"🔒 Guarded • {len(current_members)} allowed"
+        )
+
+        member_count = len(current_members)
+        p = ctx.clean_prefix
+        lock_note = (
+            f"🔒 `@everyone` Connect: **OFF** • Granted Connect: **`{granted}`** member{'s' if granted != 1 else ''}"
+            if locked
+            else "⚠️ *(Missing **Manage Roles / Manage Channels** permission to lock `@everyone` connect!)*"
+        )
+        status_note = (
+            f"🔒 Guarded • {member_count} allowed"
+            if status_updated
+            else "*(Bot needs Manage Channels / Set Voice Channel Status permission to update VC status)*"
+        )
+
+        await ctx.reply(
+            view=_vc_guard_box(
+                f"{TICK} | {target_vc.name} is now guarded",
+                (
+                    f"**Channel:** {target_vc.mention} (`{target_vc.id}`)\n"
+                    f"**Session Owner:** {ctx.author.mention}\n"
+                    f"**Allowed Inside:** `{member_count}` member{'s' if member_count != 1 else ''}\n"
+                    f"**Lock Status:** {lock_note}\n"
+                    f"**VC Status:** {status_note}"
+                ),
+                (
+                    "**How VC Guard Works:**\n"
+                    f"• `@everyone` cannot connect to **{target_vc.name}**.\n"
+                    f"• The **{member_count}** member{'s' if member_count != 1 else ''} inside right now have **Connect** permission for this session.\n"
+                    "• Anyone unauthorized who still gets in is **disconnected immediately** (Attempt `#N` logged & shown).\n"
+                    f"• `{p}vc allow <@user>` — give Connect permission & allow into this session\n"
+                    f"• `{p}vc deny <@user>` — remove Connect permission & disconnect immediately\n"
+                    f"• `{p}vc guardinfo` — view allowed members & session details\n"
+                    f"• `{p}vc unguard` — unlock VC, clear all session permissions & end guard"
+                ),
+            )
+        )
+
+    @vc.command(
+        name="unguard",
+        aliases=["guardoff", "disableguard"],
+        help="End the VC Guard session and clear all access.",
+        usage="voice unguard [#vc]",
+    )
     @blacklist_check()
     @ignore_check()
-    @commands.has_permissions(manage_channels=True)
-    async def guard_disable(self, ctx: commands.Context):
+    @commands.guild_only()
+    async def vc_unguard(self, ctx: commands.Context, channel: Optional[discord.VoiceChannel] = None):
         guard = get_guard(self.bot, ctx.guild.id)
         if not guard:
-            return await ctx.reply(f"{CROSS} VC Guard is not active in this server.")
-        disable_guard(self.bot, ctx.guild.id)
-        embed = discord.Embed(title=f"{TICK} VC Guard Disabled", description="VC Guard has been disabled for this server.", color=self.color)
-        await ctx.reply(embed=embed)
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Not Guarded",
+                    "No voice channel is currently guarded in this server.",
+                )
+            )
 
-    @vc_guard.command(name="status", aliases=["view", "info"], help="View current VC Guard status.")
+        ch_id = int(guard["channelId"])
+        if channel is not None and channel.id != ch_id:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Wrong Channel",
+                    f"**{channel.name}** is not the currently guarded channel.",
+                )
+            )
+
+        if not self._can_manage_guard(ctx, guard):
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Permission Denied",
+                    "Only the guard session owner or an administrator can end this session.",
+                )
+            )
+
+        ch = ctx.guild.get_channel(ch_id)
+        ch_name = ch.name if ch else f"#{ch_id}"
+        ch_mention = ch.mention if ch else f"`#{ch_id}`"
+        if isinstance(ch, discord.VoiceChannel):
+            await self._clear_guard_permissions(ch, guard)
+            await self._set_vc_status_safe(ch, None)
+
+        self._clear_channel_attempts(ctx.guild.id, ch_id)
+        await disable_guard(self.bot, ctx.guild.id)
+
+        await ctx.reply(
+            view=_vc_guard_box(
+                f"{TICK} | {ch_name} is no longer guarded",
+                (
+                    f"**Channel:** {ch_mention}\n"
+                    f"**Ended By:** {ctx.author.mention}\n"
+                    "**Session Status:** Ended — `@everyone` Connect unlocked, all session overwrites cleared, and VC status reset."
+                ),
+            )
+        )
+
+    @vc.command(
+        name="allow",
+        help="Allow a user or role into the guarded voice channel.",
+        usage="voice allow <@user|@role> [#vc]",
+    )
     @blacklist_check()
     @ignore_check()
-    async def guard_status(self, ctx: commands.Context):
+    @commands.guild_only()
+    async def vc_allow(
+        self,
+        ctx: commands.Context,
+        target: Union[discord.Member, discord.Role],
+        channel: Optional[discord.VoiceChannel] = None,
+    ):
         guard = get_guard(self.bot, ctx.guild.id)
         if not guard:
-            return await ctx.reply(f"{CROSS} VC Guard is currently **disabled** in this server.")
-        ch = ctx.guild.get_channel(int(guard["channelId"]))
-        ch_str = ch.mention if ch else f"`{guard['channelId']}`"
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Not Guarded",
+                    f"No voice channel is currently guarded.\nRun `{ctx.clean_prefix}vc guard` first.",
+                )
+            )
+
+        ch_id = int(guard["channelId"])
+        if channel is not None and channel.id != ch_id:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Wrong Channel",
+                    f"**{channel.name}** is not the currently guarded channel.",
+                )
+            )
+
+        if not self._can_manage_guard(ctx, guard):
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Permission Denied",
+                    "Only the guard session owner or an administrator can allow users or roles.",
+                )
+            )
+
+        if isinstance(target, discord.Role):
+            await allow_target(self.bot, ctx.guild.id, role_id=target.id)
+            label = f"Role {target.mention}"
+        else:
+            await allow_target(self.bot, ctx.guild.id, user_id=target.id)
+            attempt_counts.pop((ctx.guild.id, ch_id, target.id), None)
+            label = f"Member {target.mention}"
+
+        ch = ctx.guild.get_channel(ch_id)
+        perm_ok = False
+        if isinstance(ch, discord.VoiceChannel):
+            try:
+                await ch.set_permissions(
+                    target,
+                    connect=True,
+                    reason=f"NYLIA VC Guard: allowed by {ctx.author}",
+                )
+                perm_ok = True
+            except (discord.Forbidden, discord.HTTPException) as e:
+                logger.warning(f"[VC Guard] Failed to grant connect permission: {e}")
+
+        total_allowed = len(guard.get("allowed_users", []))
+        if isinstance(ch, discord.VoiceChannel):
+            await self._set_vc_status_safe(ch, f"🔒 Guarded • {total_allowed} allowed")
+
+        perm_note = "Connect permission **granted** (`connect=True`)." if perm_ok else "*(Could not set Discord overwrite — check bot permissions.)*"
+        await ctx.reply(
+            view=_vc_guard_box(
+                f"{TICK} Access Granted",
+                (
+                    f"**Allowed:** {label}\n"
+                    f"**Channel:** {ch.mention if ch else f'`{ch_id}`'}\n"
+                    f"**Permission:** {perm_note}\n"
+                    f"**Total Allowed Users:** `{total_allowed}`"
+                ),
+            )
+        )
+
+    @vc.command(
+        name="deny",
+        aliases=["revoke", "disallow"],
+        help="Deny a user or role from the guarded voice channel (disconnects if inside).",
+        usage="voice deny <@user|@role> [#vc]",
+    )
+    @blacklist_check()
+    @ignore_check()
+    @commands.guild_only()
+    async def vc_deny(
+        self,
+        ctx: commands.Context,
+        target: Union[discord.Member, discord.Role],
+        channel: Optional[discord.VoiceChannel] = None,
+    ):
+        guard = get_guard(self.bot, ctx.guild.id)
+        if not guard:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Not Guarded",
+                    f"No voice channel is currently guarded.\nRun `{ctx.clean_prefix}vc guard` first.",
+                )
+            )
+
+        ch_id = int(guard["channelId"])
+        if channel is not None and channel.id != ch_id:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Wrong Channel",
+                    f"**{channel.name}** is not the currently guarded channel.",
+                )
+            )
+
+        if not self._can_manage_guard(ctx, guard):
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Permission Denied",
+                    "Only the guard session owner or an administrator can deny users or roles.",
+                )
+            )
+
+        disconnected = False
+        if isinstance(target, discord.Role):
+            await remove_allowed_target(self.bot, ctx.guild.id, role_id=target.id)
+            label = f"Role {target.mention}"
+        else:
+            await remove_allowed_target(self.bot, ctx.guild.id, user_id=target.id)
+            label = f"Member {target.mention}"
+            if target.voice and target.voice.channel and target.voice.channel.id == ch_id:
+                try:
+                    await target.move_to(None, reason=f"NYLIA VC Guard: denied by {ctx.author}")
+                    disconnected = True
+                except discord.HTTPException:
+                    pass
+
+        ch = ctx.guild.get_channel(ch_id)
+        perm_ok = False
+        if isinstance(ch, discord.VoiceChannel):
+            try:
+                await ch.set_permissions(
+                    target,
+                    connect=False,
+                    reason=f"NYLIA VC Guard: denied by {ctx.author}",
+                )
+                perm_ok = True
+            except (discord.Forbidden, discord.HTTPException) as e:
+                logger.warning(f"[VC Guard] Failed to revoke connect permission: {e}")
+
+        total_allowed = len(guard.get("allowed_users", []))
+        if isinstance(ch, discord.VoiceChannel):
+            await self._set_vc_status_safe(ch, f"🔒 Guarded • {total_allowed} allowed")
+
+        perm_note = "Connect permission **revoked** (`connect=False`)." if perm_ok else "*(Could not set Discord overwrite — check bot permissions.)*"
+        extra = "\n**Action:** Disconnected from the voice channel immediately." if disconnected else ""
+        await ctx.reply(
+            view=_vc_guard_box(
+                f"{TICK} Access Revoked",
+                (
+                    f"**Denied:** {label}\n"
+                    f"**Channel:** {ch.mention if ch else f'`{ch_id}`'}\n"
+                    f"**Permission:** {perm_note}\n"
+                    f"**Total Allowed Users:** `{total_allowed}`{extra}"
+                ),
+            )
+        )
+
+    @vc.command(
+        name="guardinfo",
+        aliases=["ginfo", "guardstatus"],
+        help="View the active VC Guard session info.",
+        usage="voice guardinfo [#vc]",
+    )
+    @blacklist_check()
+    @ignore_check()
+    @commands.guild_only()
+    async def vc_guardinfo(self, ctx: commands.Context, channel: Optional[discord.VoiceChannel] = None):
+        guard = get_guard(self.bot, ctx.guild.id)
+        if not guard:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} VC Guard Inactive",
+                    f"VC Guard is currently **disabled** in this server.\n"
+                    f"Join a voice channel and run `{ctx.clean_prefix}vc guard` to activate it.",
+                )
+            )
+
+        ch_id = int(guard["channelId"])
+        if channel is not None and channel.id != ch_id:
+            return await ctx.reply(
+                view=_vc_guard_box(
+                    f"{CROSS} Wrong Channel",
+                    f"**{channel.name}** is not the currently guarded channel.",
+                )
+            )
+
+        ch = ctx.guild.get_channel(ch_id)
+        ch_str = ch.mention if ch else f"`{ch_id}`"
         owner = ctx.guild.get_member(int(guard["ownerId"]))
         owner_str = owner.mention if owner else f"<@{guard['ownerId']}>"
-        allowed_users = ", ".join(f"<@{uid}>" for uid in guard.get("allowedUsers", [])) or "None"
-        allowed_roles = ", ".join(f"<@&{rid}>" for rid in guard.get("allowedRoles", [])) or "None"
+        allowed_users = ", ".join(f"<@{uid}>" for uid in guard.get("allowed_users", [])) or "*None*"
+        allowed_roles = ", ".join(f"<@&{rid}>" for rid in guard.get("allowed_roles", [])) or "*None*"
+        inside_count = len([m for m in ch.members if not m.bot]) if isinstance(ch, discord.VoiceChannel) else 0
+        total_blocked = sum(v for (g, c, _), v in attempt_counts.items() if g == ctx.guild.id and c == ch_id)
+        p = ctx.clean_prefix
 
-        embed = discord.Embed(
-            title="<:guard:1584642166683074683> VC Guard Status",
-            description=(
-                f"**Guarded Channel:** {ch_str}\n"
-                f"**Owner:** {owner_str}\n"
-                f"**Grace Period:** `{guard.get('ownerGracePeriod', 60)}`s\n\n"
-                f"**Allowed Users:** {allowed_users}\n"
-                f"**Allowed Roles:** {allowed_roles}"
-            ),
-            color=self.color
+        await ctx.reply(
+            view=_vc_guard_box(
+                "<:guard:1584642166683074683> VC Guard Session Info",
+                (
+                    f"**Guarded Channel:** {ch_str} (`{inside_count}` inside)\n"
+                    f"**Session Owner:** {owner_str}\n"
+                    f"**Grace Period:** `{guard.get('grace_period', 60)}`s\n"
+                    f"**Blocked Join Attempts:** `{total_blocked}`"
+                ),
+                (
+                    f"**Allowed Users ({len(guard.get('allowed_users', []))}):**\n{allowed_users}\n\n"
+                    f"**Allowed Roles ({len(guard.get('allowed_roles', []))}):**\n{allowed_roles}"
+                ),
+                f"**Controls:** `{p}vc allow <@user>` • `{p}vc deny <@user>` • `{p}vc unguard`",
+            )
         )
-        embed.set_footer(text=f"Guild ID: {ctx.guild.id}")
-        await ctx.reply(embed=embed)
-
-    @vc_guard.group(name="allow", invoke_without_command=True, help="Allow members or roles into the guarded VC.")
-    @blacklist_check()
-    @ignore_check()
-    async def guard_allow(self, ctx: commands.Context):
-        if ctx.subcommand_passed is None:
-            await ctx.send_help(ctx.command)
-
-    @guard_allow.command(name="user", help="Allow a user into the guarded VC.")
-    @blacklist_check()
-    @ignore_check()
-    async def guard_allow_user(self, ctx: commands.Context, member: discord.Member):
-        guard = get_guard(self.bot, ctx.guild.id)
-        if not guard:
-            return await ctx.reply(f"{CROSS} VC Guard is not active in this server.")
-        if ctx.author.id != int(guard["ownerId"]) and not ctx.author.guild_permissions.manage_channels:
-            return await ctx.reply(f"{CROSS} Only the guarded VC owner or an admin can allow members.")
-        allow_target(self.bot, ctx.guild.id, "user", member.id)
-        await ctx.reply(f"{TICK} Allowed {member.mention} to join the guarded voice channel.")
-
-    @guard_allow.command(name="role", help="Allow a role into the guarded VC.")
-    @blacklist_check()
-    @ignore_check()
-    async def guard_allow_role(self, ctx: commands.Context, role: discord.Role):
-        guard = get_guard(self.bot, ctx.guild.id)
-        if not guard:
-            return await ctx.reply(f"{CROSS} VC Guard is not active in this server.")
-        if ctx.author.id != int(guard["ownerId"]) and not ctx.author.guild_permissions.manage_channels:
-            return await ctx.reply(f"{CROSS} Only the guarded VC owner or an admin can allow roles.")
-        allow_target(self.bot, ctx.guild.id, "role", role.id)
-        await ctx.reply(f"{TICK} Allowed role {role.mention} into the guarded voice channel.")
-
-    @vc_guard.group(name="remove", invoke_without_command=True, help="Remove members or roles from the allowed list.")
-    @blacklist_check()
-    @ignore_check()
-    async def guard_remove(self, ctx: commands.Context):
-        if ctx.subcommand_passed is None:
-            await ctx.send_help(ctx.command)
-
-    @guard_remove.command(name="user", help="Remove a user from the allowed list.")
-    @blacklist_check()
-    @ignore_check()
-    async def guard_remove_user(self, ctx: commands.Context, member: discord.Member):
-        guard = get_guard(self.bot, ctx.guild.id)
-        if not guard:
-            return await ctx.reply(f"{CROSS} VC Guard is not active in this server.")
-        if ctx.author.id != int(guard["ownerId"]) and not ctx.author.guild_permissions.manage_channels:
-            return await ctx.reply(f"{CROSS} Only the guarded VC owner or an admin can manage the allowed list.")
-        remove_allowed_target(self.bot, ctx.guild.id, "user", member.id)
-        await ctx.reply(f"{TICK} Removed {member.mention} from the allowed list.")
-
-    @guard_remove.command(name="role", help="Remove a role from the allowed list.")
-    @blacklist_check()
-    @ignore_check()
-    async def guard_remove_role(self, ctx: commands.Context, role: discord.Role):
-        guard = get_guard(self.bot, ctx.guild.id)
-        if not guard:
-            return await ctx.reply(f"{CROSS} VC Guard is not active in this server.")
-        if ctx.author.id != int(guard["ownerId"]) and not ctx.author.guild_permissions.manage_channels:
-            return await ctx.reply(f"{CROSS} Only the guarded VC owner or an admin can manage the allowed list.")
-        remove_allowed_target(self.bot, ctx.guild.id, "role", role.id)
-        await ctx.reply(f"{TICK} Removed role {role.mention} from the allowed list.")
 
     @commands.Cog.listener()
     async def on_voice_state_update(self, member: discord.Member, before: discord.VoiceState, after: discord.VoiceState):
@@ -913,10 +1468,10 @@ class Voice(commands.Cog):
             if not guard:
                 return
 
-            guard_channel_id = str(guard["channelId"])
+            guard_channel_id = int(guard["channelId"])
             member_id = str(member.id)
-            old_in_guard = str(before.channel.id) == guard_channel_id if before.channel else False
-            new_in_guard = str(after.channel.id) == guard_channel_id if after.channel else False
+            old_in_guard = (before.channel.id == guard_channel_id) if before.channel else False
+            new_in_guard = (after.channel.id == guard_channel_id) if after.channel else False
             is_owner = member_id == str(guard["ownerId"])
 
             if is_owner:
@@ -926,55 +1481,75 @@ class Voice(commands.Cog):
                     await schedule_owner_grace(self.bot, guild.id)
                 return
 
-            if not new_in_guard or is_allowed(self.bot, member_id, guard, member):
+            if not new_in_guard:
                 return
 
-            channel = guild.get_channel(int(guard_channel_id))
+            if is_allowed(self.bot, member_id, guard, member):
+                return
+
+            channel = guild.get_channel(guard_channel_id)
             if not channel:
                 return
 
-            me = guild.me
-            perms = channel.permissions_for(me)
             disconnected = False
-
-            if perms.move_members:
+            fail_reason = ""
+            try:
+                await member.move_to(None, reason="NYLIA VC Guard: unauthorized join attempt")
+                disconnected = True
+            except discord.Forbidden as e:
+                fail_reason = "Missing **Move Members** permission."
+                logger.warning(f"[VC Guard] Forbidden disconnecting {member} from {channel}: {e}")
+            except discord.HTTPException as e:
                 try:
-                    await member.move_to(None, reason="NYLIA VC Guard: unauthorized member")
+                    await member.edit(voice_channel=None, reason="NYLIA VC Guard: unauthorized join attempt")
                     disconnected = True
-                except Exception as e:
-                    logger.warning(f"[VC Guard] Disconnect failed: {e}")
-                    disconnected = False
+                except Exception as e2:
+                    fail_reason = f"Disconnect failed: `{e2}`"
+                    logger.warning(f"[VC Guard] Fallback disconnect failed for {member}: {e2}")
 
-            import time
-            key = f"{guild.id}:{member_id}"
-            now = time.time()
-            if now - notice_cooldown.get(key, 0) < 5:
-                return
-            notice_cooldown[key] = now
+            print(
+                f"[VC Guard] BLOCKED {member} ({member.id}) in #{channel.name} ({guild.name}) | disconnected={disconnected}"
+            )
+
+            attempt_key = (guild.id, guard_channel_id, member.id)
+            attempts = attempt_counts.get(attempt_key, 0) + 1
+            attempt_counts[attempt_key] = attempts
+
+            # Send the block alert privately to the guard session owner only (via DM)
+            owner_id = int(guard["ownerId"])
+            owner = guild.get_member(owner_id)
+            alert_view = _vc_guard_box(
+                "<:guard:1584642166683074683> VC Guard • Unauthorized Join Blocked",
+                (
+                    f"**Server:** {guild.name}\n"
+                    f"**User:** {member.mention} (`{member.id}`)\n"
+                    f"**Channel:** {channel.mention}\n"
+                    f"**Attempt:** `#{attempts}`\n"
+                    f"**Action:** {'Disconnected immediately.' if disconnected else (fail_reason or 'Could not disconnect.')}"
+                ),
+                f"To allow this member, run **`vc allow {member.mention}`** in **{guild.name}**.",
+            )
+            if owner is not None:
+                try:
+                    await owner.send(view=alert_view)
+                except (discord.Forbidden, discord.HTTPException):
+                    # Owner has DMs disabled — log quietly without spamming public chat
+                    logger.warning(f"[VC Guard] Could not DM session owner {owner_id} (DMs closed).")
 
             await server_logger(
                 client=self.bot,
                 guild_id=guild.id,
-                log_type="security",
+                category="security",
                 title="<:guard:1584642166683074683> VC Guard • Unauthorized Join",
                 fields=[
                     {"name": "Member", "value": f"{member.mention} • `{member_id}`", "inline": True},
                     {"name": "Channel", "value": f"{channel.mention} • `{channel.id}`", "inline": True},
+                    {"name": "Attempt", "value": f"`#{attempts}`", "inline": True},
                     {"name": "Result", "value": "Disconnected" if disconnected else "Failed / Perm missing", "inline": True},
                     {"name": "Owner", "value": f"<@{guard['ownerId']}>", "inline": True},
                 ],
-                user=member
+                user=member,
             )
-
-            if perms.send_messages:
-                try:
-                    await channel.send(
-                        f"{CROSS} **VC Guard:** {member.mention} tried to join **{channel.name}**, but they are not allowed.\n"
-                        f"**Status:** <:guard:1584642166683074683> Guarded • **Owner:** <@{guard['ownerId']}>\n"
-                        f"**Result:** {'Disconnected immediately.' if disconnected else 'Could not disconnect; check Move Members permission.'}"
-                    )
-                except Exception:
-                    pass
         except Exception as error:
             logger.warning(f"[VC Guard] Handler error: {error}")
 

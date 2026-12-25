@@ -462,25 +462,17 @@ class ControlPanelView(LayoutView):
         )
         usage = (
             "**Button Usage**\n"
-            "🔒 → **Lock** the voice channel\n"
-            "🔓 → **Unlock** the voice channel\n"
-            "🙈 → **Ghost** the voice channel\n"
-            "👁️ → **Reveal** the voice channel\n"
-            "👑 → **Claim** the voice channel\n"
-            "🎛️ → **Manage** member access\n"
-            "🏷️ → **Rename** the voice channel\n"
-            "ℹ️ → **View** channel information\n"
-            "➕ → **Increase** the user limit\n"
-            "➖ → **Decrease** the user limit"
+            "🔒 → **Lock** • 🔓 → **Unlock** • 🙈 → **Ghost** • 👁️ → **Reveal**\n"
+            "👑 → **Claim** • 🎛️ → **Manage** • 🏷️ → **Rename** • ℹ️ → **Info**\n"
+            "➕ → **Limit +** • ➖ → **Limit -** • 🛡️ → **Guard** • ♻️ → **Unguard**"
         )
         container = build_container(
             TextDisplay(header),
             Separator(visible=True),
             TextDisplay(usage),
         )
-        self.add_item(container)
 
-        # Row 1: Lock, Unlock, Ghost, Reveal, Claim (icon-only secondary buttons matching screenshot)
+        # Row 1 (4): Lock, Unlock, Ghost, Reveal
         b_lock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:lock", emoji="🔒")
         b_lock.callback = self.lock_vc
         b_unlock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:unlock", emoji="🔓")
@@ -489,23 +481,32 @@ class ControlPanelView(LayoutView):
         b_ghost.callback = self.ghost_vc
         b_reveal = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:reveal", emoji="👁️")
         b_reveal.callback = self.reveal_vc
+
+        # Row 2 (4): Claim, Manage, Rename, Info
         b_claim = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:claim", emoji="👑")
         b_claim.callback = self.claim
-
-        # Row 2: Manage, Rename, Info, Increase, Decrease
         b_manage = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:manage", emoji="🎛️")
         b_manage.callback = self.manage_access
         b_rename = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:rename", emoji="🏷️")
         b_rename.callback = self.rename_vc
         b_info = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:info", emoji="ℹ️")
         b_info.callback = self.view_info
+
+        # Row 3 (4): Limit+, Limit-, Guard, Unguard
         b_inc = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:inc", emoji="➕")
         b_inc.callback = self.increase_limit
         b_dec = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:dec", emoji="➖")
         b_dec.callback = self.decrease_limit
+        b_guard = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:guard", emoji="🛡️")
+        b_guard.callback = self.guard_vc
+        b_unguard = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:unguard", emoji="♻️")
+        b_unguard.callback = self.unguard_vc
 
-        self.add_item(ActionRow(b_lock, b_unlock, b_ghost, b_reveal, b_claim))
-        self.add_item(ActionRow(b_manage, b_rename, b_info, b_inc, b_dec))
+        container.add_item(Separator(visible=True))
+        container.add_item(ActionRow(b_lock, b_unlock, b_ghost, b_reveal))
+        container.add_item(ActionRow(b_claim, b_manage, b_rename, b_info))
+        container.add_item(ActionRow(b_inc, b_dec, b_guard, b_unguard))
+        self.add_item(container)
 
     async def lock_vc(self, interaction: discord.Interaction):
         vc = await self.get_owned_vc(interaction)
@@ -597,6 +598,67 @@ class ControlPanelView(LayoutView):
         await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
         label = "Unlimited" if new_lim == 0 else str(new_lim)
         await interaction.response.send_message(f"➖ User limit decreased to **`{label}`**.", ephemeral=True)
+
+    async def guard_vc(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        from utils.vcGuard import set_guard
+        members = [m.id for m in vc.members if not m.bot]
+        if interaction.user.id not in members:
+            members.append(interaction.user.id)
+        await set_guard(
+            client=self.cog.bot,
+            guild_id=interaction.guild.id,
+            channel_id=vc.id,
+            owner_id=interaction.user.id,
+            grace_period=60,
+            allowed_users=members,
+            allowed_roles=[],
+            reset_access=True,
+        )
+        try:
+            await vc.set_permissions(interaction.guild.default_role, connect=False, reason="NYLIA VC Guard")
+            for uid in members:
+                m = interaction.guild.get_member(uid)
+                if m is not None:
+                    await vc.set_permissions(m, connect=True, reason="NYLIA VC Guard: allowed")
+        except (discord.Forbidden, discord.HTTPException):
+            pass
+        try:
+            await vc.edit(status=f"🔒 Guarded • {len(members)} allowed")
+        except (TypeError, discord.Forbidden, discord.HTTPException):
+            pass
+        await interaction.response.send_message(
+            f"🛡️ **{vc.name}** is now **guarded**! `{len(members)}` member(s) allowed for this session. Everyone else is blocked & disconnected.",
+            ephemeral=True,
+        )
+
+    async def unguard_vc(self, interaction: discord.Interaction):
+        vc = await self.get_owned_vc(interaction)
+        if not vc:
+            return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
+        from utils.vcGuard import get_guard, disable_guard
+        guard = get_guard(self.cog.bot, interaction.guild.id)
+        if not guard or int(guard["channelId"]) != vc.id:
+            return await interaction.response.send_message("This voice channel is not currently guarded.", ephemeral=True)
+        try:
+            await vc.set_permissions(interaction.guild.default_role, connect=None, reason="NYLIA VC Guard ended")
+            for uid in guard.get("allowed_users", []):
+                m = interaction.guild.get_member(int(uid))
+                if m is not None:
+                    await vc.set_permissions(m, connect=None, reason="NYLIA VC Guard ended")
+        except (discord.Forbidden, discord.HTTPException):
+            pass
+        try:
+            await vc.edit(status=None)
+        except (TypeError, discord.Forbidden, discord.HTTPException):
+            pass
+        await disable_guard(self.cog.bot, interaction.guild.id)
+        await interaction.response.send_message(
+            f"♻️ **{vc.name}** is no longer guarded. Session ended and all access cleared.",
+            ephemeral=True,
+        )
     
     async def get_owned_vc(self, interaction: discord.Interaction) -> Optional[discord.VoiceChannel]:
         # 1. If clicked inside a private voice channel owned by the user

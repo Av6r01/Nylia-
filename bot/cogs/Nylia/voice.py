@@ -32,7 +32,7 @@ class _voice(commands.Cog):
     @commands.group()
     async def __Voice__(self, ctx: commands.Context):
         """
-        `voice` , `voice kick` , `voice kickall` , `voice mute` , `voice muteall` , `voice unmute` , `voice unmuteall` , `voice deafen` , `voice deafenall` , `voice undeafen` , `voice undeafenall` , `voice move` , `voice moveall` , `voice pull` , `voice pullall` , `voice lock` , `voice unlock` , `voice private` , `voice unprivate`\n\n**__VC Guard__**\n`voice guard setup` , `voice guard disable` , `voice guard status` , `voice guard allow` , `voice guard remove`\n\n**__VC Autorole__**\n`vcrole add` , `vcrole remove` , `vcrole config`"""
+        `voice` , `voice kick` , `voice kickall` , `voice mute` , `voice muteall` , `voice unmute` , `voice unmuteall` , `voice deafen` , `voice deafenall` , `voice undeafen` , `voice undeafenall` , `voice move` , `voice moveall` , `voice pull` , `voice pullall` , `voice lock` , `voice unlock` , `voice private` , `voice unprivate`\n\n**__Channel & Guard__**\n`voice status <text|clear>` , `voice limit <0-99> [#vc]` , `voice region <region|auto> [#vc]` , `voice guard [#vc]` , `voice unguard [#vc]` , `voice allow <@user|@role> [#vc]` , `voice deny <@user|@role> [#vc]` , `voice guardinfo [#vc]`\n\n**__VC Autorole__**\n`vcrole add` , `vcrole remove` , `vcrole config`"""
 
 
 
