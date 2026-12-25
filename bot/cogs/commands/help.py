@@ -193,6 +193,16 @@ CMD_DESCRIPTIONS = {
     "autorole":         "Configure roles given to new members.",
     "counting":         "Set up a counting channel for your server.",
     "snipe":            "Recover the last deleted message in channel.",
+    "say":              "Repeat your exact message via the bot and delete your command.",
+    "whsay":            "Send a message via webhook (deletes your command).",
+    "announce":         "Send a clean announcement embed via webhook.",
+    "senddm":           "Send a direct message to a user via the bot (Staff/Admin).",
+    "servers":          "View all servers, IDs, members, and bot counts (Owner/Team).",
+    "rrpanel":          "Create a webhook Self-Role panel via interactive modal builder.",
+    "createrr":         "Bind a unicode or custom server emoji to a reaction role.",
+    "removerr":         "Remove a reaction role binding from a message.",
+    "listrr":           "List all configured reaction roles in this server.",
+    "selfrole":         "Send an interactive button self-role panel with custom emojis.",
 }
 
 
