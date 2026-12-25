@@ -5,21 +5,23 @@
 # ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
 # ║                                                                  ║
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
-# ║                                                                  ║
-# ║   discord  ──  https://discord.gg/nylia                      ║
+# ║                                                                 ║
+# ║   discord  ──  https://discord.gg/av6r01                       ║
 # ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
-# ║   github   ──  https://github.com/RayExo                        ║
+# ║   github   ──  https://github.com/av6r01                          ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
 import asyncio
+# pyrefly: ignore[missing-import]
 import discord
 from utils.emoji import CROSS, TICK, ZWARNING, ZYROXCONNECTION, ZYROXLINKS
+# pyrefly: ignore[missing-import]
 from discord.ext import commands, tasks
 from discord.utils import get
-import datetime
 import random
 import requests
+# pyrefly: ignore[missing-import]
 import aiohttp
 import re
 from discord.ext.commands.errors import BadArgument
@@ -52,9 +54,10 @@ class AvatarView(View):
     self.author_id = author_id
     self.banner_url = banner_url
 
-    if self.user.avatar.is_animated():
+    if self.user.avatar and self.user.avatar.is_animated():
       self.add_item(Button(label='GIF', url=self.user.avatar.with_format('gif').url, style=discord.ButtonStyle.link))
-    self.add_item(Button(label='PNG', url=self.user.avatar.with_format('png').url, style=discord.ButtonStyle.link))
+    if self.user.avatar:
+      self.add_item(Button(label='PNG', url=self.user.avatar.with_format('png').url, style=discord.ButtonStyle.link))
     self.add_item(Button(label='JPEG', url=self.user.avatar.with_format('jpg').url, style=discord.ButtonStyle.link))
     self.add_item(Button(label='WEBP', url=self.user.avatar.with_format('webp').url, style=discord.ButtonStyle.link))
 
