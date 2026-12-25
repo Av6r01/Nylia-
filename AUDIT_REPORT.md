@@ -1,4 +1,4 @@
-# ZyroX project audit report
+# Nylia project audit report
 
 ## Scope
 

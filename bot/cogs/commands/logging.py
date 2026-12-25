@@ -16,7 +16,7 @@
 
 # ║   discord  ──  https://discord.gg/nylia                      ║
 
-# ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
+# ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 
 # ║   github   ──  https://github.com/RayExo                        ║
 

@@ -21,7 +21,7 @@ python CodeX.py
 
 NOTE
 
-The bot will print the AVROX logo and show Loaded & Online! when it connects successfully. Keep the window open — closing it stops the bot.
+The bot will print the NYLIA logo and show Loaded & Online! when it connects successfully. Keep the window open — closing it stops the bot.
 
 Step 5 — Run Dashboard (separate terminal window)
 powershell

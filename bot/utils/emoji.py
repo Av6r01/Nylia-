@@ -7,7 +7,7 @@
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
 # ║   discord  ──  https://discord.gg/nylia                      ║
-# ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
+# ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
@@ -64,7 +64,7 @@ KING = "<:king:1584642187168186428>"
 LEVEL_UP = "<:zlevelup:1584646094955221134>"
 LOCK = "<:lock:1584642207174885447>"
 MANAGER = "<:manager:1584645867766546442>"
-MENTION = "<:zyrox_mention:1584646262542696509>"
+MENTION = "<:nylia_mention:1584646262542696509>"
 MESSAGE = "<:zmsg:1584646108922257499>"
 MINECRAFT = "<:zmc:1584646099518357554>"
 ML_CROSS = "<:ml_cross:1584645889983512778>"
@@ -88,12 +88,12 @@ SHUFFLE = "<:shuffle:1584645997584318644>"
 SKIP = "<:skip:1584646002214707340>"
 STAR = "<:starr:1584646011563933816>"
 SWORD = "<:zsowrd:1584646175674339491>"
-SYSTEM = "<:zyrox_system:1584646277285814312>"
-THUNDER = "<:zyroxthunder:1584646241130913894>"
+SYSTEM = "<:nylia_system:1584646277285814312>"
+THUNDER = "<:nyliathunder:1584646241130913894>"
 TICK = "<:ztick:1584642375173673091>"
 TICKET = "<:zticket:1584646187863113860>"
 TICK_ALT = "<:tick:1584642316575047690>"
-TIME = "<:zyrox_time:1584646282041888768>"
+TIME = "<:nylia_time:1584646282041888768>"
 TIMER = "<:ztimer:1584646192657072270>"
 UNLOCK = "<:unlock:1584642337416413198>"
 UPTIME = "<:uptime:1584646028018319452>"
@@ -127,25 +127,25 @@ ZTICK = "<:ztick:1584642375173673091>"
 ZUNMUTE = "<:zunmute:1584646197228863599>"
 ZWARNING = "<:zwarning:1584646205390979256>"
 ZWRENCH = "<:zwrench:1584646215109320764>"
-ZYROXCONNECTION = "<:zyroxconnection:1584646220201070715>"
-ZYROXHAMMER = "<:zyroxhammer:1584646225096081428>"
-ZYROXLINKS = "<:zyroxlinks:1584646231613776094>"
-ZYROXSYS = "<:zyroxsys:1584646236399730798>"
-ZYROX_CODE = "<:zyrox_code:1584646247237681292>"
-ZYROX_COMMAND = "<:zyrox_command:1584646251922726992>"
-ZYROX_GLOBAL = "<:zyrox_global:1584646257073463509>"
-ZYROX_OWNER = "<:zyrox_owner:1584646267227742339>"
-ZYROX_SEARCH = "<:zyrox_search:1584646272348979291>"
+NYLIACONNECTION = "<:nyliaconnection:1584646220201070715>"
+NYLIAHAMMER = "<:nyliahammer:1584646225096081428>"
+NYLIALINKS = "<:nylialinks:1584646231613776094>"
+NYLIASYS = "<:nyliasys:1584646236399730798>"
+NYLIA_CODE = "<:nylia_code:1584646247237681292>"
+NYLIA_COMMAND = "<:nylia_command:1584646251922726992>"
+NYLIA_GLOBAL = "<:nylia_global:1584646257073463509>"
+NYLIA_OWNER = "<:nylia_owner:1584646267227742339>"
+NYLIA_SEARCH = "<:nylia_search:1584646272348979291>"
 # NYLIA Brand Aliases
-ZEINXCONNECTION = ZYROXCONNECTION
-ZEINXHAMMER = ZYROXHAMMER
-ZEINXLINKS = ZYROXLINKS
-ZEINXSYS = ZYROXSYS
-ZEINX_CODE = ZYROX_CODE
-ZEINX_COMMAND = ZYROX_COMMAND
-ZEINX_GLOBAL = ZYROX_GLOBAL
-ZEINX_OWNER = ZYROX_OWNER
-ZEINX_SEARCH = ZYROX_SEARCH
+ZEINXCONNECTION = NYLIACONNECTION
+ZEINXHAMMER = NYLIAHAMMER
+ZEINXLINKS = NYLIALINKS
+ZEINXSYS = NYLIASYS
+ZEINX_CODE = NYLIA_CODE
+ZEINX_COMMAND = NYLIA_COMMAND
+ZEINX_GLOBAL = NYLIA_GLOBAL
+ZEINX_OWNER = NYLIA_OWNER
+ZEINX_SEARCH = NYLIA_SEARCH
 
 
 # ============================================================================

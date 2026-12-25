@@ -7,8 +7,8 @@
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
 # ║   discord  ──  https://discord.gg/nylia                         ║
-# ║   youtube  ──  https://youtube.com/@AvroxDevs                   ║
-# ║   github   ──  https://github.com/AvroxDevs                     ║
+# ║   youtube  ──  https://youtube.com/@NyliaDevs                   ║
+# ║   github   ──  https://github.com/NyliaDevs                     ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 

@@ -1,4 +1,4 @@
-# ZyroX — Pterodactyl + Web Dashboard Setup
+# Nylia — Pterodactyl + Web Dashboard Setup
 
 This archive keeps the Discord bot in `bot/` and the Next.js dashboard in `dashboard/`.
 The dashboard source and its visual components are retained.
@@ -49,7 +49,7 @@ The bot now changes its working directory to `/home/container/bot` before import
 
 ## 3. Configure the bot environment
 
-Copy `bot/.env.example` to `bot/.env`. The sample keeps the original ZyroX fields, comments, order, and demo values; edit the values there rather than replacing the template with a different variable layout.
+Copy `bot/.env.example` to `bot/.env`. The sample keeps the original Nylia fields, comments, order, and demo values; edit the values there rather than replacing the template with a different variable layout.
 
 - Replace `TOKEN_HERE` with your Discord bot token.
 - Keep the supplied comma-separated `OWNER_IDS` list, or edit it to your owner/staff Discord IDs.
@@ -82,7 +82,7 @@ NEXTAUTH_SECRET=GENERATE_A_RANDOM_SECRET
 DISCORD_CLIENT_ID=YOUR_DISCORD_APPLICATION_CLIENT_ID
 DISCORD_CLIENT_SECRET=YOUR_DISCORD_APPLICATION_CLIENT_SECRET
 NEXT_PUBLIC_ADMIN_IDS=YOUR_DISCORD_USER_ID
-NEXT_PUBLIC_BRAND_NAME=ZyroX
+NEXT_PUBLIC_BRAND_NAME=Nylia
 NEXT_PUBLIC_BRAND_NAME_WORD=ZX
 ```
 

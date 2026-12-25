@@ -21,4 +21,4 @@ if [[ -f "${REQUIREMENTS}" ]]; then
     "${PYTHON}" -m pip install --disable-pip-version-check --no-cache-dir --no-compile --prefer-binary --prefix "${ROOT_DIR}/.local" -r "${REQUIREMENTS}"
 fi
 
-exec "${PYTHON}" "${BOT_DIR}/AVROX.py"
+exec "${PYTHON}" "${BOT_DIR}/CodeX.py"

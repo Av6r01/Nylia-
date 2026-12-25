@@ -1,0 +1,10 @@
+{
+  "include": ["bot"],
+  "extraPaths": [
+    "bot",
+    "C:/Users/USER/AppData/Roaming/Python/Python314/site-packages",
+    "C:/Program Files/Python314/Lib/site-packages"
+  ],
+  "pythonVersion": "3.14",
+  "typeCheckingMode": "off"
+}

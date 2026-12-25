@@ -30,7 +30,7 @@ from utils.team_manager import (
 
 # ║   discord  ──  https://discord.gg/nylia                      ║
 
-# ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
+# ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 
 # ║   github   ──  https://github.com/RayExo                        ║
 
@@ -46,7 +46,7 @@ from discord import *
 
 import discord
 
-from utils.emoji import BOOST, ICONS_WARNING, INFO, MENTION, PREMIUM, TICK, TIME, TIMER_ALT1, U_ADMIN, ZDIL, ZHUMAN, ZYROXHAMMER, ZYROXSYS
+from utils.emoji import BOOST, ICONS_WARNING, INFO, MENTION, PREMIUM, TICK, TIME, TIMER_ALT1, U_ADMIN, ZDIL, ZHUMAN, NYLIAHAMMER, NYLIASYS
 
 import aiosqlite
 

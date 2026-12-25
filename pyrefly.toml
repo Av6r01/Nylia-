@@ -1,0 +1,7 @@
+project-includes = ["bot/**/*.py"]
+search-path = ["bot"]
+site-package-path = [
+    "C:/Users/USER/AppData/Roaming/Python/Python314/site-packages",
+    "C:/Program Files/Python314/Lib/site-packages",
+]
+python-version = "3.14"

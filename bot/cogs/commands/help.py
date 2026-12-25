@@ -7,7 +7,7 @@
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
 # ║   discord  ──  https://discord.gg/nylia                          ║
-# ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
+# ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
@@ -41,7 +41,7 @@ MAIN_MODULES = [
     ("Logging",        "<:zcast:1584646064206778492>",       "Advanced server event logging",       ["Logging"]),
     ("Autoreact",      "<:zrocket:1584646153943785565>",     "AutoReact & AutoResponder rules",     ["AutoReaction", "AutoResponder"]),
     ("Leveling",       "<:zlevelup:1584646094955221134>",    "XP, ranks, rewards & leaderboard",    ["Leveling"]),
-    ("Verification",   "<:zyroxthunder:1584646241130913894>","Member verification system",          ["Verification"]),
+    ("Verification",   "<:nyliathunder:1584646241130913894>","Member verification system",          ["Verification"]),
     ("AI",             "<:zai:1584646040693244047>",         "AI chat & image generation",          ["AI", "AiStuffCog", "ImageCommands"]),
     ("Fun",            "<:zrocket:1584646153943785565>",     "Fun, memes, jokes, ship & nitro",     ["Fun", "ExtraFun", "Nitro"]),
     ("Games",          "<:games:1584645740892922058>",       "Mini-games, Trivia, WYR & Slots",     ["Games", "ExtraGames", "Blackjack", "Slots"]),

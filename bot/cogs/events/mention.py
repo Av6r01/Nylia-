@@ -7,7 +7,7 @@
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
 # ║   discord  ──  https://discord.gg/nylia                      ║
-# ║   youtube  ──  https://youtube.com/@AVROXDevs                   ║
+# ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
@@ -15,7 +15,7 @@
 from utils import getConfig
 from utils.config import BotName, OWNER_IDS
 import discord
-from utils.emoji import ARROWRED, CODEBASE, HEART3, INDEX, ZYROXLINKS
+from utils.emoji import ARROWRED, CODEBASE, HEART3, INDEX, NYLIALINKS
 from discord.ui import LayoutView, TextDisplay, Separator, Container, ActionRow, Select
 from discord.ext import commands
 from utils.Tools import get_ignore_data
@@ -54,7 +54,7 @@ class MentionSelectView(LayoutView):
                 ),
                 discord.SelectOption(
                     label="Links",
-                    emoji=ZYROXLINKS,
+                    emoji=NYLIALINKS,
                     description="Useful bot links",
                 ),
             ],
