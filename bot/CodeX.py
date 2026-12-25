@@ -179,8 +179,32 @@ async def on_ready():
 
         async def sync_commands():
             try:
-                synced = await client.tree.sync()
+                import hashlib
+                import json
+
                 all_commands = list(client.commands)
+                tree_cmds = client.tree.get_commands()
+                payload = sorted(
+                    (c.name, json.dumps(c.to_dict(client.tree), sort_keys=True))
+                    for c in tree_cmds
+                )
+                bot_id = client.user.id if client.user else 0
+                current_hash = hashlib.sha256(
+                    f"{bot_id}:{json.dumps(payload)}".encode("utf-8")
+                ).hexdigest()
+                hash_file = BOT_DIR / "db" / "slash_sync_hash.txt"
+                prev_hash = hash_file.read_text(encoding="utf-8").strip() if hash_file.exists() else ""
+
+                force_sync = os.getenv("FORCE_SLASH_SYNC", "false").strip().lower() == "true"
+                if current_hash == prev_hash and not force_sync:
+                    print(
+                        f"Slash commands unchanged ({len(tree_cmds)} cached, {len(all_commands)} Client Commands) — skipped sync to avoid 429 rate limits."
+                    )
+                    return
+
+                synced = await client.tree.sync()
+                hash_file.parent.mkdir(parents=True, exist_ok=True)
+                hash_file.write_text(current_hash, encoding="utf-8")
                 print(f"Synced Total {len(all_commands)} Client Commands and {len(synced)} Slash Commands")
             except Exception as e:
                 print(f"Error syncing command tree: {e}")
@@ -261,6 +285,42 @@ async def spotify(ctx: Context, user: Optional[discord.Member] = None):
     if spotify_activity.created_at is not None:
         embed.set_footer(text=f"Song started at {spotify_activity.created_at.strftime('%H:%M')}")
     await ctx.send(embed=embed)
+
+
+@client.command(name='syncslash', aliases=['sync'])
+@commands.is_owner()
+async def syncslash(ctx: Context, mode: str = "global"):
+    """Force sync slash commands globally, to this guild, or check status (owner only)."""
+    mode = mode.strip().lower()
+    tree_cmds = client.tree.get_commands()
+    if mode == "status":
+        return await ctx.send(f"Loaded **{len(tree_cmds)}** slash commands (Discord limit: `100` global).")
+    try:
+        if mode == "guild" and ctx.guild is not None:
+            client.tree.copy_global_to(guild=ctx.guild)
+            synced = await client.tree.sync(guild=ctx.guild)
+            await ctx.send(f"{SUCCESS} Synced **{len(synced)}** slash commands instantly to **{ctx.guild.name}**.")
+        else:
+            import hashlib
+            import json
+            synced = await client.tree.sync()
+            payload = sorted(
+                (c.name, json.dumps(c.to_dict(client.tree), sort_keys=True))
+                for c in tree_cmds
+            )
+            bot_id = client.user.id if client.user else 0
+            current_hash = hashlib.sha256(
+                f"{bot_id}:{json.dumps(payload)}".encode("utf-8")
+            ).hexdigest()
+            hash_file = BOT_DIR / "db" / "slash_sync_hash.txt"
+            hash_file.parent.mkdir(parents=True, exist_ok=True)
+            hash_file.write_text(current_hash, encoding="utf-8")
+            await ctx.send(f"{SUCCESS} Globally synced **{len(synced)}** slash commands.")
+    except discord.HTTPException as e:
+        if e.status == 429:
+            await ctx.send(f"{ERROR} Discord rate-limited slash sync (429). Wait a few minutes or try `{ctx.clean_prefix}syncslash guild`.")
+        else:
+            await ctx.send(f"{ERROR} Slash sync failed: `{e}`")
 
 
 @client.command(name='makeinvite', aliases=['createinvite', 'makeinv'])
