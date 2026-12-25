@@ -17,6 +17,7 @@ from utils.emoji import CROSS, TICK
 from discord.ext import commands
 from discord.ext.commands import Context
 from discord import app_commands
+import re
 import sqlite3
 from pathlib import Path
 from typing import Optional
@@ -24,13 +25,49 @@ from utils.config import BRAND_NAME
 from utils.cv2 import CV2
 
 DB_PATH = str(Path(__file__).resolve().parents[2] / "db" / "rr.db")
+_CUSTOM_EMOJI_RE = re.compile(r"^<(a?):([a-zA-Z0-9_]+):(\d+)>$")
+
+
+def _resolve_emoji(bot, guild: Optional[discord.Guild], raw: str):
+    """
+    Resolve a unicode emoji, custom tag (<:name:id> / <a:name:id>), :name:, or emoji ID
+    into (reaction_obj, storage_key, display_str).
+    - For custom emojis, storage_key is the numeric emoji ID string for rock-solid matching.
+    - For unicode emojis, storage_key is the stripped unicode string.
+    """
+    s = raw.strip()
+    m = _CUSTOM_EMOJI_RE.match(s)
+    if m:
+        animated = m.group(1) == "a"
+        name, eid = m.group(2), int(m.group(3))
+        pe = discord.PartialEmoji(name=name, id=eid, animated=animated)
+        return pe, str(eid), str(pe)
+
+    if s.isdigit() and len(s) >= 15:
+        eid = int(s)
+        found = bot.get_emoji(eid)
+        if found:
+            return found, str(found.id), str(found)
+
+    clean_name = s.strip(":")
+    if clean_name and guild is not None:
+        found = discord.utils.find(lambda e: e.name.lower() == clean_name.lower(), guild.emojis)
+        if found:
+            return found, str(found.id), str(found)
+    if clean_name and bot is not None:
+        found = discord.utils.find(lambda e: e.name.lower() == clean_name.lower(), bot.emojis)
+        if found:
+            return found, str(found.id), str(found)
+
+    return s, s, s
 
 
 class SelfRoleButton(discord.ui.Button):
-    def __init__(self, role: discord.Role):
+    def __init__(self, role: discord.Role, emoji=None):
         super().__init__(
             label=role.name[:80],
             style=discord.ButtonStyle.secondary,
+            emoji=emoji,
             custom_id=f"selfrole:{role.id}",
         )
         self.role_id = role.id
@@ -55,10 +92,10 @@ class SelfRoleButton(discord.ui.Button):
 
 
 class SelfRolePanelView(discord.ui.View):
-    def __init__(self, roles: list[discord.Role]):
+    def __init__(self, entries: list[tuple[discord.Role, Optional[object]]]):
         super().__init__(timeout=None)
-        for role in roles[:25]:
-            self.add_item(SelfRoleButton(role))
+        for role, emoji in entries[:25]:
+            self.add_item(SelfRoleButton(role, emoji=emoji))
 
 
 class RRPanelModal(discord.ui.Modal, title="Create Self-Role Panel"):
@@ -173,14 +210,20 @@ class ReactionRoles(commands.Cog):
                 (guild_id, message_id, emoji, role_id)
             )
 
-    def get_role_by_emoji(self, guild_id, message_id, emoji):
+    def get_role_by_emoji(self, guild_id, message_id, emoji_obj):
+        keys = [str(emoji_obj)]
+        if getattr(emoji_obj, "id", None):
+            keys.insert(0, str(emoji_obj.id))
         with sqlite3.connect(self.db) as conn:
-            cur = conn.execute(
-                "SELECT role_id FROM reaction_roles WHERE guild_id = ? AND message_id = ? AND emoji = ?",
-                (guild_id, message_id, emoji)
-            )
-            result = cur.fetchone()
-            return result[0] if result else None
+            for key in keys:
+                cur = conn.execute(
+                    "SELECT role_id FROM reaction_roles WHERE guild_id = ? AND message_id = ? AND emoji = ?",
+                    (guild_id, message_id, key),
+                )
+                result = cur.fetchone()
+                if result:
+                    return result[0]
+        return None
 
     def get_dm_setting(self, guild_id):
         with sqlite3.connect(self.db) as conn:
@@ -192,18 +235,26 @@ class ReactionRoles(commands.Cog):
         with sqlite3.connect(self.db) as conn:
             conn.execute("REPLACE INTO rr_settings (guild_id, dm_enabled) VALUES (?, ?)", (guild_id, value))
 
-    @commands.hybrid_command(name="createrr", help="Create a reaction role.", usage="createrr <channel> <message_id> <emoji> <role>")
+    @commands.hybrid_command(
+        name="createrr",
+        help="Create a reaction role (supports unicode, custom server <:emoji:id>, :name:, or emoji ID).",
+        usage="createrr <channel> <message_id> <emoji> <role>",
+    )
     @commands.has_permissions(manage_roles=True)
     async def createrr(self, ctx: Context, channel: discord.TextChannel, message_id: int, emoji: str, role: discord.Role):
+        react_obj, storage_key, display_str = _resolve_emoji(self.bot, ctx.guild, emoji)
         try:
             message = await channel.fetch_message(message_id)
-            await message.add_reaction(emoji)
-            self.add_reaction_role(ctx.guild.id, message.id, emoji, role.id)
-            await ctx.send(f"{TICK} Reaction role added: React with {emoji} to get {role.name}", ephemeral=True if ctx.interaction else False)
+            await message.add_reaction(react_obj)
+            self.add_reaction_role(ctx.guild.id, message.id, storage_key, role.id)
+            await ctx.send(
+                f"{TICK} Reaction role added: React with {display_str} to get {role.mention}",
+                ephemeral=True if ctx.interaction else False,
+            )
         except discord.NotFound:
             await ctx.send(f"{CROSS} Message not found.", ephemeral=True if ctx.interaction else False)
         except discord.HTTPException as e:
-            await ctx.send(f"{CROSS}  Error: {str(e)}", ephemeral=True if ctx.interaction else False)
+            await ctx.send(f"{CROSS} Error adding emoji/reaction: {str(e)}", ephemeral=True if ctx.interaction else False)
 
     @commands.hybrid_command(name="dmrr", help="Enable or disable DM messages for reaction roles.", usage="dmrr <enable|disable>")
     @commands.has_permissions(manage_guild=True)
@@ -219,21 +270,22 @@ class ReactionRoles(commands.Cog):
     @commands.command(
         name="removerr",
         aliases=["delrr"],
-        help="Remove a reaction role binding.",
+        help="Remove a reaction role binding (supports unicode or custom server emojis).",
         usage="removerr <message_id> <emoji>",
     )
     @commands.has_permissions(manage_roles=True)
     async def removerr(self, ctx: Context, message_id: int, emoji: str):
+        _, storage_key, display_str = _resolve_emoji(self.bot, ctx.guild, emoji)
         with sqlite3.connect(self.db) as conn:
             cur = conn.execute(
-                "DELETE FROM reaction_roles WHERE guild_id = ? AND message_id = ? AND emoji = ?",
-                (ctx.guild.id, message_id, emoji),
+                "DELETE FROM reaction_roles WHERE guild_id = ? AND message_id = ? AND (emoji = ? OR emoji = ?)",
+                (ctx.guild.id, message_id, storage_key, display_str),
             )
             deleted = cur.rowcount
         if deleted:
-            await ctx.reply(view=CV2(f"{TICK} Reaction Role Removed", f"Removed {emoji} from message `{message_id}`."), mention_author=False)
+            await ctx.reply(view=CV2(f"{TICK} Reaction Role Removed", f"Removed {display_str} from message `{message_id}`."), mention_author=False)
         else:
-            await ctx.reply(view=CV2(f"{CROSS} Not Found", f"No reaction role found for {emoji} on message `{message_id}`."), mention_author=False)
+            await ctx.reply(view=CV2(f"{CROSS} Not Found", f"No reaction role found for {display_str} on message `{message_id}`."), mention_author=False)
 
     @commands.command(
         name="listrr",
@@ -249,7 +301,13 @@ class ReactionRoles(commands.Cog):
             ).fetchall()
         if not rows:
             return await ctx.reply(view=CV2("Reaction Roles", "*No reaction roles configured in this server.*"), mention_author=False)
-        lines = [f"• Msg `{mid}` — {em} → <@&{rid}>" for mid, em, rid in rows[:25]]
+        lines = []
+        for mid, em, rid in rows[:25]:
+            disp = str(em)
+            if disp.isdigit() and len(disp) >= 15:
+                found = self.bot.get_emoji(int(disp))
+                disp = str(found) if found else f"Emoji `{disp}`"
+            lines.append(f"• Msg `{mid}` — {disp} → <@&{rid}>")
         await ctx.reply(view=CV2(f"Reaction Roles ({len(rows)})", "\n".join(lines)), mention_author=False)
 
     @commands.command(
@@ -310,28 +368,53 @@ class ReactionRoles(commands.Cog):
     @commands.command(
         name="selfrole",
         aliases=["buttonroles", "srpanel"],
-        help="Send an interactive button self-role panel (members click buttons to toggle roles).",
-        usage="selfrole [#channel] <@role1> [@role2 ...]",
+        help="Send an interactive button self-role panel with optional custom server emojis.",
+        usage="selfrole [#channel] [<emoji> @role] [@role2 ...]",
     )
     @commands.has_permissions(manage_roles=True)
-    async def selfrole(self, ctx: Context, channel: Optional[discord.TextChannel] = None, *roles: discord.Role):
-        if not roles:
+    async def selfrole(self, ctx: Context, channel: Optional[discord.TextChannel] = None, *, args: str = ""):
+        if not args.strip():
             return await ctx.reply(
-                view=CV2(f"{CROSS} Missing Roles", f"Usage: `{ctx.clean_prefix}selfrole #channel @role1 @role2`"),
+                view=CV2(
+                    f"{CROSS} Missing Roles",
+                    f"Usage:\n`{ctx.clean_prefix}selfrole #channel @role1 @role2`\n"
+                    f"With custom emojis:\n`{ctx.clean_prefix}selfrole #channel <:emoji:id> @role1 :name: @role2`",
+                ),
                 mention_author=False,
             )
         target_ch = channel or ctx.channel
-        role_list = list(roles)[:25]
-        desc = "\n".join(f"• {r.mention}" for r in role_list)
+        tokens = args.split()
+        entries: list[tuple[discord.Role, Optional[object]]] = []
+        pending_emoji = None
+        for tok in tokens:
+            m = re.match(r"^<@&(\d+)>$", tok)
+            role = ctx.guild.get_role(int(m.group(1))) if m else None
+            if role is not None:
+                entries.append((role, pending_emoji))
+                pending_emoji = None
+            else:
+                e_obj, _, _ = _resolve_emoji(self.bot, ctx.guild, tok)
+                pending_emoji = e_obj
+
+        if not entries:
+            return await ctx.reply(
+                view=CV2(f"{CROSS} No Valid Roles Found", "Please mention at least one valid `@role`."),
+                mention_author=False,
+            )
+
+        entries = entries[:25]
+        desc = "\n".join(
+            f"• {f'{em} ' if em else ''}{r.mention}" for r, em in entries
+        )
         embed = discord.Embed(
             title="Self Roles",
             description=f"Click a button below to add or remove a role:\n\n{desc}",
             color=0x5865F2,
         )
         embed.set_footer(text=f"{BRAND_NAME} Self Roles")
-        await target_ch.send(embed=embed, view=SelfRolePanelView(role_list))
+        await target_ch.send(embed=embed, view=SelfRolePanelView(entries))
         await ctx.reply(
-            view=CV2(f"{TICK} Button Self-Role Panel Sent", f"Posted in {target_ch.mention} with **{len(role_list)}** role(s)."),
+            view=CV2(f"{TICK} Button Self-Role Panel Sent", f"Posted in {target_ch.mention} with **{len(entries)}** role(s)."),
             mention_author=False,
         )
 
@@ -340,7 +423,7 @@ class ReactionRoles(commands.Cog):
         if payload.guild_id is None or not payload.member or payload.member.bot:
             return
 
-        role_id = self.get_role_by_emoji(payload.guild_id, payload.message_id, str(payload.emoji))
+        role_id = self.get_role_by_emoji(payload.guild_id, payload.message_id, payload.emoji)
         if role_id:
             guild = self.bot.get_guild(payload.guild_id)
             if not guild:
@@ -366,7 +449,7 @@ class ReactionRoles(commands.Cog):
         if payload.guild_id is None:
             return
 
-        role_id = self.get_role_by_emoji(payload.guild_id, payload.message_id, str(payload.emoji))
+        role_id = self.get_role_by_emoji(payload.guild_id, payload.message_id, payload.emoji)
         if role_id:
             guild = self.bot.get_guild(payload.guild_id)
             if not guild:
