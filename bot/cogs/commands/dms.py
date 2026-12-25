@@ -112,10 +112,10 @@ class StaffDMCog(commands.Cog):
 
 
     @commands.command(
-        name="dm",
-        aliases=["senddm", "msguser"],
+        name="senddm",
+        aliases=["msguser", "userdm"],
         help="Send a direct message to a user via the bot (Owner, Staff, or Admin).",
-        usage="dm <@user> <message>",
+        usage="senddm <@user> <message>",
     )
     async def dm_user(self, ctx, member: discord.Member, *, message: str):
         is_admin = bool(
