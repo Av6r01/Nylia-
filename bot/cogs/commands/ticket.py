@@ -40,7 +40,8 @@ E_REOPEN = "🔄"
 E_TRANSCRIPT = "📜"
 E_STAFF = "🏷️"
 
-DB_DIR = "bot/db"
+from pathlib import Path
+DB_DIR = str(Path(__file__).resolve().parents[2] / "db")
 os.makedirs(DB_DIR, exist_ok=True)
 DB_PATH = os.path.join(DB_DIR, "ticket.db")
 TICKET_LIMIT_PER_USER = 5

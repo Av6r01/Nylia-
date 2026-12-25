@@ -103,6 +103,8 @@ from .commands.tagrole import TagRole
 from .commands.extragames import ExtraGames
 from .commands.dump import DumpAndTools
 from .commands.securityplus import SecurityPlus
+from .commands.economy import Economy
+from .commands.socialrp import SocialRP
 #____________ Events _____________
 
 #from .events.autoblacklist import AutoBlacklist
@@ -303,6 +305,8 @@ async def setup(bot: zyrox):
   await bot.add_cog(ExtraGames(bot))
   await bot.add_cog(DumpAndTools(bot))
   await bot.add_cog(SecurityPlus(bot))
+  await bot.add_cog(Economy(bot))
+  await bot.add_cog(SocialRP(bot))
 
   await bot.add_cog(_antinuke(bot))
   await bot.add_cog(_extra(bot))

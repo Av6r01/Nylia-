@@ -49,8 +49,9 @@ MAIN_MODULES = [
 
 EXTRA_MODULES = [
     ("Premium",        "💎",                                 "User & Server Premium + Keys",        ["Premium"]),
+    ("Economy",        "💰",                                 "Coins, Daily, Shop, Zoo & Betting",   ["Economy"]),
     ("NoPrefix",       "<:king:1584642187168186428>",        "No-Prefix, Team & Owner tools",       ["NoPrefix", "Owner", "Global", "Badges", "StaffDMCog", "EmojiSyncCmd"]),
-    ("Social",         "💞",                                 "Ship, Marry, Profile & Confessions",  ["Ship", "Marry", "Profile", "Confession"]),
+    ("Social",         "💞",                                 "Ship, Marry, Profile & Actions",      ["Ship", "Marry", "Profile", "Confession", "SocialRP"]),
     ("Starboard",      "⭐",                                 "Highlight top starred messages",      ["Starboard"]),
     ("InviteTracker",  "<:zpeople:1584646134041673900>",     "Invite tracking & leaderboard",       ["Tracking"]),
     ("Vanityroles",    "<:starr:1584646011563933816>",       "Vanity status role rewards",          ["VanityRoles"]),
