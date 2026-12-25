@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends
 from api.dependencies import get_bot
 from api.schemas import BotInfo, BotStatus
 from typing import TYPE_CHECKING
-from utils.config import *
+from utils.config import BRAND_NAME
 
 
 if TYPE_CHECKING:
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 router = APIRouter()
 
 @router.get("/status", response_model=BotStatus, summary="Get bot status", description="Returns real-time health metrics, latency, and scale information.")
-async def get_status(bot: "zeinx" = Depends(get_bot)):
+async def get_status(bot: "zyrox" = Depends(get_bot)):
     """
     Returns the live status of the bot.
     """
@@ -39,7 +39,7 @@ async def get_status(bot: "zeinx" = Depends(get_bot)):
     )
 
 @router.get("/info", response_model=BotInfo, summary="Get bot info", description="Returns general information about the bot including command count and user reach.")
-async def get_bot_info(bot: "zeinx" = Depends(get_bot)):
+async def get_bot_info(bot: "zyrox" = Depends(get_bot)):
     """
     Get general information about the Discord bot.
     """
