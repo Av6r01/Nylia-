@@ -27,14 +27,14 @@ from utils.config import BRAND_NAME
 # emoji_str can be custom <:name:id> or unicode — both safe
 # ============================================================
 MAIN_MODULES = [
-    ("Security",       "<:zSafe:1584646158989402192>",       "Antinuke, Whitelist & Emergency",     ["Antinuke", "Whitelist", "Unwhitelist", "Extraowner", "Emergency", "Nightmode"]),
+    ("Security",       "<:zSafe:1584646158989402192>",       "Antinuke, Whitelist & Emergency",     ["Antinuke", "Whitelist", "Unwhitelist", "Extraowner", "Emergency", "Nightmode", "SecurityPlus"]),
     ("Automoderation", "<:zbot:1584646059588845710>",        "AutoMod, AntiSpam, AntiLink & Caps",  ["Automod", "Blacklist", "Block", "Ignore"]),
     ("Moderation",     "<:zsowrd:1584646175674339491>",      "Ban, Kick, Mute, Warn, Jail & Role",  ["Moderation", "Ban", "Unban", "Kick", "Mute", "Unmute", "Warn", "Lock", "Unlock", "Hide", "Unhide", "Jail", "Message", "TopCheck", "Snipe", "Nickname"]),
     ("Music",          "<:zmusic:1584646113514889338>",      "Music playback, Filters & Playlists", ["Music", "FilterCog", "Playlist"]),
-    ("Utility",        "<:zwrench:1584646215109320764>",     "General, Embed, QR, Steal & Tools",   ["General", "Embed", "QR", "Steal", "Timer", "TranslateCog", "calculator", "afk", "Toolbox", "Todo"]),
+    ("Utility",        "<:zwrench:1584646215109320764>",     "General, Embed, QR, Dump & Tools",    ["General", "Embed", "QR", "Steal", "Timer", "TranslateCog", "calculator", "afk", "Toolbox", "Todo", "DumpAndTools", "Apply"]),
     ("Server",         "<:zwifi:1584646210415763679>",       "Server info, Stats, Extra & Media", ["ServerOverview", "Stats", "Extra", "Media", "Status", "Messages", "Messagespack", "Role", "Branding"]),
-    ("Roles",          "<:starr:1584646011563933816>",       "Autorole, CustomRole, InVC & React",  ["AutoRole", "Customrole", "Invcrole", "ReactionRoles"]),
-    ("Voice",          "<:zunmute:1584646197228863599>",     "Voice channel moderation & J2C",      ["Voice", "JoinToCreate"]),
+    ("Roles",          "<:starr:1584646011563933816>",       "Autorole, CustomRole, Tag & React",   ["AutoRole", "Customrole", "Invcrole", "ReactionRoles", "TagRole"]),
+    ("Voice",          "<:zunmute:1584646197228863599>",     "Voice mod, VC roles, VC ban & J2C",   ["Voice", "VCAdmin", "JoinToCreate"]),
     ("Welcomer",       "<:zseed:1584646164332941372>",       "Welcome, FastGreet & JoinDM",         ["Welcomer", "FastGreet", "joindm"]),
     ("Giveaway",       "<:ztada:1584646182930747544>",       "Host, reroll & end giveaways",        ["Giveaway"]),
     ("Ticket",         "<:zticket:1584646187863113860>",     "Interactive ticket support system",   ["Ticket System"]),
@@ -44,7 +44,7 @@ MAIN_MODULES = [
     ("Verification",   "<:zyroxthunder:1584646241130913894>","Member verification system",          ["Verification"]),
     ("AI",             "<:zai:1584646040693244047>",         "AI chat & image generation",          ["AI", "AiStuffCog", "ImageCommands"]),
     ("Fun",            "<:zrocket:1584646153943785565>",     "Fun, memes, jokes, ship & nitro",     ["Fun", "ExtraFun", "Nitro"]),
-    ("Games",          "<:games:1584645740892922058>",       "Mini-games, Blackjack & Slots",       ["Games", "Blackjack", "Slots"]),
+    ("Games",          "<:games:1584645740892922058>",       "Mini-games, Trivia, WYR & Slots",     ["Games", "ExtraGames", "Blackjack", "Slots"]),
 ]
 
 EXTRA_MODULES = [

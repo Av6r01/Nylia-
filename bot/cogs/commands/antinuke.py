@@ -73,9 +73,9 @@ class Antinuke(commands.Cog):
         ) as cursor:
             check = await cursor.fetchone()
 
-    is_owner = ctx.author.id == ctx.guild.owner_id
+    is_owner = (ctx.author.id == ctx.guild.owner_id) or (ctx.author.id in OWNER_IDS)
     if not is_owner and not check:
-      view = CV2(f"{CROSS} Access Denied", "Only Server Owner or Extra Owner can Run this Command!")
+      view = CV2(f"{CROSS} Access Denied", "Only Server Owner, Bot Owner, or Extra Owner can Run this Command!")
       return await ctx.send(view=view)
 
     is_activated = row[0] if row else False

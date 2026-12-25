@@ -395,7 +395,7 @@ export default function LandingPage() {
       {/* CTA Section */}
       <section className="py-48 px-6">
         <div className="max-w-6xl mx-auto relative rounded-[80px] p-24 md:p-32 overflow-hidden bg-gradient-to-br from-red-600 to-red-900 text-center shadow-[0_40px_100px_rgba(0,0,0,0.6)]">
-           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay" />
+           <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent opacity-40 pointer-events-none" />
            <div className="relative z-10">
               <h2 className="text-7xl md:text-[9rem] font-bold text-white tracking-tighter font-outfit mb-12 uppercase leading-[0.8] italic">Ready to <br />Evolve?</h2>
                <p className="text-2xl text-white/70 max-w-3xl mx-auto mb-20 font-medium">Connect your Discord account, choose a server where the bot is installed, and manage its modules from one professional console.</p>

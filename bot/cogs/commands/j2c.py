@@ -257,6 +257,44 @@ class JoinToCreate(commands.Cog):
         
         await ctx.send(view=CV2("<:tick:1584642316575047690> Success", "J2C system has been completely reset in this server!"))
 
+    @commands.group(name="vm", aliases=["voicemaster", "j2c"], invoke_without_command=True, help="VoiceMaster / J2C setup (>vm setup|buttons|config|reset).")
+    @commands.guild_only()
+    async def vm_group(self, ctx):
+        await self.vm_config(ctx)
+
+    @vm_group.command(name="setup", help="Setup the VoiceMaster / Join-to-Create system.")
+    @commands.has_permissions(administrator=True)
+    async def vm_setup(self, ctx):
+        await self.setup_private_channels(ctx)
+
+    @vm_group.command(name="reset", help="Reset the VoiceMaster / Join-to-Create system.")
+    @commands.has_permissions(administrator=True)
+    async def vm_reset(self, ctx):
+        await self.reset_private_channels(ctx)
+
+    @vm_group.command(name="buttons", help="Send a fresh VoiceMaster Interface panel here.")
+    @commands.has_permissions(administrator=True)
+    async def vm_buttons(self, ctx):
+        view = ControlPanelView(self, ctx.guild, owner_mention=ctx.author.mention)
+        await ctx.send(view=view)
+
+    @vm_group.command(name="config", help="View current VoiceMaster / J2C configuration.")
+    @commands.guild_only()
+    async def vm_config(self, ctx):
+        data = self.setup_data.get(ctx.guild.id)
+        if not data:
+            return await ctx.reply("VoiceMaster / J2C is not set up yet. Run `>vm setup`.", mention_author=False)
+        embed = discord.Embed(
+            title="🎙️ VoiceMaster / J2C Config",
+            description=(
+                f"**Join Channel:** <#{data['join_channel_id']}>\n"
+                f"**Control Channel:** <#{data['control_channel_id']}>\n"
+                f"**Active Temp VCs:** `{sum(1 for d in self.private_channels.values() if d.get('guild_id') == ctx.guild.id)}`"
+            ),
+            color=0x2B2D31,
+        )
+        await ctx.reply(embed=embed, mention_author=False)
+
     @commands.Cog.listener()
     async def on_voice_state_update(self, member, before, after):
         if member.guild.id not in self.setup_data:

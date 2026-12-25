@@ -97,6 +97,12 @@ from .commands.playlist import Playlist
 from .commands.extrafun import ExtraFun
 from .commands.toolbox import Toolbox
 from .commands.serveroverview import ServerOverview
+from .commands.vcadmin import VCAdmin
+from .commands.apply import Apply
+from .commands.tagrole import TagRole
+from .commands.extragames import ExtraGames
+from .commands.dump import DumpAndTools
+from .commands.securityplus import SecurityPlus
 #____________ Events _____________
 
 #from .events.autoblacklist import AutoBlacklist
@@ -291,6 +297,12 @@ async def setup(bot: zyrox):
   await bot.add_cog(ExtraFun(bot))
   await bot.add_cog(Toolbox(bot))
   await bot.add_cog(ServerOverview(bot))
+  await bot.add_cog(VCAdmin(bot))
+  await bot.add_cog(Apply(bot))
+  await bot.add_cog(TagRole(bot))
+  await bot.add_cog(ExtraGames(bot))
+  await bot.add_cog(DumpAndTools(bot))
+  await bot.add_cog(SecurityPlus(bot))
 
   await bot.add_cog(_antinuke(bot))
   await bot.add_cog(_extra(bot))
