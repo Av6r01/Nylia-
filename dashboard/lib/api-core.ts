@@ -29,7 +29,10 @@ import {
   SecurityStatus,
   AdminStats,
   AdminConfig,
-  AdminConfigUpdate
+  AdminConfigUpdate,
+  OwnerGuildRow,
+  OwnerOverview,
+  AuditEntryRow
 } from "@/types/api";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
@@ -287,6 +290,11 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
         method: "PATCH",
         body: JSON.stringify(data),
       }),
+
+    // Owner Control Center (bot-owner allowlist enforced server-side)
+    getOwnerGuilds: () => request<{ total: number; owner_ids_configured: number; guilds: OwnerGuildRow[] }>("/admin/owner/guilds"),
+    getOwnerOverview: () => request<OwnerOverview>("/admin/owner/overview"),
+    getOwnerAudit: () => request<{ total: number; entries: AuditEntryRow[] }>("/admin/owner/audit"),
   };
 }
 

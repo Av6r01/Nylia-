@@ -24,6 +24,9 @@ class BotInfo(BaseModel):
     users: int
     commands: int
     latency: str
+    avatar_url: Optional[str] = None
+    cog_count: int = 0
+    uptime_seconds: Optional[int] = None
 
 class BotStatus(BaseModel):
     user: str
@@ -32,6 +35,9 @@ class BotStatus(BaseModel):
     guild_count: int
     user_count: int
     shards: Optional[int]
+    avatar_url: Optional[str] = None
+    uptime_seconds: Optional[int] = None
+    cog_count: int = 0
 
 # --- Guild Schemas ---
 

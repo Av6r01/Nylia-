@@ -13,7 +13,7 @@ import {
   Menu, X, Bell, User, Search, ChevronRight, Star, Sparkles, LogOut,
   LifeBuoy, ChevronDown, Bot, Shield, Lock, Headphones, Activity,
   Gavel, ScrollText, RefreshCcw, ArrowLeft, LayoutGrid,
-   UserCog, MessageSquareText, Hash,
+   UserCog, MessageSquareText, Hash, Terminal,
   Zap, Users, Wrench, CircleDot, Eye
 } from "lucide-react";
 import { useSession, signIn, signOut } from "next-auth/react";
@@ -119,14 +119,23 @@ export default function DashboardLayout({
     api.getAdminConfig().then((cfg) => setGlobalNotification(cfg.global_notification)).catch(() => {});
   }, []);
 
+  // Owner visibility is authoritative on the server (bot OWNER_IDS /
+  // NYLIA_OWNER_IDS enforced by the API). Probe admin stats: success means
+  // this signed-in user may enter the Owner Control Center.
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    api.getAdminStats().then(() => setShowAdminPanel(true)).catch(() => setShowAdminPanel(false));
+  }, [status]);
+
   // Authentication is never triggered automatically — the user must click
   // the "Sign in with Discord" button on the login gate below.
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-[#0b0b0f] flex items-center justify-center">
+      <div className="min-h-screen bg-ink-950 flex items-center justify-center">
         <div className="animate-pulse flex flex-col items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-red-500 to-red-800 flex items-center justify-center shadow-lg shadow-red-500/20">
+          <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-iris-500 to-iris-700 flex items-center justify-center shadow-lg shadow-iris-500/25">
             <span className="font-black text-white italic text-xl">{process.env.NEXT_PUBLIC_BRAND_NAME_WORD || "ZX"}</span>
           </div>
           <p className="text-slate-400 font-bold tracking-widest uppercase text-xs">Loading...</p>
@@ -137,13 +146,13 @@ export default function DashboardLayout({
 
   if (status === "unauthenticated") {
     return (
-      <div className="min-h-screen bg-[#0b0b0f] text-slate-200 flex items-center justify-center p-6 relative overflow-hidden">
+      <div className="min-h-screen bg-ink-950 text-slate-200 flex items-center justify-center p-6 relative overflow-hidden">
         <div className="fixed inset-0 pointer-events-none">
           <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-red-500/[0.06] blur-[140px] rounded-full" />
           <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-500/[0.05] blur-[140px] rounded-full" />
         </div>
         <div className="relative z-10 w-full max-w-md text-center">
-          <div className="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-red-500 to-red-800 flex items-center justify-center shadow-2xl shadow-red-500/30 border border-white/10 mb-8">
+          <div className="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-iris-500 to-iris-700 flex items-center justify-center shadow-2xl shadow-iris-500/35 border border-white/10 mb-8">
             <Bot className="h-8 w-8 text-white" />
           </div>
           <h1 className="text-3xl font-black text-white font-outfit tracking-tight mb-2">
@@ -184,19 +193,26 @@ export default function DashboardLayout({
     const landingItems = [
       { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, accent: "blue" as Accent },
       { name: "Servers", href: "/dashboard/guilds", icon: Server, accent: "green" as Accent },
-      ...(isAdmin(session?.user?.id) ? [{ name: "Admin Panel", href: "/dashboard/admin", icon: Shield, accent: "red" as Accent }] : []),
+      { name: "Command Explorer", href: "/commands", icon: Terminal, accent: "indigo" as Accent },
+      ...(isAdmin(session?.user?.id) || showAdminPanel ? [{ name: "Owner Control Center", href: "/dashboard/admin", icon: Shield, accent: "red" as Accent }] : []),
     ];
     return (
-      <div className="min-h-screen bg-[#0b0b0f] text-slate-300">
-        <aside className="fixed left-0 top-0 bottom-0 z-50 w-[240px] border-r border-white/[0.04] bg-[#101015] flex flex-col">
+      <div className="min-h-screen bg-ink-950 text-slate-300">
+        {isSidebarOpen && (
+          <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setIsSidebarOpen(false)} />
+        )}
+        <aside className={cn(
+          "fixed left-0 top-0 bottom-0 z-50 w-[248px] border-r border-white/[0.05] bg-ink-850 flex flex-col transition-transform duration-300",
+          isSidebarOpen ? "translate-x-0" : "-translate-x-[110%] lg:translate-x-0"
+        )}>
           <div className="px-5 pt-6 pb-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-red-500 to-red-800 flex items-center justify-center border border-white/10">
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-iris-500 to-iris-700 flex items-center justify-center border border-white/10">
                 <Bot className="h-5 w-5 text-white" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-sm font-black text-white font-outfit truncate">{(process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia").toUpperCase()}</h1>
-                <span className="text-[9px] font-black uppercase tracking-[0.25em] text-red-500/80">Dashboard</span>
+                <span className="text-[9px] font-black uppercase tracking-[0.25em] text-iris-300">Dashboard</span>
               </div>
             </div>
           </div>
@@ -221,7 +237,7 @@ export default function DashboardLayout({
             <SignedInBlock session={session} signOut={signOut} />
           </div>
         </aside>
-        <div className="pl-[240px] flex flex-col min-h-screen">
+        <div className="lg:pl-[248px] flex flex-col min-h-screen">
           <TopBar label={topLabel} onMenu={() => setIsSidebarOpen(true)}
             bell={{ ref: bellRef, open: isNotificationsOpen, setOpen: setIsNotificationsOpen, notification: globalNotification,
                     clear: () => setGlobalNotification(null) }} />
@@ -239,13 +255,13 @@ export default function DashboardLayout({
   const hiddenCount = mods.length - primaryCount;
 
   return (
-    <div className="min-h-screen bg-[#0b0b0f] text-slate-300">
+    <div className="min-h-screen bg-ink-950 text-slate-300">
       {isSidebarOpen && (
         <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setIsSidebarOpen(false)} />
       )}
 
       <aside className={cn(
-        "fixed left-0 top-0 bottom-0 z-50 w-[248px] border-r border-white/[0.04] bg-[#101015] flex flex-col transition-transform duration-300",
+        "fixed left-0 top-0 bottom-0 z-50 w-[248px] border-r border-white/[0.04] bg-ink-850 flex flex-col transition-transform duration-300",
         isSidebarOpen ? "translate-x-0" : "-translate-x-[110%] lg:translate-x-0"
       )}>
         <div className="px-4 pt-5 pb-4 space-y-3 flex-shrink-0">
@@ -259,7 +275,7 @@ export default function DashboardLayout({
             )}
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black text-white truncate font-outfit">{guild?.name || "..."}</p>
-              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-red-500/80">Server Settings</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-iris-300">Server Settings</p>
             </div>
             <Link href="/dashboard/guilds" title="Switch server" className="h-8 w-8 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-slate-400 hover:text-white transition-colors shrink-0">
               <ArrowLeft className="h-4 w-4" />
@@ -278,7 +294,7 @@ export default function DashboardLayout({
               "w-full flex items-center justify-center gap-2 h-10 rounded-xl border text-xs font-bold tracking-wide transition-colors",
               pathname.endsWith("/audit")
                 ? "bg-white/[0.07] text-white border-white/10"
-                : "bg-[#15151b] border-white/[0.05] text-slate-300 hover:bg-white/[0.05]"
+                : "bg-ink-800 border-white/[0.05] text-slate-300 hover:bg-white/[0.05]"
             )}>
             <Eye className="h-3.5 w-3.5" /> Audit Logs
           </Link>
@@ -304,7 +320,7 @@ export default function DashboardLayout({
                 <span
                   className={cn(
                     "h-7 w-7 rounded-lg flex items-center justify-center border shrink-0 transition-colors",
-                    isActive ? ACC[item.accent] : "bg-[#15151b] border-white/[0.05] text-slate-500 group-hover:text-slate-300"
+                    isActive ? ACC[item.accent] : "bg-ink-800 border-white/[0.05] text-slate-500 group-hover:text-slate-300"
                   )}
                 >
                   <item.icon className="h-3.5 w-3.5" />
@@ -320,7 +336,7 @@ export default function DashboardLayout({
               onClick={() => setShowMore(true)}
               className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold text-slate-500 hover:text-slate-200 hover:bg-white/[0.02] transition-all"
             >
-              <span className="h-7 w-7 rounded-lg bg-[#15151b] border border-white/[0.05] flex items-center justify-center">
+              <span className="h-7 w-7 rounded-lg bg-ink-800 border border-white/[0.05] flex items-center justify-center">
                 <ChevronDown className="h-3.5 w-3.5" />
               </span>
               More modules
@@ -332,7 +348,7 @@ export default function DashboardLayout({
               onClick={() => setShowMore(false)}
               className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold text-slate-500 hover:text-slate-200 hover:bg-white/[0.02] transition-all"
             >
-              <span className="h-7 w-7 rounded-lg bg-[#15151b] border border-white/[0.05] flex items-center justify-center">
+              <span className="h-7 w-7 rounded-lg bg-ink-800 border border-white/[0.05] flex items-center justify-center">
                 <X className="h-3.5 w-3.5" />
               </span>
               Show less
@@ -375,7 +391,7 @@ function TopBar({
   bell: BellState;
 }) {
   return (
-    <header className="h-16 sticky top-0 z-30 border-b border-white/[0.04] bg-[#0b0b0f]/90 backdrop-blur-xl px-5 lg:px-8 flex items-center justify-between">
+    <header className="h-16 sticky top-0 z-30 border-b border-white/[0.04] bg-ink-950/90 backdrop-blur-xl px-5 lg:px-8 flex items-center justify-between">
       <div className="flex items-center gap-3">
         <button className="p-2 lg:hidden text-slate-400 hover:text-white" onClick={onMenu}>
           <Menu className="h-5 w-5" />
@@ -385,13 +401,13 @@ function TopBar({
       <div className="relative" ref={bell.ref as React.RefObject<HTMLDivElement>} >
         <button
           onClick={() => bell.setOpen(!bell.open)}
-          className="relative h-9 w-9 rounded-xl bg-[#15151b] border border-white/[0.06] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+          className="relative h-9 w-9 rounded-xl bg-ink-800 border border-white/[0.06] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
         >
           <Bell className="h-4 w-4" />
           {bell.notification && <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500" />}
         </button>
         {bell.open && (
-          <div className="absolute right-0 mt-3 w-80 bg-[#101015] border border-white/[0.06] rounded-2xl shadow-2xl p-4 z-20 animate-in fade-in zoom-in-95 duration-300 origin-top-right">
+          <div className="absolute right-0 mt-3 w-80 bg-ink-850 border border-white/[0.06] rounded-2xl shadow-2xl p-4 z-20 animate-in fade-in zoom-in-95 duration-300 origin-top-right">
             <div className="flex items-center justify-between mb-3 border-b border-white/[0.05] pb-2">
               <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Announcement</p>
               <button onClick={bell.clear} className="text-[10px] font-bold text-red-500/60 hover:text-red-500 uppercase">Clear</button>
@@ -406,7 +422,7 @@ function TopBar({
               </div>
             ) : (
               <div className="py-6 flex flex-col items-center text-center">
-                <div className="h-10 w-10 rounded-full bg-[#15151b] flex items-center justify-center mb-3">
+                <div className="h-10 w-10 rounded-full bg-ink-800 flex items-center justify-center mb-3">
                   <Bell className="h-5 w-5 text-slate-600" />
                 </div>
                 <p className="text-xs font-bold text-slate-500">No active broadcasts</p>
@@ -437,14 +453,14 @@ function ProfileMenu({ session, signOut }: { session: any; signOut: (o?: any) =>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 mt-3 w-56 bg-[#101015] border border-white/[0.06] rounded-2xl shadow-2xl p-2 z-20 animate-in fade-in zoom-in-95 duration-300 origin-top-right">
+        <div className="absolute right-0 mt-3 w-56 bg-ink-850 border border-white/[0.06] rounded-2xl shadow-2xl p-2 z-20 animate-in fade-in zoom-in-95 duration-300 origin-top-right">
           <div className="px-4 py-3 border-b border-white/[0.05] mb-2">
             <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] mb-1">Signed in as</p>
             <p className="text-sm font-bold text-white truncate">{session?.user?.name || "Administrator"}</p>
           </div>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-red-500/80 hover:bg-red-500/10 hover:text-red-500 transition-all"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-iris-300 hover:bg-red-500/10 hover:text-red-500 transition-all"
           >
             <LogOut className="h-4 w-4" /> Logout
           </button>
@@ -457,7 +473,7 @@ function ProfileMenu({ session, signOut }: { session: any; signOut: (o?: any) =>
 function SignedInBlock({ session, signOut }: { session: any; signOut: (o?: any) => void }) {
   return (
     <div className="flex items-center gap-3 p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-      <div className="h-9 w-9 rounded-full overflow-hidden bg-[#15151b] border border-white/10 shrink-0">
+      <div className="h-9 w-9 rounded-full overflow-hidden bg-ink-800 border border-white/10 shrink-0">
         {session?.user?.image ? (
           <img src={session.user.image} alt="" className="h-full w-full object-cover" />
         ) : (
@@ -468,7 +484,7 @@ function SignedInBlock({ session, signOut }: { session: any; signOut: (o?: any) 
         <p className="text-xs font-bold text-white truncate">{session?.user?.name || "Administrator"}</p>
         <p className="text-[9px] font-black uppercase text-red-500/60 tracking-widest">Signed in</p>
       </div>
-      <button onClick={() => signOut({ callbackUrl: "/" })} title="Logout" className="h-8 w-8 rounded-lg bg-[#15151b] border border-white/[0.05] flex items-center justify-center text-slate-500 hover:text-red-400 transition-colors shrink-0">
+      <button onClick={() => signOut({ callbackUrl: "/" })} title="Logout" className="h-8 w-8 rounded-lg bg-ink-800 border border-white/[0.05] flex items-center justify-center text-slate-500 hover:text-red-400 transition-colors shrink-0">
         <LogOut className="h-3.5 w-3.5" />
       </button>
     </div>

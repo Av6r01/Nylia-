@@ -32,6 +32,8 @@ export function AdminContent() {
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notification, setNotification] = useState("");
+  const [ownerGuilds, setOwnerGuilds] = useState<any[] | null>(null);
+  const [auditEntries, setAuditEntries] = useState<any[] | null>(null);
 
   const fetchData = async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -43,6 +45,12 @@ export function AdminContent() {
       setStats(statsData);
       setConfig(configData);
       setNotification(configData.global_notification || "");
+      const [guildsRes, auditRes] = await Promise.allSettled([
+        api.getOwnerGuilds(),
+        api.getOwnerAudit(),
+      ]);
+      if (guildsRes.status === "fulfilled") setOwnerGuilds(guildsRes.value.guilds);
+      if (auditRes.status === "fulfilled") setAuditEntries(auditRes.value.entries);
     } catch (err) {
       console.error("Failed to fetch admin data:", err);
       toast.error("Failed to load real-time data");
@@ -106,14 +114,14 @@ export function AdminContent() {
       {/* Header */}
       <div className="relative group">
         <div className="absolute -inset-1 bg-gradient-to-r from-red-500 to-indigo-500 rounded-3xl blur opacity-10 group-hover:opacity-20 transition duration-1000"></div>
-        <div className="relative bg-[#0f172a] border border-white/10 rounded-3xl p-8 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="relative bg-ink-850 border border-white/10 rounded-3xl p-8 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="flex items-center gap-6">
-            <div className="h-16 w-16 rounded-2xl bg-red-500/20 flex items-center justify-center border border-red-500/30 shadow-2xl shadow-red-500/20">
+            <div className="h-16 w-16 rounded-2xl bg-red-500/20 flex items-center justify-center border border-red-500/30 shadow-2xl shadow-iris-500/25">
               <Shield className="h-8 w-8 text-red-500" />
             </div>
             <div>
-              <h1 className="text-4xl font-black text-white tracking-tight font-outfit">Admin Control Panel</h1>
-              <p className="text-slate-400 mt-2 font-medium">Restricted access for Nylia administrators only.</p>
+              <h1 className="text-4xl font-black text-white tracking-tight font-outfit">Owner Control Center</h1>
+              <p className="text-slate-400 mt-2 font-medium">Global view of every server where Nylia is installed. Restricted to authorized bot owners — enforced server-side.</p>
             </div>
           </div>
           <button 
@@ -145,6 +153,87 @@ export function AdminContent() {
           </div>
         ))}
       </div>
+
+      {/* Owner guild inventory (all bot-installed guilds, live from the bot) */}
+      {ownerGuilds && (
+        <div className="glass border border-white/5 rounded-[2rem] overflow-hidden">
+          <div className="p-6 sm:p-8 border-b border-white/5 flex flex-wrap items-center justify-between gap-3 bg-white/[0.01]">
+            <div className="flex items-center gap-3">
+              <Server className="h-5 w-5 text-iris-400" />
+              <h3 className="text-lg font-bold text-white">Bot-Installed Guilds</h3>
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{ownerGuilds.length} guilds · owner view</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[640px]">
+              <thead>
+                <tr className="text-left text-[10px] font-black uppercase tracking-[0.18em] text-slate-500 border-b border-white/[0.05]">
+                  <th className="px-6 py-3.5">Server</th>
+                  <th className="px-4 py-3.5">Members</th>
+                  <th className="px-4 py-3.5">Channels</th>
+                  <th className="px-4 py-3.5">Roles</th>
+                  <th className="px-4 py-3.5">Manage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ownerGuilds.map((g: any) => (
+                  <tr key={g.id} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
+                    <td className="px-6 py-3.5">
+                      <span className="flex items-center gap-3 min-w-0">
+                        {g.icon_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={g.icon_url} alt="" className="h-8 w-8 rounded-lg object-cover border border-white/10 shrink-0" />
+                        ) : (
+                          <span className="h-8 w-8 rounded-lg bg-iris-500/15 border border-iris-500/25 flex items-center justify-center text-xs font-black text-iris-200 shrink-0">
+                            {(g.name || "?").charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-white truncate max-w-[280px]">{g.name}</span>
+                          <span className="block text-[11px] text-slate-600">{g.id}</span>
+                        </span>
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-slate-300">{Number(g.members || 0).toLocaleString()}</td>
+                    <td className="px-4 py-3.5 text-slate-300">{g.channels}</td>
+                    <td className="px-4 py-3.5 text-slate-300">{g.roles}</td>
+                    <td className="px-4 py-3.5">
+                      <a href={`/dashboard/guild/${g.id}`} className="inline-flex rounded-lg border border-iris-500/30 bg-iris-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-iris-200 hover:bg-iris-500/20 transition-colors">
+                        Configure
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Privileged-action audit log */}
+      {auditEntries && (
+        <div className="glass border border-white/5 rounded-[2rem] overflow-hidden">
+          <div className="p-6 sm:p-8 border-b border-white/5 flex items-center gap-3 bg-white/[0.01]">
+            <Lock className="h-5 w-5 text-iris-400" />
+            <h3 className="text-lg font-bold text-white">Privileged Action Audit Log</h3>
+          </div>
+          <div className="p-6 sm:p-8">
+            {auditEntries.length === 0 ? (
+              <p className="text-sm text-slate-500">No privileged actions recorded yet. Global config changes will appear here.</p>
+            ) : (
+              <ul className="space-y-3">
+                {auditEntries.map((a: any, i: number) => (
+                  <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-4 py-3 text-[13px]">
+                    <span className="font-semibold text-white">{a.action}</span>
+                    <span className="text-slate-400">{a.detail || ""}</span>
+                    <span className="text-[11px] text-slate-600">actor {a.actor_id || "server"} · {a.created_at || ""}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* System Status Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -226,7 +315,7 @@ export function AdminContent() {
               <textarea 
                 value={notification}
                 onChange={(e) => setNotification(e.target.value)}
-                className="w-full h-32 bg-white/[0.03] border border-white/5 rounded-2xl p-4 text-xs font-medium text-slate-300 focus:outline-none focus:ring-1 focus:ring-red-500/30 transition-all placeholder:text-slate-600"
+                className="w-full h-32 bg-white/[0.03] border border-white/5 rounded-2xl p-4 text-xs font-medium text-slate-300 focus:outline-none focus:ring-1 focus:ring-iris-500/30 transition-all placeholder:text-slate-600"
                 placeholder="Message to display across all dashboards..."
               />
             </div>

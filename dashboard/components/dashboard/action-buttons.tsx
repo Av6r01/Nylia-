@@ -20,7 +20,7 @@ export function GetPremiumButton({ className }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-pink-600 text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-red-500/25 hover:brightness-110 active:scale-[0.98] transition-all",
+        "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-iris-600 to-iris-400 text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-iris-500/30 hover:brightness-110 active:scale-[0.98] transition-all",
         className
       )}
     >

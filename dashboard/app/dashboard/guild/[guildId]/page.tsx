@@ -407,7 +407,7 @@ export default async function GuildOverviewPage({ params }: OverviewProps) {
               {guild.icon ? (
                 <img src={guild.icon} alt="" className="h-full w-full object-cover" />
               ) : (
-                <div className="h-full w-full bg-[#15151b] flex items-center justify-center text-lg font-black text-white">
+                <div className="h-full w-full bg-ink-800 flex items-center justify-center text-lg font-black text-white">
                   {guild.name.charAt(0).toUpperCase()}
                 </div>
               )}

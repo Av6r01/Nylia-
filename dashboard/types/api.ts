@@ -16,20 +16,135 @@
 
 export interface BotInfo {
   name: string;
-  id: number | null;
+  id: number | string | null;
   guilds: number;
   users: number;
   commands: number;
   latency: string;
+  avatar_url?: string | null;
+  cog_count?: number;
+  uptime_seconds?: number | null;
 }
 
 export interface BotStatus {
   user: string;
-  id: number | null;
+  id: number | string | null;
   latency: number;
   guild_count: number;
   user_count: number;
   shards: number | null;
+  avatar_url?: string | null;
+  uptime_seconds?: number | null;
+  cog_count?: number;
+}
+
+export interface CommandParameter {
+  name: string;
+  type: string;
+  required: boolean;
+}
+
+export interface CommandCooldown {
+  rate: number;
+  per_seconds: number;
+  bucket: string;
+}
+
+export interface RegistryCommand {
+  id: string;
+  name: string;
+  qualified_name: string;
+  category: string;
+  module: string;
+  cog: string | null;
+  command_type: "hybrid" | "hybrid_group" | "prefix" | "prefix_group" | "slash" | "slash_group";
+  prefix_available: boolean;
+  slash_available: boolean;
+  aliases: string[];
+  description: string;
+  usage_prefix: string | null;
+  usage_slash: string | null;
+  parameters: CommandParameter[];
+  permissions: string[];
+  bot_permissions: string[];
+  owner_only: boolean;
+  cooldown: CommandCooldown | null;
+  parent_command: string | null;
+  subcommands: string[];
+  is_subcommand: boolean;
+  is_slash: boolean;
+  hidden: boolean;
+  enabled: boolean;
+  examples: string[];
+  related: string[];
+}
+
+export interface RegistryCounts {
+  total_unique: number;
+  prefix: number;
+  slash_available: number;
+  slash_top_level: number;
+  hybrid: number;
+  prefix_only: number;
+  slash_only: number;
+  subcommands: number;
+  aliases: number;
+  hidden: number;
+  owner_only: number;
+  cogs: number;
+  duplicates_skipped: number;
+}
+
+export interface RegistryCog {
+  name: string;
+  command_count: number;
+  commands: string[];
+}
+
+export interface CommandRegistry {
+  total: number;
+  slash_count: number;
+  counts: RegistryCounts;
+  categories: Record<string, number>;
+  cogs: RegistryCog[];
+  commands: RegistryCommand[];
+}
+
+export interface OwnerGuildRow {
+  id: string;
+  name: string;
+  icon_url: string | null;
+  owner_id: string | null;
+  members: number;
+  channels: number;
+  roles: number;
+  boosts: number;
+  locale: string | null;
+  bot_permissions: string | null;
+}
+
+export interface OwnerOverview {
+  bot: {
+    name: string | null;
+    id: string | null;
+    avatar_url: string | null;
+    latency_ms: number | null;
+    uptime_seconds: number | null;
+    guild_count: number;
+    user_count: number;
+    cog_count: number;
+    prefix_command_count: number;
+    slash_top_level_count: number;
+  };
+  guilds: OwnerGuildRow[];
+  cogs: string[];
+}
+
+export interface AuditEntryRow {
+  actor_id: string | null;
+  action: string;
+  detail: string | null;
+  created_at: string | null;
 }
 
 export interface GuildSummary {

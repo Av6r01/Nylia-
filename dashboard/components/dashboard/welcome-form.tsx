@@ -102,7 +102,7 @@ export function WelcomeForm({ initialConfig, channels, guildId }: WelcomeFormPro
                   value={config.welcome_message || ""}
                   onChange={(e) => setConfig({ ...config, welcome_message: e.target.value })}
                   placeholder="Welcome {user} to {server_name}!"
-                  className="w-full mt-2 bg-[#0f172a] border border-slate-800 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white min-h-[120px]"
+                  className="w-full mt-2 bg-ink-850 border border-slate-800 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white min-h-[120px]"
                 />
               </div>
             )}
@@ -116,7 +116,7 @@ export function WelcomeForm({ initialConfig, channels, guildId }: WelcomeFormPro
                       type="text"
                       value={config.embed_data?.title || ""}
                       onChange={(e) => setConfig({ ...config, embed_data: { ...config.embed_data, title: e.target.value }})}
-                      className="w-full mt-2 bg-[#0f172a] border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
+                      className="w-full mt-2 bg-ink-850 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
                       placeholder="Welcome to the server!"
                     />
                   </div>
@@ -126,7 +126,7 @@ export function WelcomeForm({ initialConfig, channels, guildId }: WelcomeFormPro
                       type="text"
                       value={config.embed_data?.color || ""}
                       onChange={(e) => setConfig({ ...config, embed_data: { ...config.embed_data, color: e.target.value }})}
-                      className="w-full mt-2 bg-[#0f172a] border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
+                      className="w-full mt-2 bg-ink-850 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
                       placeholder="#3498db"
                     />
                   </div>
@@ -138,7 +138,7 @@ export function WelcomeForm({ initialConfig, channels, guildId }: WelcomeFormPro
                     value={config.embed_data?.description || ""}
                     onChange={(e) => setConfig({ ...config, embed_data: { ...config.embed_data, description: e.target.value }})}
                     placeholder="We're glad to have you here, {user}!"
-                    className="w-full mt-2 bg-[#0f172a] border border-slate-800 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white min-h-[100px]"
+                    className="w-full mt-2 bg-ink-850 border border-slate-800 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white min-h-[100px]"
                   />
                 </div>
 
@@ -149,7 +149,7 @@ export function WelcomeForm({ initialConfig, channels, guildId }: WelcomeFormPro
                       type="text"
                       value={config.embed_data?.thumbnail || ""}
                       onChange={(e) => setConfig({ ...config, embed_data: { ...config.embed_data, thumbnail: e.target.value }})}
-                      className="w-full mt-2 bg-[#0f172a] border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
+                      className="w-full mt-2 bg-ink-850 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
                       placeholder="{user_avatar} or https://..."
                     />
                   </div>
@@ -159,7 +159,7 @@ export function WelcomeForm({ initialConfig, channels, guildId }: WelcomeFormPro
                       type="text"
                       value={config.embed_data?.image || ""}
                       onChange={(e) => setConfig({ ...config, embed_data: { ...config.embed_data, image: e.target.value }})}
-                      className="w-full mt-2 bg-[#0f172a] border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
+                      className="w-full mt-2 bg-ink-850 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white"
                       placeholder="https://..."
                     />
                   </div>

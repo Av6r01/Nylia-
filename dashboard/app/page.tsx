@@ -1,460 +1,488 @@
 /**
  * ╔══════════════════════════════════════════════════════════════════╗
- * ║                                                                  ║
- * ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
- * ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
- * ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
- * ║                                                                  ║
- * ║           © 2026 Nylia Devs — All Rights Reserved               ║
- * ║                                                                  ║
+ * ║            Nylia — Discord Bot Platform (public site)            ║
  * ║   discord  ──  https://discord.gg/TWtY6JDnVr                      ║
- * ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
- * ║   github   ──  https://github.com/RayExo                        ║
- * ║                                                                  ║
  * ╚══════════════════════════════════════════════════════════════════╝
  */
 
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
-import { 
-  ShieldCheck, 
-  Zap, 
-  BarChart4, 
-  MessageSquare, 
-  ChevronRight, 
-  LayoutDashboard,
-  LogIn,
-  Layers,
-  Sparkles,
-  Bot,
-  Activity,
-  History,
-  CheckCircle2,
-  ShieldAlert,
-  Globe,
-  Terminal,
-  Cpu,
-  Users2,
-  Lock,
-  Radio,
-  Gamepad2,
-  Music4,
-  User
+import { signIn, useSession } from "next-auth/react";
+import {
+  ShieldCheck, Zap, BarChart3, Ticket, MessageSquareText, Terminal,
+  ArrowRight, Bot, Layers, Sparkles, Users2, Server, Cpu, Globe2,
+  ChevronDown, LifeBuoy, LayoutDashboard, Plus, Search, Music4, Gavel, Eye,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { BotInfo, CommandRegistry } from "@/types/api";
+
+const SUPPORT_URL =
+  process.env.NEXT_PUBLIC_SUPPORT_SERVER || "https://discord.gg/TWtY6JDnVr";
+const CLIENT_ID =
+  process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID || process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID;
+const INVITE_URL =
+  process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ||
+  `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID || "1552382272563576912"}&permissions=8&integration_type=0&scope=bot+applications.commands`;
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+const FEATURES = [
+  {
+    icon: ShieldCheck,
+    title: "Security & Antinuke",
+    desc: "Trust-tier anti-nuke, whitelists, emergency lockdown and security scoring that stops rogue admins and raid bots before damage spreads.",
+    href: "/commands?category=Antinuke",
+    accent: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+  },
+  {
+    icon: Gavel,
+    title: "Moderation & Automod",
+    desc: "Bans, kicks, timeouts, warnings, lockdowns and spam/link/invite filtering with per-server rules and bypass roles.",
+    href: "/commands?category=Moderation",
+    accent: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+  },
+  {
+    icon: Music4,
+    title: "Music & Voice",
+    desc: "Lavalink playback with queues, playlists and filters — plus VoiceMaster temp channels, VC moderation and guard roles.",
+    href: "/commands?category=Music",
+    accent: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+  },
+  {
+    icon: Ticket,
+    title: "Tickets & Applications",
+    desc: "Persistent support tickets with categories, staff claim/close flows and transcripts, plus modal application forms with review queues.",
+    href: "/dashboard",
+    accent: "text-iris-300 bg-iris-500/10 border-iris-500/25",
+  },
+  {
+    icon: BarChart3,
+    title: "Leveling, Economy & Games",
+    desc: "XP leaderboards, coins and shop, hunting/zoo progression, betting games, trivia and interactive game commands.",
+    href: "/commands?category=Economy",
+    accent: "text-sky-400 bg-sky-500/10 border-sky-500/20",
+  },
+  {
+    icon: Zap,
+    title: "Automation & Webhooks",
+    desc: "Auto responders, autoresonce roles, reaction roles, sticky messages, scheduled events, logging and full webhook management.",
+    href: "/commands?category=Utility",
+    accent: "text-fuchsia-400 bg-fuchsia-500/10 border-fuchsia-500/20",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Is Nylia free to use?",
+    a: "The core bot is free for every community. Premium features (lifetime or timed) unlock extras such as no-prefix access and priority modules, redeemable with keys from the bot itself.",
+  },
+  {
+    q: "How secure is my server data?",
+    a: "Dashboard access uses Discord OAuth; every API request is re-validated server-side against your Discord permissions. Settings are scoped per-guild, the bot token never reaches the browser, and privileged actions are audit-logged.",
+  },
+  {
+    q: "Can I migrate from another bot?",
+    a: "Nylia stores its own per-guild configuration (prefix, automod, logging, leveling and more) in its SQLite databases. Re-importing a server is a matter of inviting Nylia and configuring the modules you use — nothing is overwritten silently.",
+  },
+  {
+    q: "Prefix or slash commands?",
+    a: "Both. Hybrid commands work with your server prefix (default >) and as slash commands; team members can also be granted no-prefix access. The public Command Explorer lists exactly how every command is invoked.",
+  },
+];
+
+function formatCount(n?: number) {
+  if (n === undefined || n === null) return "—";
+  return n.toLocaleString("en-US");
+}
 
 export default function LandingPage() {
-  const inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || (
-    process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
-      ? `https://discord.com/oauth2/authorize?client_id=${process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID}&permissions=8&scope=bot%20applications.commands`
-      : "https://discord.com/developers/applications"
-  );
+  const { status } = useSession();
+  const [info, setInfo] = useState<BotInfo | null>(null);
+  const [registry, setRegistry] = useState<CommandRegistry | null>(null);
+  const [openFaq, setOpenFaq] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [infoRes, regRes] = await Promise.all([
+          fetch(`${API_BASE}/bot/info`),
+          fetch(`${API_BASE}/bot/commands`),
+        ]);
+        if (!cancelled && infoRes.ok) setInfo(await infoRes.json());
+        if (!cancelled && regRes.ok) setRegistry(await regRes.json());
+      } catch {
+        /* stats simply remain em-dashes; the site never invents numbers */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const counts = registry?.counts;
+  const topCategories = registry
+    ? Object.entries(registry.categories).sort((a, b) => b[1] - a[1]).slice(0, 8)
+    : [];
+
+  const stats = [
+    { icon: Server, label: "Servers served", value: formatCount(info?.guilds) },
+    { icon: Users2, label: "Users reached", value: formatCount(info?.users) },
+    { icon: Cpu, label: "Loaded modules (cogs)", value: formatCount(info?.cog_count ?? counts?.cogs) },
+    { icon: Terminal, label: "Documented commands", value: formatCount(counts?.total_unique) },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 selection:bg-red-500/30 font-sans overflow-x-hidden">
-      {/* Dynamic Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-red-500/[0.03] blur-[150px] rounded-full animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-red-600/[0.03] blur-[150px] rounded-full animate-pulse [animation-delay:2s]" />
+    <div className="min-h-screen bg-ink-950 text-slate-200 overflow-x-hidden">
+      {/* Ambient background */}
+      <div className="fixed inset-0 pointer-events-none z-0" aria-hidden>
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[480px] rounded-full bg-iris-600/[0.13] blur-[140px]" />
+        <div className="absolute bottom-0 right-[-10%] w-[560px] h-[380px] rounded-full bg-cyan-500/[0.05] blur-[120px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:72px_72px] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,black,transparent)]" />
       </div>
 
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 border-b border-white/[0.03] bg-[#020617]/80 backdrop-blur-3xl transition-all duration-500">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4 group cursor-pointer">
-            <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-red-500 to-red-800 flex items-center justify-center shadow-lg shadow-red-500/25 border border-white/20 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
-              <Bot className="h-6 w-6 text-white" />
-            </div>
-            <div className="flex flex-col">
-              <h1 className="text-lg font-bold tracking-tight text-white font-outfit leading-none">{process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"}</h1>
-              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-red-500/80 mt-1">Dashboard</span>
-            </div>
+      <nav className="fixed top-0 inset-x-0 z-50 border-b border-white/[0.05] bg-ink-950/80 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-3 min-w-0">
+            {info?.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={info.avatar_url} alt="Nylia avatar" className="h-10 w-10 rounded-xl border border-white/15 object-cover" />
+            ) : (
+              <span className="h-10 w-10 rounded-xl bg-iris-sheen flex items-center justify-center shadow-glow shrink-0">
+                <Bot className="h-5 w-5 text-white" />
+              </span>
+            )}
+            <span className="leading-tight min-w-0">
+              <span className="block font-display font-bold text-white tracking-tight truncate">
+                {process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"}
+              </span>
+              <span className="block text-[9px] font-bold uppercase tracking-[0.28em] text-iris-300">Bot Platform</span>
+            </span>
+          </Link>
+
+          <div className="hidden lg:flex items-center gap-8 text-[13px] font-semibold text-slate-400">
+            <Link href="#features" className="hover:text-white transition-colors">Features</Link>
+            <Link href="#modules" className="hover:text-white transition-colors">Modules</Link>
+            <Link href="/commands" className="hover:text-white transition-colors">Commands</Link>
+            <Link href="/docs" className="hover:text-white transition-colors">Docs</Link>
+            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Support</a>
           </div>
 
-          <div className="hidden lg:flex items-center gap-10 text-[11px] font-black uppercase tracking-widest text-slate-500">
-            <Link href="#features" className="hover:text-red-500 transition-colors">Features</Link>
-            <Link href="#architecture" className="hover:text-red-500 transition-colors">Architecture</Link>
-            <Link href="#modules" className="hover:text-red-500 transition-colors">Modules</Link>
-            <Link href="#network" className="hover:text-red-500 transition-colors">Network</Link>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <Button 
-              onClick={() => signIn('discord', { callbackUrl: '/dashboard' })}
-              className="rounded-xl px-7 h-11 font-black uppercase tracking-widest text-[10px] gap-2.5 shadow-2xl shadow-red-500/20 hover:scale-[1.05] active:scale-95 transition-all bg-gradient-to-r from-red-500 to-red-700 border-none"
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <a
+              href={INVITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/10 bg-white/[0.03] text-[12px] font-bold uppercase tracking-wider text-slate-200 hover:bg-white/[0.07] transition-colors"
             >
-              <LogIn className="h-3.5 w-3.5" />
-              Initialize Console
-            </Button>
+              <Plus className="h-4 w-4" /> Add to Discord
+            </a>
+            <button
+              onClick={() => signIn("discord", { callbackUrl: "/dashboard" })}
+              className="inline-flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl bg-iris-600 hover:bg-iris-500 text-white text-[12px] font-bold uppercase tracking-wider shadow-glow transition-all active:scale-[0.98]"
+            >
+              <LayoutDashboard className="h-4 w-4" />
+              <span className="hidden sm:inline">{status === "authenticated" ? "Open Dashboard" : "Sign in"}</span>
+              <span className="sm:hidden">Sign in</span>
+            </button>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <header className="relative z-10 pt-56 pb-32 px-6">
-        <div className="max-w-7xl mx-auto text-center">
-          <div className="inline-flex items-center gap-3 px-6 py-2.5 rounded-2xl bg-red-500/[0.03] border border-red-500/10 text-red-500 text-[10px] font-black uppercase tracking-[0.3em] mb-16 animate-in fade-in slide-in-from-bottom-8 duration-1000 backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-            </span>
-            Neural Core v2 Active • Global Shard 07
-          </div>
-          
-          <h1 className="text-6xl sm:text-8xl md:text-[10rem] font-bold text-white tracking-tighter leading-[0.8] mb-12 font-outfit animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-100 uppercase">
-            Evolution <br />
-            <span className="bg-gradient-to-r from-red-500 via-red-400 to-orange-500 bg-clip-text text-transparent italic font-black">Moderated.</span>
-          </h1>
-
-          <p className="text-lg md:text-2xl text-slate-500 max-w-3xl mx-auto leading-relaxed mb-20 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-200 font-medium">
-            The hyper-performance Discord engine. 
-            Automated security, cinematic leveling, and precision tools for the world&apos;s most elite communities.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
-            <Button 
-              onClick={() => signIn('discord', { callbackUrl: '/dashboard' })}
-              className="w-full sm:w-auto rounded-2xl px-14 py-9 text-lg font-black uppercase gap-4 group shadow-[0_0_50px_rgba(239,68,68,0.2)] bg-red-600 text-white hover:bg-red-500 border-none transition-all hover:scale-105"
-            >
-              <LayoutDashboard className="h-6 w-6 group-hover:rotate-12 transition-transform" />
-              Open Dashboard
-            </Button>
-            <Button asChild variant="outline" className="w-full sm:w-auto rounded-2xl px-14 py-9 text-lg font-bold border-white/5 bg-white/[0.02] backdrop-blur-3xl hover:bg-white/[0.05] gap-3 text-white transition-all">
-              <a href={inviteUrl} target="_blank" rel="noopener noreferrer">
-                Add to Server
-                <ChevronRight className="h-5 w-5 opacity-40 group-hover:translate-x-1 transition-transform" />
-              </a>
-            </Button>
-          </div>
-        </div>
-
-        {/* Cinematic Dashboard Mockup */}
-        <div className="max-w-6xl mx-auto mt-40 relative group animate-in fade-in zoom-in-95 duration-1000 delay-500">
-           <div className="absolute -inset-4 bg-gradient-to-r from-red-500/20 to-transparent rounded-[60px] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-           <div className="relative bg-[#020617] border border-white/[0.05] rounded-[50px] overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
-              {/* Fake Window Controls */}
-              <div className="h-16 border-b border-white/[0.03] flex items-center justify-between px-10 bg-white/[0.01]">
-                <div className="flex items-center gap-3">
-                  <div className="h-3 w-3 rounded-full bg-red-500/40" />
-                  <div className="h-3 w-3 rounded-full bg-white/10" />
-                  <div className="h-3 w-3 rounded-full bg-white/5" />
-                </div>
-                <div className="px-6 py-2 rounded-2xl bg-white/[0.03] border border-white/[0.05] text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">
-                   sec.neural.core // active_node_01
-                </div>
-                <div className="w-12" />
+      <main className="relative z-10">
+        {/* Hero */}
+        <header className="px-5 sm:px-8 pt-36 sm:pt-44 pb-20">
+          <div className="max-w-7xl mx-auto grid lg:grid-cols-[1.15fr_0.85fr] gap-14 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-iris-500/25 bg-iris-500/[0.08] text-iris-200 text-[11px] font-bold uppercase tracking-[0.18em]">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                {info ? "Live — connected to the running bot" : "Discord management platform"}
               </div>
-              {/* Content Placeholder with High Contrast */}
-              <div className="aspect-[16/10] p-16 flex flex-col gap-16 relative overflow-hidden bg-gradient-to-br from-[#020617] to-[#0a0f1e]">
-                <div className="flex items-center justify-between z-10 relative">
-                  <div className="space-y-6">
-                    <div className="h-12 w-64 bg-red-500/10 rounded-[20px] border border-red-500/20" />
-                    <div className="h-6 w-[500px] bg-white/[0.02] rounded-xl" />
-                  </div>
-                  <div className="h-20 w-20 rounded-[30px] bg-red-500/10 border border-red-500/20 flex items-center justify-center shadow-[0_0_30px_rgba(239,68,68,0.2)]">
-                    <Activity className="h-8 w-8 text-red-500 animate-pulse" />
+              <h1 className="mt-7 font-display text-5xl sm:text-6xl xl:text-7xl font-bold tracking-tight text-white leading-[1.02]">
+                Run your server<br />
+                <span className="bg-iris-sheen bg-clip-text text-transparent">without the chaos.</span>
+              </h1>
+              <p className="mt-6 text-lg text-slate-400 leading-relaxed max-w-2xl">
+                Nylia is a full Discord management platform — antinuke security, moderation,
+                automod, music, tickets, leveling and automation — managed from one live
+                dashboard that reflects the actual running bot, command by command.
+              </p>
+              <div className="mt-9 flex flex-col sm:flex-row gap-3">
+                <a
+                  href={INVITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-iris-600 hover:bg-iris-500 text-white text-sm font-bold uppercase tracking-wider shadow-glow transition-all active:scale-[0.98]"
+                >
+                  <Plus className="h-4 w-4" /> Add to Discord
+                </a>
+                <Link
+                  href="/commands"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-white text-sm font-bold uppercase tracking-wider transition-colors"
+                >
+                  <Terminal className="h-4 w-4" /> Explore commands
+                </Link>
+                <a
+                  href={SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl text-slate-300 hover:text-white text-sm font-bold uppercase tracking-wider transition-colors"
+                >
+                  <LifeBuoy className="h-4 w-4" /> Support server
+                </a>
+              </div>
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[12px] font-semibold text-slate-500">
+                <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Per-guild permission checks</span>
+                <span className="inline-flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-iris-300" /> Prefix, slash & no-prefix</span>
+                <span className="inline-flex items-center gap-1.5"><Eye className="h-3.5 w-3.5 text-sky-400" /> Audit-logged admin actions</span>
+              </div>
+            </div>
+
+            {/* Identity card */}
+            <div className="relative">
+              <div className="absolute -inset-6 bg-iris-600/15 blur-[70px] rounded-full" aria-hidden />
+              <div className="relative rounded-3xl border border-white/[0.08] bg-ink-850/90 shadow-lift p-7">
+                <div className="flex items-center gap-4">
+                  {info?.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={info.avatar_url} alt="Nylia bot avatar" className="h-20 w-20 rounded-2xl border border-white/15 object-cover" />
+                  ) : (
+                    <span className="h-20 w-20 rounded-2xl bg-iris-sheen flex items-center justify-center shrink-0">
+                      <Bot className="h-10 w-10 text-white" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-display text-2xl font-bold text-white truncate">{info?.name || process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500 mt-1">Discord application{info?.id ? ` · ${info.id}` : ""}</p>
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      {info ? `Online · ${info.latency}` : "Connecting to live bot…"}
+                    </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-10 z-10">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="h-40 bg-white/[0.02] border border-white/[0.04] rounded-[40px] p-8 space-y-6 hover:border-red-500/20 transition-colors">
-                      <div className="h-10 w-10 rounded-2xl bg-red-500/10 border border-red-500/20" />
-                      <div className="h-4 w-2/3 bg-white/5 rounded-lg" />
-                      <div className="h-3 w-1/2 bg-white/[0.02] rounded-lg" />
+                <dl className="mt-7 grid grid-cols-2 gap-3">
+                  {stats.map((s) => (
+                    <div key={s.label} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] px-4 py-3.5">
+                      <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 flex items-center gap-1.5">
+                        <s.icon className="h-3.5 w-3.5 text-iris-300" /> {s.label}
+                      </dt>
+                      <dd className="mt-1 font-display text-xl font-bold text-white">{s.value}</dd>
                     </div>
                   ))}
+                </dl>
+                <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-[12px]">
+                  <span className="font-semibold text-slate-400">Slash commands registered</span>
+                  <span className="font-bold text-white">{formatCount(counts?.slash_top_level)} top-level · {formatCount(counts?.slash_available)} incl. subcommands</span>
                 </div>
-                {/* Visual Glow Layer */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] bg-red-500/[0.02] blur-[150px] pointer-events-none" />
               </div>
-           </div>
-        </div>
-      </header>
-
-      {/* Grid Section */}
-      <section id="features" className="py-48 px-6 relative">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-32 gap-12 px-4">
-            <div className="max-w-3xl">
-              <h2 className="text-6xl md:text-8xl font-bold text-white tracking-tighter font-outfit mb-8 uppercase italic leading-none">High-Scale <br /><span className="text-red-500 not-italic">Infrastructure.</span></h2>
-               <p className="text-2xl text-slate-500 font-medium leading-relaxed">A focused control plane for the security, moderation, support, and community tools your Discord server uses every day.</p>
-            </div>
-            <div className="flex items-center gap-10 pb-4">
-               <div className="text-right">
-                  <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.3em] mb-3">Control Surface</p>
-                  <p className="text-5xl font-black text-red-500 font-outfit">24/7</p>
-               </div>
-               <div className="h-16 w-[1px] bg-white/5" />
-               <div className="text-right">
-                 <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.3em] mb-3">Global Uptime</p>
-                 <p className="text-5xl font-black text-white font-outfit">Live<span className="text-slate-700"> status</span></p>
-               </div>
             </div>
           </div>
+        </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              { 
-                title: "Neuro-Security", 
-                desc: "Contextual AI analysis detects raids and token-logging attempts in real-time.", 
-                icon: ShieldCheck,
-                color: "bg-red-500/10 border-red-500/20 text-red-500"
-              },
-              { 
-                title: "Edge Dispatch", 
-                desc: "Distributed command execution ensuring your commands work everywhere, instantly.", 
-                icon: Zap,
-                color: "bg-orange-500/10 border-orange-500/20 text-orange-500"
-              },
-              { 
-                title: "Leveling Engine", 
-                desc: "Premium rendered rewards with 4K rank card generation and multi-role hierarchies.", 
-                icon: BarChart4,
-                color: "bg-red-600/10 border-red-600/20 text-red-600"
-              },
-              { 
-                title: "Threaded Support", 
-                desc: "High-volume ticket systems with enterprise encryption and lifetime transcripts.", 
-                icon: MessageSquare,
-                color: "bg-slate-500/10 border-slate-500/20 text-slate-400"
-              },
-              { 
-                title: "Real-time Flux", 
-                desc: "Watch server events live with zero-latency WebSocket data streaming.", 
-                icon: History,
-                color: "bg-red-800/10 border-red-800/20 text-red-700"
-              },
-              { 
-                title: "Cloud Integrity", 
-                desc: "Encrypted backups of all server configurations stored in off-site neural vaults.", 
-                icon: Layers,
-                color: "bg-white/10 border-white/20 text-white"
-              }
-            ].map((feature, i) => (
-              <div key={i} className="group glass border-white/5 p-12 rounded-[50px] hover:border-red-500/30 transition-all duration-700 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-12 opacity-0 group-hover:opacity-5 scale-50 group-hover:scale-110 transition-all duration-1000">
-                  <feature.icon className="h-64 w-64 text-white" />
-                </div>
-                <div className={cn("h-20 w-20 rounded-3xl flex items-center justify-center mb-10 border transition-all duration-700 group-hover:scale-110 group-hover:rotate-6 shadow-2xl shadow-black/40", feature.color)}>
-                  <feature.icon className="h-10 w-10 shadow-lg" />
-                </div>
-                <h3 className="text-3xl font-bold text-white mb-6 tracking-tight font-outfit relative z-10">{feature.title}</h3>
-                <p className="text-slate-500 leading-relaxed font-bold relative z-10 group-hover:text-slate-400 transition-colors uppercase text-[10px] tracking-[0.2em]">{feature.desc}</p>
-                <div className="mt-8 h-[2px] w-0 bg-red-500 group-hover:w-full transition-all duration-700" />
-              </div>
-            ))}
+        {/* Features */}
+        <section id="features" className="px-5 sm:px-8 py-20 border-t border-white/[0.04]">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-iris-300">What Nylia does</p>
+            <h2 className="mt-3 font-display text-4xl sm:text-5xl font-bold text-white tracking-tight max-w-2xl">
+              One bot for security, fun and server care.
+            </h2>
+            <p className="mt-4 text-slate-400 max-w-2xl leading-relaxed">
+              Every module below is implemented in the running bot. Open any card to see its
+              real commands in the Command Explorer — nothing here is a mockup.
+            </p>
+            <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {FEATURES.map((f) => (
+                <Link key={f.title} href={f.href} className="group rounded-3xl border border-white/[0.07] bg-ink-850 p-6 hover:border-iris-500/40 hover:shadow-lift transition-all">
+                  <span className={cn("inline-flex h-11 w-11 items-center justify-center rounded-2xl border", f.accent)}>
+                    <f.icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-5 font-display text-lg font-bold text-white flex items-center gap-2">
+                    {f.title}
+                    <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-iris-300 group-hover:translate-x-0.5 transition-all" />
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-400">{f.desc}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Architecture Section */}
-      <section id="architecture" className="py-48 px-6 bg-white/[0.01]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
-           <div className="space-y-12">
-              <div className="inline-flex px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-black uppercase tracking-[0.3em]">
-                 The Stack
-              </div>
-              <h2 className="text-6xl md:text-7xl font-bold text-white tracking-tighter font-outfit uppercase">Neural Core <br /><span className="text-slate-600 italic">Technology.</span></h2>
-              <p className="text-xl text-slate-500 leading-relaxed font-medium">
-                 The dashboard connects to the running Discord bot through a protected API, so server settings and safety controls stay in one clear workspace.
+        {/* Modules / catalog preview */}
+        <section id="modules" className="px-5 sm:px-8 py-20 border-t border-white/[0.04] bg-white/[0.012]">
+          <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-iris-300">Command catalog</p>
+              <h2 className="mt-3 font-display text-4xl font-bold text-white tracking-tight">Every command, documented live.</h2>
+              <p className="mt-4 text-slate-400 leading-relaxed">
+                The explorer is generated from the running bot — prefix, slash and hybrid
+                commands, subcommands, aliases, permissions, cooldowns and usage. Search by
+                name, alias or description, then open a command for its full reference.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8">
-                 {[
-                   { icon: Terminal, title: "Custom DSL", desc: "Write advanced logic with our intuitive Nylia scripting language." },
-                    { icon: Cpu, title: "Operational", desc: "Clear status views and settings that reflect the bot's current state." },
-                   { icon: Lock, title: "Zero Trust", desc: "Every command execution is sandboxed and cryptographically verified." },
-                   { icon: Radio, title: "Low Entropy", desc: "Optimized for minimal CPU jitter and maximum reliability." }
-                 ].map((item, i) => (
-                   <div key={i} className="space-y-4 p-6 rounded-[30px] border border-white/[0.03] hover:bg-white/[0.02] transition-colors">
-                      <item.icon className="h-6 w-6 text-red-500" />
-                      <h4 className="text-lg font-bold text-white font-outfit uppercase tracking-tight">{item.title}</h4>
-                      <p className="text-sm text-slate-600 font-bold leading-relaxed">{item.desc}</p>
-                   </div>
-                 ))}
+              <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                <Link href="/commands" className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-iris-600 hover:bg-iris-500 text-white text-sm font-bold uppercase tracking-wider shadow-glow transition-all">
+                  <Search className="h-4 w-4" /> Open Command Explorer
+                </Link>
+                <Link href="/docs" className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl border border-white/12 bg-white/[0.03] hover:bg-white/[0.07] text-white text-sm font-bold uppercase tracking-wider transition-colors">
+                  <MessageSquareText className="h-4 w-4" /> Documentation
+                </Link>
               </div>
-           </div>
-           <div className="relative aspect-square flex items-center justify-center group">
-              <div className="absolute inset-0 bg-red-500/5 blur-[120px] rounded-full animate-pulse" />
-              <div className="h-[80%] w-[80%] border-2 border-white/[0.05] rounded-full animate-[spin_60s_linear_infinite] flex items-center justify-center relative">
-                 <div className="absolute top-0 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-red-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]" />
-                 <div className="h-[70%] w-[70%] border border-white/[0.05] rounded-full animate-[spin_40s_linear_infinite_reverse] flex items-center justify-center">
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-white/20 shadow-[0_0_20px_rgba(255,255,255,0.2)]" />
-                    <div className="h-[60%] w-[60%] border border-white/[0.05] rounded-full animate-[spin_20s_linear_infinite] flex items-center justify-center">
-                       <Bot className="h-20 w-20 text-red-500/40 group-hover:text-red-500 transition-all duration-700 group-hover:scale-125" />
-                    </div>
-                 </div>
-              </div>
-           </div>
-        </div>
-      </section>
-
-      {/* Modules Grid */}
-      <section id="modules" className="py-48 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-32 space-y-6">
-             <h2 className="text-6xl md:text-8xl font-bold text-white tracking-tighter font-outfit uppercase">The Matrix <br /><span className="bg-gradient-to-r from-red-600 to-red-400 bg-clip-text text-transparent italic">Complete.</span></h2>
-             <p className="text-2xl text-slate-500 max-w-3xl mx-auto font-medium lowercase">Every module you need. Redefined for the modern era.</p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {[
-              { name: "Anti-Nuke", desc: "Absolute server lockdown.", icon: ShieldAlert },
-              { name: "Verification", desc: "Bot-free onboarding.", icon: CheckCircle2 },
-              { name: "Welcome", desc: "Cinematic entries.", icon: Sparkles },
-              { name: "Vanity Roles", desc: "Custom server identity.", icon: Gamepad2 },
-              { name: "Auto Role", desc: "Instant rank assignment.", icon: User },
-              { name: "Join to Create", desc: "Self-service voice channels.", icon: Music4 },
-              { name: "Tracking", desc: "Predictive user metrics.", icon: Activity },
-              { name: "Invites", desc: "Advanced growth tracking.", icon: Globe },
-              { name: "Custom Roles", desc: "User-defined permissions.", icon: Lock },
-              { name: "Reaction Roles", desc: "Interactive role menus.", icon: Layers },
-              { name: "Tickets", desc: "Support at lightspeed.", icon: MessageSquare },
-              { name: "Join DM", desc: "Personalized welcomes.", icon: MessageSquare }
-            ].map((mod, i) => (
-              <div key={i} className="group p-8 rounded-[40px] bg-white/[0.01] border border-white/[0.03] hover:bg-red-500/[0.02] hover:border-red-500/20 transition-all duration-500">
-                 <div className="h-14 w-14 rounded-2xl bg-white/[0.03] flex items-center justify-center mb-6 group-hover:bg-red-500/10 transition-colors">
-                    <mod.icon className="h-6 w-6 text-slate-600 group-hover:text-red-500 transition-colors" />
-                 </div>
-                 <h4 className="text-xl font-bold text-white font-outfit mb-2 tracking-tight">{mod.name}</h4>
-                 <p className="text-xs text-slate-600 font-bold uppercase tracking-widest">{mod.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Network / Global Section */}
-      <section id="network" className="py-48 px-6 bg-red-600/[0.01] relative overflow-hidden">
-        <div className="max-w-7xl mx-auto relative z-10">
-           <div className="flex flex-col lg:flex-row items-center gap-24">
-              <div className="flex-1 space-y-12">
-                 <h2 className="text-6xl md:text-8xl font-bold text-white tracking-tighter font-outfit uppercase">Global <br /><span className="text-red-500">Reach.</span></h2>
-                  <p className="text-2xl text-slate-500 leading-relaxed font-medium">
-                     Manage the Discord servers where the bot is installed, with access limited to the people who can manage each server.
-                  </p>
-                 <div className="space-y-8">
-                    {[
-                       { stat: "25+", label: "Whitelist controls" },
-                       { stat: "24", label: "Dashboard modules" },
-                       { stat: "OAuth", label: "Discord sign-in" }
-                    ].map((item, i) => (
-                      <div key={i} className="flex items-center gap-8">
-                         <div className="text-5xl font-black text-white font-outfit">{item.stat}</div>
-                         <div className="h-[1px] flex-1 bg-white/5" />
-                         <div className="text-[11px] font-black uppercase text-red-500 tracking-[0.3em]">{item.label}</div>
-                      </div>
-                    ))}
-                 </div>
-              </div>
-              <div className="flex-1 relative group">
-                 <div className="absolute inset-0 bg-red-500/10 blur-[150px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-                 <div className="aspect-square bg-[#020617] border border-white/[0.05] rounded-[60px] p-12 relative overflow-hidden flex items-center justify-center">
-                    <Globe className="h-64 w-64 text-red-500/10 animate-pulse" />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                       <div className="h-32 w-32 bg-red-500/20 blur-[60px] rounded-full" />
-                    </div>
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 space-y-12">
-                       <Bot className="h-20 w-20 text-red-500 shadow-[0_0_50px_rgba(239,68,68,0.5)] bg-[#020617] rounded-3xl p-4 border border-red-500/50" />
-                    </div>
-                 </div>
-              </div>
-           </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-48 px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-24">
-             <h2 className="text-5xl md:text-6xl font-black text-white font-outfit tracking-tighter uppercase mb-6">Knowledge Base</h2>
-             <p className="text-slate-600 font-bold uppercase tracking-widest text-xs">Frequently Asked Questions</p>
-          </div>
-          <div className="space-y-6">
-            {[
-              { q: "Is the Nylia Engine free to use?", a: "The core engine is 100% free for all communities. We offer premium clusters for ultra-high-scale enterprise servers." },
-               { q: "How secure is my server data?", a: "Dashboard access uses Discord OAuth and server-level permission checks. Keep the API and dashboard secrets private and deploy them over HTTPS in production." },
-              { q: "Can I migrate from other bots?", a: "Yes, our Migration Matrix tool allows you to import leveling and configuration data from most popular bots in minutes." },
-              { q: "What is the 'Neural Core'?", a: "It's our advanced event-processing architecture that uses predictive analysis to moderate raids before they escalate." }
-            ].map((item, i) => (
-              <div key={i} className="p-10 rounded-[40px] border border-white/[0.03] hover:border-white/10 transition-all bg-white/[0.01] group">
-                 <h4 className="text-xl font-bold text-white mb-6 font-outfit uppercase tracking-tight flex items-center gap-4">
-                    <div className="h-2 w-2 rounded-full bg-red-500 opacity-20 group-hover:opacity-100 transition-all" />
-                    {item.q}
-                 </h4>
-                 <p className="text-slate-500 font-bold leading-relaxed">{item.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-48 px-6">
-        <div className="max-w-6xl mx-auto relative rounded-[80px] p-24 md:p-32 overflow-hidden bg-gradient-to-br from-red-600 to-red-900 text-center shadow-[0_40px_100px_rgba(0,0,0,0.6)]">
-           <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent opacity-40 pointer-events-none" />
-           <div className="relative z-10">
-              <h2 className="text-7xl md:text-[9rem] font-bold text-white tracking-tighter font-outfit mb-12 uppercase leading-[0.8] italic">Ready to <br />Evolve?</h2>
-               <p className="text-2xl text-white/70 max-w-3xl mx-auto mb-20 font-medium">Connect your Discord account, choose a server where the bot is installed, and manage its modules from one professional console.</p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-8 tracking-widest uppercase text-xs font-black">
-                <Button 
-                  onClick={() => signIn('discord', { callbackUrl: '/dashboard' })}
-                  className="w-full sm:w-auto rounded-3xl px-16 py-10 bg-white text-black hover:bg-slate-100 border-none shadow-[0_20px_50px_rgba(0,0,0,0.4)] font-black text-lg transition-transform hover:scale-105 active:scale-95"
-                >
-                  Get Started Free
-                </Button>
-                <div className="flex items-center gap-3 text-white">
-                   <div className="h-3 w-3 rounded-full bg-white animate-pulse" />
-                   Neural Uplink: Stable
+              <dl className="mt-9 grid grid-cols-3 gap-3 max-w-lg">
+                {[
+                  ["Prefix commands", formatCount(counts?.prefix)],
+                  ["Slash-available", formatCount(counts?.slash_available)],
+                  ["Aliases", formatCount(counts?.aliases)],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-2xl border border-white/[0.06] bg-ink-850 px-4 py-3.5">
+                    <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</dt>
+                    <dd className="mt-1 font-display text-2xl font-bold text-white">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="rounded-3xl border border-white/[0.07] bg-ink-850 p-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-slate-500 flex items-center gap-2">
+                <Layers className="h-4 w-4 text-iris-300" /> Largest live categories
+              </p>
+              {registry ? (
+                <ul className="mt-5 space-y-1">
+                  {topCategories.map(([name, count]) => (
+                    <li key={name}>
+                      <Link href={`/commands?category=${encodeURIComponent(name)}`} className="flex items-center justify-between rounded-xl px-3.5 py-2.5 hover:bg-white/[0.04] transition-colors group">
+                        <span className="text-sm font-semibold text-slate-200 group-hover:text-white">{name}</span>
+                        <span className="text-xs font-bold text-slate-500">{count} commands</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="mt-5 space-y-3" aria-label="Loading categories">
+                  {[0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-10" />)}
                 </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Why / FAQ */}
+        <section className="px-5 sm:px-8 py-20 border-t border-white/[0.04]">
+          <div className="max-w-7xl mx-auto grid lg:grid-cols-[0.9fr_1.1fr] gap-12">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-iris-300">Why Nylia</p>
+              <h2 className="mt-3 font-display text-4xl font-bold text-white tracking-tight">Built like a platform, not a plugin.</h2>
+              <ul className="mt-8 space-y-5">
+                {[
+                  [ShieldCheck, "Security-first defaults", "Antinuke trust tiers, whitelist and extra-owner layers, and audit logging on privileged dashboard actions."],
+                  [Sparkles, "One command, every surface", "Hybrid commands work by prefix and slash; the website catalog is generated from the same live registry Discord uses."],
+                  [Globe2, "Per-server configuration", "Prefix, automod, logging, leveling, tickets and more are scoped per guild and applied by the bot immediately."],
+                ].map(([Icon, title, desc]: any) => (
+                  <li key={title} className="flex gap-4">
+                    <span className="h-10 w-10 shrink-0 rounded-xl border border-iris-500/25 bg-iris-500/10 text-iris-300 flex items-center justify-center">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block font-display font-bold text-white">{title}</span>
+                      <span className="block mt-1 text-sm leading-relaxed text-slate-400">{desc}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-2xl font-bold text-white">Frequently asked questions</h3>
+              <div className="mt-6 space-y-3">
+                {FAQS.map((faq, i) => (
+                  <div key={faq.q} className="rounded-2xl border border-white/[0.07] bg-ink-850 overflow-hidden">
+                    <button
+                      onClick={() => setOpenFaq(openFaq === i ? -1 : i)}
+                      aria-expanded={openFaq === i}
+                      className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-white hover:bg-white/[0.02] transition-colors"
+                    >
+                      {faq.q}
+                      <ChevronDown className={cn("h-4 w-4 shrink-0 text-slate-500 transition-transform", openFaq === i && "rotate-180")} />
+                    </button>
+                    {openFaq === i && <p className="px-5 pb-5 text-sm leading-relaxed text-slate-400">{faq.a}</p>}
+                  </div>
+                ))}
               </div>
-           </div>
-        </div>
-      </section>
+            </div>
+          </div>
+        </section>
+
+        {/* Support CTA */}
+        <section className="px-5 sm:px-8 pb-24">
+          <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[2rem] border border-iris-500/20 bg-gradient-to-br from-iris-600/[0.16] via-ink-850 to-ink-850 p-8 sm:p-12 text-center">
+            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-iris-500/20 blur-[100px]" aria-hidden />
+            <div className="relative">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">Questions? Meet the community.</h2>
+              <p className="mt-3 text-slate-400 max-w-xl mx-auto">Setup help, feature requests and announcements live on the official Nylia support server.</p>
+              <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
+                <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-iris-600 hover:bg-iris-500 text-white text-sm font-bold uppercase tracking-wider shadow-glow transition-all">
+                  <LifeBuoy className="h-4 w-4" /> Join the support server
+                </a>
+                <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-white text-sm font-bold uppercase tracking-wider transition-colors">
+                  <Plus className="h-4 w-4" /> Add Nylia to Discord
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       {/* Footer */}
-      <footer className="py-32 border-t border-white/[0.03] bg-[#020617] relative z-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-20 mb-32">
-            <div className="col-span-1 md:col-span-2 space-y-12">
-              <div className="flex items-center gap-4 group">
-                <span className="text-3xl font-bold text-white font-outfit uppercase tracking-tighter">{process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"} Engine</span>
-              </div>
-              <p className="text-slate-600 max-w-sm font-bold leading-relaxed uppercase text-xs tracking-widest">
-                The high-performance Discord engine for communities that demand excellence. Open-source, secure, and infinitely scalable.
-              </p>
+      <footer className="relative z-10 border-t border-white/[0.05] bg-ink-900/60">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              {info?.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={info.avatar_url} alt="Nylia avatar" className="h-10 w-10 rounded-xl border border-white/15 object-cover" />
+              ) : (
+                <span className="h-10 w-10 rounded-xl bg-iris-sheen flex items-center justify-center"><Bot className="h-5 w-5 text-white" /></span>
+              )}
+              <span className="font-display font-bold text-white">{process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"}</span>
             </div>
-            <div className="space-y-8">
-               <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-white opacity-40">System</h4>
-               <ul className="space-y-5 text-[11px] font-black uppercase tracking-widest text-slate-500">
-                  <li><a href="https://github.com/Av6r01/Nylia-" target="_blank" rel="noopener noreferrer" className="hover:text-red-500 transition-colors">GitHub Repository</a></li>
-                  <li><Link href="/docs" className="hover:text-red-500 transition-colors">Documentation</Link></li>
-                  <li><Link href="/docs" className="hover:text-red-500 transition-colors">API References</Link></li>
-               </ul>
-            </div>
-            <div className="space-y-8">
-               <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-white opacity-40">Identity</h4>
-               <ul className="space-y-5 text-[11px] font-black uppercase tracking-widest text-slate-500">
-                  <li><Link href="/privacy" className="hover:text-red-500 transition-colors">Privacy Shield</Link></li>
-                  <li><Link href="/terms" className="hover:text-red-500 transition-colors">Terms of Service</Link></li>
-                  <li><a href={process.env.NEXT_PUBLIC_SUPPORT_SERVER || "https://discord.gg/TWtY6JDnVr"} target="_blank" rel="noopener noreferrer" className="hover:text-red-500 transition-colors">Discord Server</a></li>
-               </ul>
-            </div>
-          </div>
-          <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 opacity-40">
-            <p className="text-slate-700 text-[10px] font-black uppercase tracking-[0.4em]">
-              © 2026 {process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"} Development // Advanced Neural Infrastructure.
+            <p className="mt-4 text-sm leading-relaxed text-slate-500 max-w-sm">
+              The Discord management platform for security, moderation, music, tickets and automation.
             </p>
-            <div className="flex items-center gap-8">
-               <div className="flex items-center gap-3 text-[10px] font-black text-red-500 uppercase tracking-[0.3em]">
-                  <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-                  All Nodes Operational
-               </div>
-            </div>
+            <p className="mt-5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+              <span className={cn("h-2 w-2 rounded-full", info ? "bg-emerald-400" : "bg-slate-600")} />
+              {info ? `Bot online · ${info.latency}` : "Bot status unavailable"}
+            </p>
           </div>
+          <nav aria-label="Product">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.24em] text-slate-400">Product</h4>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-500">
+              <li><Link href="/commands" className="hover:text-white transition-colors">Command Explorer</Link></li>
+              <li><Link href="#modules" className="hover:text-white transition-colors">Modules</Link></li>
+              <li><Link href="/dashboard" className="hover:text-white transition-colors">Dashboard</Link></li>
+              <li><a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Add to Discord</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Resources">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.24em] text-slate-400">Resources</h4>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-500">
+              <li><a href="https://github.com/Av6r01/Nylia-" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">GitHub Repository</a></li>
+              <li><Link href="/docs" className="hover:text-white transition-colors">Documentation</Link></li>
+              <li><Link href="/docs" className="hover:text-white transition-colors">API References</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="Legal and community">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.24em] text-slate-400">Community</h4>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-500">
+              <li><a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Official Support Server</a></li>
+              <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
+            </ul>
+          </nav>
+        </div>
+        <div className="border-t border-white/[0.04] py-5 px-5 sm:px-8">
+          <p className="max-w-7xl mx-auto text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+            © 2026 {process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"} Development
+          </p>
         </div>
       </footer>
     </div>

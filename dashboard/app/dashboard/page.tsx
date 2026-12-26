@@ -109,13 +109,13 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Welcome hero */}
-      <div className="relative overflow-hidden rounded-[32px] border border-white/[0.05] bg-gradient-to-br from-red-500/[0.07] via-[#101014] to-transparent p-8 md:p-10">
+      <div className="relative overflow-hidden rounded-[32px] border border-white/[0.05] bg-gradient-to-br from-iris-500/[0.08] via-[#101014] to-transparent p-8 md:p-10">
         <div className="absolute -top-24 -right-16 h-64 w-64 rounded-full bg-red-500/10 blur-[100px] pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
             <div className="relative shrink-0">
               <div className="absolute -inset-1.5 rounded-full border-2 border-red-500/40" />
-              <div className="h-24 w-24 rounded-full overflow-hidden bg-[#15151b] border border-white/10">
+              <div className="h-24 w-24 rounded-full overflow-hidden bg-ink-800 border border-white/10">
                 {session.user?.image ? (
                   <img src={session.user.image} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -184,11 +184,11 @@ export default async function DashboardPage() {
               return (
                 <div
                   key={guild.id}
-                  className="group relative overflow-hidden rounded-[28px] border border-white/[0.05] bg-[#101014] p-7 flex flex-col items-center text-center hover:border-white/[0.12] hover:shadow-[0_20px_60px_rgba(0,0,0,0.45)] transition-all duration-500"
+                  className="group relative overflow-hidden rounded-[28px] border border-white/[0.05] bg-ink-850 p-7 flex flex-col items-center text-center hover:border-white/[0.12] hover:shadow-[0_20px_60px_rgba(0,0,0,0.45)] transition-all duration-500"
                 >
-                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-iris-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-                  <div className="h-16 w-16 rounded-2xl overflow-hidden bg-[#15151b] border border-white/[0.08] flex items-center justify-center mb-4">
+                  <div className="h-16 w-16 rounded-2xl overflow-hidden bg-ink-800 border border-white/[0.08] flex items-center justify-center mb-4">
                     {iconUrl ? (
                       <img src={iconUrl} alt="" className="h-full w-full object-cover" />
                     ) : (
@@ -213,7 +213,7 @@ export default async function DashboardPage() {
                     {inBot ? (
                       <Link
                         href={`/dashboard/guild/${guild.id}`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-pink-600 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-500/25 hover:brightness-110 active:scale-[0.98] transition-all"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-iris-600 to-iris-400 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-iris-500/30 hover:brightness-110 active:scale-[0.98] transition-all"
                       >
                         <Settings className="h-3.5 w-3.5" />
                         Configure

@@ -78,10 +78,27 @@ async def _enforce_mutation_limit(request: Request):
             _MUTATION_BUCKETS.clear()
 
 
+def owner_ids() -> set[str]:
+    """Immutable Discord user IDs of the authorized bot owners.
+
+    Source of truth: NYLIA_OWNER_IDS env (comma-separated) union OWNER_IDS
+    from bot/.env. Identity is the Discord user ID only — never username.
+    """
+    ids = {str(value) for value in OWNER_IDS}
+    raw = os.getenv("NYLIA_OWNER_IDS", "").strip()
+    if raw:
+        ids.update(value.strip() for value in raw.split(",") if value.strip().isdigit())
+    return ids
+
+
+def is_owner(user_id: Optional[str]) -> bool:
+    return bool(user_id) and str(user_id) in owner_ids()
+
+
 def _admin_ids() -> set[str]:
     # Bot owners always retain dashboard admin access. ADMIN_IDS can add
     # dashboard administrators without removing the configured owners.
-    ids = {str(value) for value in OWNER_IDS}
+    ids = owner_ids()
     raw = os.getenv("ADMIN_IDS", "").strip()
     if raw:
         ids.update(value.strip() for value in raw.split(",") if value.strip().isdigit())
@@ -258,6 +275,16 @@ async def verify_api_key(
     # Public endpoints: unauthenticated health probes for containers and
     # uptime monitoring must never require a Bearer token.
     if request.url.path in ("/", "/health"):
+        return None
+
+    # Public read-only catalog endpoints for the marketing site's Command
+    # Explorer: aggregate counts and command metadata only (no guild data,
+    # no tokens). Guild, admin, and all mutation routes stay authenticated.
+    if request.method.upper() == "GET" and request.url.path.rstrip("/") in (
+        "/api/v1/bot/commands",
+        "/api/v1/bot/status",
+        "/api/v1/bot/info",
+    ):
         return None
 
     if credentials is None or credentials.scheme.lower() != "bearer":

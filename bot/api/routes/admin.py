@@ -12,8 +12,8 @@
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
-from fastapi import APIRouter, Depends, HTTPException
-from api.dependencies import get_bot
+from fastapi import APIRouter, Depends, HTTPException, Request
+from api.dependencies import get_bot, owner_ids
 from api.schemas import AdminStats, AdminNodeStatus, AdminConfig, AdminConfigUpdate
 from typing import TYPE_CHECKING, List
 import os
@@ -29,6 +29,10 @@ CONFIG_DB = "db/admin_config.db"
 async def init_db():
     async with aiosqlite.connect(CONFIG_DB) as db:
         await db.execute("CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT)")
+        await db.execute(
+            "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"
+        )
         # Default values
         await db.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('maintenance_mode', 'false')")
         await db.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('global_notification', '')")
@@ -117,12 +121,81 @@ async def get_admin_config():
     )
 
 @router.patch("/config")
-async def patch_admin_config(data: AdminConfigUpdate):
+async def patch_admin_config(data: AdminConfigUpdate, request: Request):
     await init_db()
     async with aiosqlite.connect(CONFIG_DB) as db:
         if data.maintenance_mode is not None:
             await db.execute("UPDATE config SET value = ? WHERE key = 'maintenance_mode'", (str(data.maintenance_mode).lower(),))
         if data.global_notification is not None:
             await db.execute("UPDATE config SET value = ? WHERE key = 'global_notification'", (data.global_notification,))
+        actor = getattr(request.state, "auth_user_id", None) or getattr(request.state, "auth_type", "server")
+        detail = f"maintenance_mode={data.maintenance_mode} notification_set={data.global_notification is not None}"
+        await db.execute(
+            "INSERT INTO audit_log (actor_id, action, detail) VALUES (?, 'admin_config_patch', ?)",
+            (str(actor), detail),
+        )
         await db.commit()
     return {"status": "success"}
+
+
+def _guild_row(g) -> dict:
+    return {
+        "id": str(g.id),
+        "name": g.name,
+        "icon_url": str(g.icon.url) if getattr(g, "icon", None) else None,
+        "owner_id": str(g.owner_id) if getattr(g, "owner_id", None) else None,
+        "members": g.member_count or 0,
+        "channels": len(getattr(g, "channels", []) or []),
+        "roles": len(getattr(g, "roles", []) or []),
+        "boosts": g.premium_subscription_count or 0,
+        "locale": getattr(g, "preferred_locale", None) and str(g.preferred_locale),
+        "bot_permissions": str(g.me.guild_permissions.value) if getattr(g, "me", None) else None,
+    }
+
+
+@router.get("/owner/guilds", summary="Owner: all bot-installed guilds")
+async def get_owner_guilds(bot: "nylia" = Depends(get_bot)):
+    """Global guild inventory for the authorized owner (admin-gated upstream)."""
+    guilds = sorted(bot.guilds, key=lambda g: g.member_count or 0, reverse=True)
+    return {
+        "total": len(guilds),
+        "owner_ids_configured": len(owner_ids()),
+        "guilds": [_guild_row(g) for g in guilds],
+    }
+
+
+@router.get("/owner/overview", summary="Owner: global bot overview")
+async def get_owner_overview(bot: "nylia" = Depends(get_bot)):
+    up = getattr(bot, "uptime", None)
+    return {
+        "bot": {
+            "name": bot.user.name if bot.user else None,
+            "id": str(bot.user.id) if bot.user else None,
+            "avatar_url": str(bot.user.display_avatar.url) if bot.user else None,
+            "latency_ms": round(bot.latency * 1000, 2) if bot.latency == bot.latency else None,
+            "uptime_seconds": int(up.total_seconds()) if up is not None else None,
+            "guild_count": len(bot.guilds),
+            "user_count": sum(g.member_count or 0 for g in bot.guilds),
+            "cog_count": len(bot.cogs or {}),
+            "prefix_command_count": len(list(bot.walk_commands())),
+            "slash_top_level_count": len(bot.tree.get_commands()),
+        },
+        "guilds": [_guild_row(g) for g in sorted(bot.guilds, key=lambda g: g.member_count or 0, reverse=True)],
+        "cogs": sorted((bot.cogs or {}).keys()),
+    }
+
+
+@router.get("/owner/audit", summary="Owner: privileged action audit log")
+async def get_owner_audit():
+    await init_db()
+    async with aiosqlite.connect(CONFIG_DB) as db:
+        async with db.execute(
+            "SELECT actor_id, action, detail, created_at FROM audit_log ORDER BY id DESC LIMIT 100"
+        ) as cursor:
+            rows = await cursor.fetchall()
+    return {
+        "total": len(rows),
+        "entries": [
+            {"actor_id": r[0], "action": r[1], "detail": r[2], "created_at": r[3]} for r in rows
+        ],
+    }
