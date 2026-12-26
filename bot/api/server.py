@@ -98,6 +98,11 @@ def create_app() -> FastAPI:
                     await adb.execute(
                         "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT)"
                     )
+                    async with adb.execute("PRAGMA table_info(audit_log)") as _cur:
+                        _cols = {row[1] for row in await _cur.fetchall()}
+                    for _col in ("guild_id", "module", "result"):
+                        if _col not in _cols:
+                            await adb.execute(f"ALTER TABLE audit_log ADD COLUMN {_col} TEXT")
                     await adb.execute(
                         "INSERT INTO audit_log (actor_id, action, detail, guild_id, module, result) VALUES (?, ?, ?, ?, ?, ?)",
                         (str(actor), f"{request.method} {request.url.path}", f"status={response.status_code}", guild_id, module, "success"),

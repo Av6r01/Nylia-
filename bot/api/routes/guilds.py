@@ -1952,6 +1952,11 @@ async def get_guild_audit_logs(guild_id: int, limit: int = 100, offset: int = 0,
         await db.execute(
             "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT)"
         )
+        async with db.execute("PRAGMA table_info(audit_log)") as _cur:
+            _cols = {row[1] for row in await _cur.fetchall()}
+        for _col in ("guild_id", "module", "result"):
+            if _col not in _cols:
+                await db.execute(f"ALTER TABLE audit_log ADD COLUMN {_col} TEXT")
         async with db.execute(
             f"SELECT actor_id, action, detail, created_at, guild_id, module, result FROM audit_log {where} ORDER BY id DESC LIMIT ? OFFSET ?",
             (*params, limit, offset),
