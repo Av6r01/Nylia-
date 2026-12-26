@@ -23,6 +23,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { api } from "@/lib/server-api";
 
 interface GuildLayoutProps {
   children: React.ReactNode;
@@ -39,22 +40,39 @@ export default async function GuildLayout({
     redirect("/");
   }
 
+  // Bot owners (server-side allowlist enforced by the API) may open any
+  // bot-installed guild; everyone else needs Discord Manage/Admin here.
+  let isBotOwner = false;
+  try {
+    await api.getOwnerOverview();
+    isBotOwner = true;
+  } catch {
+    isBotOwner = false;
+  }
+
   // Server-rendered pages forward the signed-in user's OAuth token; verify their
   // Discord guild permissions before requesting any guild configuration.
   let error: string | null = null;
   try {
-    const discordResponse = await fetch("https://discord.com/api/v10/users/@me/guilds", {
+    let discordResponse = await fetch("https://discord.com/api/v10/users/@me/guilds", {
       headers: { Authorization: `Bearer ${session.accessToken}` },
       cache: "no-store",
     });
-    if (!discordResponse.ok) {
+    if (!discordResponse.ok && (discordResponse.status === 429 || discordResponse.status >= 500)) {
+      await new Promise((r) => setTimeout(r, 1200));
+      discordResponse = await fetch("https://discord.com/api/v10/users/@me/guilds", {
+        headers: { Authorization: `Bearer ${session.accessToken}` },
+        cache: "no-store",
+      });
+    }
+    if (!discordResponse.ok && !isBotOwner) {
       error = "Unable to verify your Discord server permissions. Please sign in again.";
-    } else {
+    } else if (discordResponse.ok) {
       const userGuilds: Array<{ id: string; owner?: boolean; permissions?: string }> = await discordResponse.json();
       const userGuild = userGuilds.find((item) => String(item.id) === String(guildId));
       const permissions = BigInt(userGuild?.permissions || "0");
       const canManageGuild = Boolean(
-        userGuild && (userGuild.owner === true || (permissions & BigInt(0x8 | 0x20)) !== BigInt(0))
+        isBotOwner || (userGuild && (userGuild.owner === true || (permissions & BigInt(0x8 | 0x20)) !== BigInt(0)))
       );
       if (!canManageGuild) {
         error = "You need Manage Server or Administrator permission in this Discord server.";
