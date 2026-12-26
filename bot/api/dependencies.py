@@ -328,7 +328,7 @@ async def verify_api_key(
             raise HTTPException(status_code=403, detail="Administrator access is required.")
 
     guild_match = _GUILD_PATH_RE.match(path)
-    if guild_match:
+    if guild_match and not is_owner(user_id):
         guild_id = guild_match.group(1)
         if guild_id not in manageable_guild_ids:
             raise HTTPException(status_code=403, detail="You need Manage Server or Administrator permission in this Discord server.")

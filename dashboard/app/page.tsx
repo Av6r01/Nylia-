@@ -163,6 +163,7 @@ export default function LandingPage() {
 
           <div className="hidden lg:flex items-center gap-8 text-[13px] font-semibold text-slate-400">
             <Link href="#features" className="hover:text-white transition-colors">Features</Link>
+            <Link href="#about" className="hover:text-white transition-colors">About</Link>
             <Link href="#modules" className="hover:text-white transition-colors">Modules</Link>
             <Link href="/commands" className="hover:text-white transition-colors">Commands</Link>
             <Link href="/docs" className="hover:text-white transition-colors">Docs</Link>
@@ -363,6 +364,77 @@ export default function LandingPage() {
                   {[0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-10" />)}
                 </div>
               )}
+            </div>
+          </div>
+        </section>
+
+        {/* About Nylia + Developer */}
+        <section id="about" className="px-5 sm:px-8 py-20 border-t border-white/[0.04]">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-iris-300">About Nylia</p>
+            <h2 className="mt-3 font-display text-4xl sm:text-5xl font-bold text-white tracking-tight max-w-3xl">
+              A modular bot platform, not a pile of commands.
+            </h2>
+            <div className="mt-8 grid lg:grid-cols-2 gap-10 items-start">
+              <div className="space-y-5 text-slate-400 leading-relaxed">
+                <p>
+                  Nylia started as a Discord utility bot and grew into a full server-management
+                  platform: <strong className="text-slate-200">security and anti-nuke enforcement</strong>, moderation
+                  and automod, music and voice management, tickets, leveling and economy, welcome
+                  and verification flows, logging, webhooks and per-server automation — all configured
+                  per guild from one dashboard.
+                </p>
+                <p>
+                  Architecturally it is deliberately straightforward: a single discord.py process
+                  (currently <strong className="text-slate-200">{formatCount(info?.cog_count ?? counts?.cogs)} loaded cogs</strong>) owns the
+                  Discord gateway connection and the feature logic; its built-in FastAPI backend
+                  exposes the same live state the bot uses — command registry, guild configuration
+                  and statistics — over authenticated HTTP. This website is a Next.js application
+                  that renders that live registry and writes configuration back through the same API,
+                  so what you see is always what the bot will actually do.
+                </p>
+                <p>
+                  Configuration is stored per guild in SQLite databases owned by the bot
+                  (prefix, automod, antinuke trust, ticket panels, leveling, logging and more),
+                  so settings survive restarts and servers never overwrite each other. Dashboard
+                  writes are permission-checked server-side and recorded in an audit log.
+                </p>
+              </div>
+              <div className="rounded-3xl border border-white/[0.07] bg-ink-850 p-7">
+                <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-slate-500">Developer / Maintainer</p>
+                <div className="mt-5 flex items-center gap-4">
+                  {info?.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={info.avatar_url} alt="Nylia avatar" className="h-16 w-16 rounded-2xl border border-white/15 object-cover" />
+                  ) : (
+                    <span className="h-16 w-16 rounded-2xl bg-iris-sheen flex items-center justify-center shrink-0"><Bot className="h-8 w-8 text-white" /></span>
+                  )}
+                  <div>
+                    <p className="font-display text-xl font-bold text-white">Av6r01 — Nylia Development</p>
+                    <p className="text-sm text-slate-500">Project maintainer · Repository owner</p>
+                  </div>
+                </div>
+                <p className="mt-5 text-sm leading-relaxed text-slate-400">
+                  Nylia is built and maintained by the Nylia Development team. The public record of
+                  the project — source, commit history and releases — lives on GitHub; community
+                  support and announcements run through the official support server.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  <a href="https://github.com/Av6r01/Nylia-" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5 text-[12px] font-bold uppercase tracking-wider text-white hover:bg-white/[0.07] transition-colors">
+                    <Globe2 className="h-4 w-4 text-iris-300" /> GitHub repository
+                  </a>
+                  <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-iris-600 hover:bg-iris-500 px-4 py-2.5 text-[12px] font-bold uppercase tracking-wider text-white shadow-glow transition-colors">
+                    <LifeBuoy className="h-4 w-4" /> Support server
+                  </a>
+                  <Link href="/docs" className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5 text-[12px] font-bold uppercase tracking-wider text-white hover:bg-white/[0.07] transition-colors">
+                    <MessageSquareText className="h-4 w-4 text-iris-300" /> Documentation
+                  </Link>
+                </div>
+                <p className="mt-5 text-[11px] leading-relaxed text-slate-600">
+                  Developer details shown here are taken from public project metadata (repository
+                  ownership and commit history). No personal contact details are published.
+                </p>
+              </div>
             </div>
           </div>
         </section>

@@ -14,6 +14,7 @@
 
 from fastapi import FastAPI, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 from contextlib import asynccontextmanager
 import os
 import time
@@ -74,6 +75,36 @@ def create_app() -> FastAPI:
         }
         
         logger.info(json.dumps(log_data))
+
+        # Append-only audit trail for successful dashboard mutations.
+        # Actor/module/guild are derived from the verified request state and
+        # path only — never from client-supplied bodies. Failures here must
+        # never break the API response.
+        if (
+            request.method.upper() not in ("GET", "HEAD", "OPTIONS")
+            and request.url.path.startswith("/api/v1/")
+            and response.status_code < 400
+        ):
+            try:
+                import re as _re
+
+                import aiosqlite as _aiosqlite
+
+                guild_match = _re.match(r"^/api/v1/guilds/(\d+)(?:/([^/]+))?", request.url.path)
+                guild_id = guild_match.group(1) if guild_match else None
+                module = guild_match.group(2) if guild_match and guild_match.group(2) else request.url.path.split("/")[3] if len(request.url.path.split("/")) > 3 else "api"
+                actor = getattr(request.state, "auth_user_id", None) or getattr(request.state, "auth_type", "server")
+                async with _aiosqlite.connect("db/admin_config.db") as adb:
+                    await adb.execute(
+                        "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT)"
+                    )
+                    await adb.execute(
+                        "INSERT INTO audit_log (actor_id, action, detail, guild_id, module, result) VALUES (?, ?, ?, ?, ?, ?)",
+                        (str(actor), f"{request.method} {request.url.path}", f"status={response.status_code}", guild_id, module, "success"),
+                    )
+                    await adb.commit()
+            except Exception:
+                pass
         return response
 
     # Attach limiter and handler
@@ -102,6 +133,9 @@ def create_app() -> FastAPI:
             "Invalid CORS configuration: wildcard '*' cannot be used with allow_credentials=True. "
             "Set CORS_ORIGINS to an explicit comma-separated list of dashboard origins."
         )
+
+    # Compress large JSON responses (command registry is ~550KB uncompressed).
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     # Enable CORS for Next.js dashboard
     app.add_middleware(

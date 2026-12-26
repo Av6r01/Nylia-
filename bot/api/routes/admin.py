@@ -31,8 +31,14 @@ async def init_db():
         await db.execute("CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT)")
         await db.execute(
             "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, "
-            "actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"
+            "actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, "
+            "guild_id TEXT, module TEXT, result TEXT)"
         )
+        async with db.execute("PRAGMA table_info(audit_log)") as cur:
+            cols = {row[1] for row in await cur.fetchall()}
+        for col in ("guild_id", "module", "result"):
+            if col not in cols:
+                await db.execute(f"ALTER TABLE audit_log ADD COLUMN {col} TEXT")
         # Default values
         await db.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('maintenance_mode', 'false')")
         await db.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('global_notification', '')")
@@ -186,16 +192,39 @@ async def get_owner_overview(bot: "nylia" = Depends(get_bot)):
 
 
 @router.get("/owner/audit", summary="Owner: privileged action audit log")
-async def get_owner_audit():
+async def get_owner_audit(
+    guild_id: str | None = None,
+    actor_id: str | None = None,
+    module: str | None = None,
+    limit: int = 100,
+    offset: int = 0,
+):
     await init_db()
+    limit = max(1, min(limit, 500))
+    offset = max(0, offset)
+    clauses, params = [], []
+    if guild_id:
+        clauses.append("guild_id = ?"); params.append(str(guild_id))
+    if actor_id:
+        clauses.append("actor_id = ?"); params.append(str(actor_id))
+    if module:
+        clauses.append("module = ?"); params.append(module)
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     async with aiosqlite.connect(CONFIG_DB) as db:
         async with db.execute(
-            "SELECT actor_id, action, detail, created_at FROM audit_log ORDER BY id DESC LIMIT 100"
+            f"SELECT actor_id, action, detail, created_at, guild_id, module, result FROM audit_log {where} ORDER BY id DESC LIMIT ? OFFSET ?",
+            (*params, limit, offset),
         ) as cursor:
             rows = await cursor.fetchall()
+        async with db.execute(f"SELECT COUNT(*) FROM audit_log {where}", params) as cursor:
+            total = (await cursor.fetchone())[0]
     return {
-        "total": len(rows),
+        "total": total,
         "entries": [
-            {"actor_id": r[0], "action": r[1], "detail": r[2], "created_at": r[3]} for r in rows
+            {
+                "actor_id": r[0], "action": r[1], "detail": r[2], "created_at": r[3],
+                "guild_id": r[4], "module": r[5], "result": r[6],
+            }
+            for r in rows
         ],
     }

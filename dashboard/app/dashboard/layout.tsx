@@ -41,32 +41,62 @@ interface SubItem {
   accent: Accent;
 }
 
-function moduleItems(g: string): SubItem[] {
+interface NavGroup { title: string; items: SubItem[] }
+
+function moduleGroups(g: string): NavGroup[] {
+  const item = (name: string, path: string, icon: SubItem["icon"], accent: Accent): SubItem =>
+    ({ name, href: `/dashboard/guild/${g}${path}`, icon, accent });
   return [
-    { name: "Overview", href: `/dashboard/guild/${g}`, icon: LayoutGrid, accent: "blue" as Accent },
-    { name: "Settings", href: `/dashboard/guild/${g}/settings`, icon: Settings, accent: "slate" as Accent },
-    { name: "Antinuke", href: `/dashboard/guild/${g}/antinuke`, icon: Shield, accent: "red" as Accent },
-    { name: "Automod", href: `/dashboard/guild/${g}/automod`, icon: Zap, accent: "green" as Accent },
-    { name: "Welcomer", href: `/dashboard/guild/${g}/welcome`, icon: UserCog, accent: "amber" as Accent },
-    { name: "Logging", href: `/dashboard/guild/${g}/logging`, icon: FileText, accent: "amber" as Accent },
-    { name: "Custom Role", href: `/dashboard/guild/${g}/customroles`, icon: UserCog, accent: "pink" as Accent },
-    { name: "Autorole", href: `/dashboard/guild/${g}/autorole`, icon: Users, accent: "amber" as Accent },
-    { name: "Autoreact", href: `/dashboard/guild/${g}/autoreact`, icon: Sparkles, accent: "teal" as Accent },
-    { name: "Audit Log", href: `/dashboard/guild/${g}/audit`, icon: ScrollText, accent: "indigo" as Accent },
-    { name: "Security Status", href: `/dashboard/guild/${g}/security`, icon: Shield, accent: "red" as Accent },
-    { name: "Verification", href: `/dashboard/guild/${g}/verification`, icon: ShieldCheck, accent: "green" as Accent },
-    { name: "Lockdown", href: `/dashboard/guild/${g}/moderation`, icon: Lock, accent: "red" as Accent },
-    { name: "Leveling", href: `/dashboard/guild/${g}/leveling`, icon: BarChart4, accent: "purple" as Accent },
-    { name: "Reaction Roles", href: `/dashboard/guild/${g}/reactionroles`, icon: Hash, accent: "pink" as Accent },
-    { name: "Vanity Roles", href: `/dashboard/guild/${g}/vanityroles`, icon: Star, accent: "purple" as Accent },
-    { name: "Join DM", href: `/dashboard/guild/${g}/joindm`, icon: MessageSquareText, accent: "blue" as Accent },
-    { name: "Invites", href: `/dashboard/guild/${g}/invites`, icon: Eye, accent: "teal" as Accent },
-    { name: "Tracking", href: `/dashboard/guild/${g}/tracking`, icon: Activity, accent: "amber" as Accent },
-    { name: "Tickets", href: `/dashboard/guild/${g}/tickets`, icon: Ticket, accent: "indigo" as Accent },
-    { name: "Join to Create", href: `/dashboard/guild/${g}/j2c`, icon: CircleDot, accent: "teal" as Accent },
-    { name: "Voice Role", href: `/dashboard/guild/${g}/invcrole`, icon: UserCog, accent: "purple" as Accent },
-    { name: "Lavalink", href: `/dashboard/guild/${g}/lavalink`, icon: Headphones, accent: "purple" as Accent },
-    { name: "Bot Statistics", href: `/dashboard/guild/${g}/stats`, icon: Activity, accent: "green" as Accent },
+    {
+      title: "General",
+      items: [
+        item("Overview", "", LayoutGrid, "blue"),
+        item("Server Settings", "/settings", Settings, "slate"),
+        item("Commands", "/commands", Terminal, "indigo"),
+        item("Bot Statistics", "/stats", Activity, "green"),
+      ],
+    },
+    {
+      title: "Moderation",
+      items: [
+        item("Antinuke", "/antinuke", Shield, "red"),
+        item("Automod", "/automod", Zap, "green"),
+        item("Lockdown", "/moderation", Lock, "red"),
+        item("Security Status", "/security", ShieldCheck, "red"),
+        item("Audit Logs", "/audit", ScrollText, "indigo"),
+      ],
+    },
+    {
+      title: "Automation",
+      items: [
+        item("Welcomer", "/welcome", UserCog, "amber"),
+        item("Verification", "/verification", ShieldCheck, "green"),
+        item("Autorole", "/autorole", Users, "amber"),
+        item("Logging", "/logging", FileText, "amber"),
+        item("Reaction Roles", "/reactionroles", Hash, "pink"),
+        item("Vanity Roles", "/vanityroles", Star, "purple"),
+        item("Autoreact", "/autoreact", Sparkles, "teal"),
+      ],
+    },
+    {
+      title: "Community",
+      items: [
+        item("Tickets", "/tickets", Ticket, "indigo"),
+        item("Leveling", "/leveling", BarChart4, "purple"),
+        item("Custom Role", "/customroles", UserCog, "pink"),
+        item("Join DM", "/joindm", MessageSquareText, "blue"),
+        item("Invites", "/invites", Eye, "teal"),
+        item("Tracking", "/tracking", Activity, "amber"),
+      ],
+    },
+    {
+      title: "Music & Voice",
+      items: [
+        item("Join to Create", "/j2c", CircleDot, "teal"),
+        item("Voice Role", "/invcrole", UserCog, "purple"),
+        item("Lavalink", "/lavalink", Headphones, "purple"),
+      ],
+    },
   ];
 }
 
@@ -249,10 +279,7 @@ export default function DashboardLayout({
     );
   }
 
-  const primaryCount = 13;
-  const mods = moduleItems(currentGuildId);
-  const shown = showMore ? mods : mods.slice(0, primaryCount);
-  const hiddenCount = mods.length - primaryCount;
+  const navGroups = moduleGroups(currentGuildId);
 
   return (
     <div className="min-h-screen bg-ink-950 text-slate-300">
@@ -306,54 +333,38 @@ export default function DashboardLayout({
           </p>
         </div>
 
-        <nav className="px-3 space-y-0.5 flex-1 overflow-y-auto no-scrollbar pb-4">
-          {shown.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link key={item.name} href={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition-all group",
-                  isActive
-                    ? "bg-white/[0.05] text-white border border-white/[0.07]"
-                    : "text-slate-500 hover:text-slate-200 hover:bg-white/[0.02] border border-transparent"
-                )}>
-                <span
-                  className={cn(
-                    "h-7 w-7 rounded-lg flex items-center justify-center border shrink-0 transition-colors",
-                    isActive ? ACC[item.accent] : "bg-ink-800 border-white/[0.05] text-slate-500 group-hover:text-slate-300"
-                  )}
-                >
-                  <item.icon className="h-3.5 w-3.5" />
-                </span>
-                <span className="truncate">{item.name}</span>
-                {isActive && <ChevronRight className="h-3.5 w-3.5 ml-auto text-slate-500 shrink-0" />}
-              </Link>
-            );
-          })}
-
-          {!showMore && hiddenCount > 0 && (
-            <button
-              onClick={() => setShowMore(true)}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold text-slate-500 hover:text-slate-200 hover:bg-white/[0.02] transition-all"
-            >
-              <span className="h-7 w-7 rounded-lg bg-ink-800 border border-white/[0.05] flex items-center justify-center">
-                <ChevronDown className="h-3.5 w-3.5" />
-              </span>
-              More modules
-              <span className="ml-auto text-[10px] font-black text-slate-600">{hiddenCount}</span>
-            </button>
-          )}
-          {showMore && (
-            <button
-              onClick={() => setShowMore(false)}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold text-slate-500 hover:text-slate-200 hover:bg-white/[0.02] transition-all"
-            >
-              <span className="h-7 w-7 rounded-lg bg-ink-800 border border-white/[0.05] flex items-center justify-center">
-                <X className="h-3.5 w-3.5" />
-              </span>
-              Show less
-            </button>
-          )}
+        <nav className="px-3 flex-1 overflow-y-auto no-scrollbar pb-4" aria-label="Guild management">
+          {navGroups.map((group) => (
+            <div key={group.title} className="mb-4">
+              <p className="px-3 pt-3 pb-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-slate-600">{group.title}</p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link key={item.name} href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition-all group",
+                        isActive
+                          ? "bg-white/[0.05] text-white border border-white/[0.07]"
+                          : "text-slate-500 hover:text-slate-200 hover:bg-white/[0.02] border border-transparent"
+                      )}>
+                      <span
+                        className={cn(
+                          "h-7 w-7 rounded-lg flex items-center justify-center border shrink-0 transition-colors",
+                          isActive ? ACC[item.accent] : "bg-ink-800 border-white/[0.05] text-slate-500 group-hover:text-slate-300"
+                        )}
+                      >
+                        <item.icon className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="truncate">{item.name}</span>
+                      {isActive && <ChevronRight className="h-3.5 w-3.5 ml-auto text-slate-500 shrink-0" />}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         <div className="p-3 border-t border-white/[0.05] flex-shrink-0">

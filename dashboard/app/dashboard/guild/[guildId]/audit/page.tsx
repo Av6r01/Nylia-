@@ -33,6 +33,14 @@ export default async function AuditPage({ params }: { params: Promise<{ guildId:
     initialEntries = null;
   }
 
+  let configEntries: any[] = [];
+  try {
+    const res = await api.getGuildAuditLogs(guildId, 50);
+    configEntries = res.entries;
+  } catch {
+    configEntries = [];
+  }
+
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -47,6 +55,29 @@ export default async function AuditPage({ params }: { params: Promise<{ guildId:
         </div>
       </div>
       <AuditTable initialEntries={initialEntries || []} guildId={guildId} />
+
+      <section className="rounded-3xl border border-white/[0.07] bg-ink-850 overflow-hidden">
+        <div className="px-6 py-5 border-b border-white/[0.05]">
+          <h3 className="font-display text-lg font-bold text-white">Dashboard Configuration Changes</h3>
+          <p className="mt-1 text-sm text-slate-500">
+            Successful dashboard writes for this guild — actor, module, action and result. Recorded by the API audit middleware.
+          </p>
+        </div>
+        {configEntries.length === 0 ? (
+          <p className="px-6 py-8 text-sm text-slate-500">No dashboard configuration changes recorded yet.</p>
+        ) : (
+          <ul className="divide-y divide-white/[0.04]">
+            {configEntries.map((e: any, i: number) => (
+              <li key={i} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-3.5 text-[13px]">
+                <span className="font-semibold text-white">{e.module || "api"}</span>
+                <code className="text-slate-400 break-all">{e.action}</code>
+                <span className="text-slate-500">actor {e.actor_id || "server"}</span>
+                <span className="ml-auto text-[11px] font-semibold text-slate-600">{e.created_at || ""} · {e.result || ""}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

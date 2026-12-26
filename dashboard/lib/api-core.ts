@@ -291,6 +291,23 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
         body: JSON.stringify(data),
       }),
 
+    // Per-guild command controls (enforced by the bot) + config audit history
+    getCommandControls: (guildId: string) =>
+      request<{ guild_id: string; controls: Array<{ qualified_name: string; enabled: boolean; allowed_roles: string[]; allowed_channels: string[]; cooldown_seconds: number | null; updated_by: string | null; updated_at: string | null }> }>(`/guilds/${guildId}/command-controls`),
+    setCommandControl: (guildId: string, qualifiedName: string, data: { enabled?: boolean; allowed_roles?: string[]; allowed_channels?: string[]; cooldown_seconds?: number | null }) =>
+      request<{ status: string }>(`/guilds/${guildId}/command-controls/${encodeURIComponent(qualifiedName)}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    deleteCommandControl: (guildId: string, qualifiedName: string) =>
+      request<{ status: string }>(`/guilds/${guildId}/command-controls/${encodeURIComponent(qualifiedName)}`, {
+        method: "DELETE",
+      }),
+    getGuildAuditLogs: (guildId: string, limit = 100, module?: string) =>
+      request<{ guild_id: string; total: number; entries: AuditEntryRow[] }>(
+        `/guilds/${guildId}/audit-logs?limit=${limit}${module ? `&module=${encodeURIComponent(module)}` : ""}`,
+      ),
+
     // Owner Control Center (bot-owner allowlist enforced server-side)
     getOwnerGuilds: () => request<{ total: number; owner_ids_configured: number; guilds: OwnerGuildRow[] }>("/admin/owner/guilds"),
     getOwnerOverview: () => request<OwnerOverview>("/admin/owner/overview"),

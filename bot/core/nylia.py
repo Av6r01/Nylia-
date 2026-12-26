@@ -57,6 +57,121 @@ class nylia(commands.AutoShardedBot):
         self._prefix_cache: Dict[int, str] = {}
         self._np_cache: Set[int] = set()
         self._np_cache_time: float = 0.0
+        # Per-guild dashboard command controls (db/command_controls.db).
+        # Reloaded only when the file mtime changes (checked at most every 2s).
+        self._cmd_controls: Dict[tuple[int, str], dict] = {}
+        self._cmd_controls_mtime: float = -1.0
+        self._cmd_controls_checked: float = 0.0
+        self._cmd_cooldown_last: Dict[tuple[int, int, str], float] = {}
+
+    async def _load_command_controls(self) -> None:
+        import os as _os
+
+        now = time.time()
+        if now - self._cmd_controls_checked < 2.0:
+            return
+        self._cmd_controls_checked = now
+        from pathlib import Path as _Path
+
+        db_path = _Path(__file__).resolve().parents[1] / "db" / "command_controls.db"
+        try:
+            mtime = db_path.stat().st_mtime
+        except OSError:
+            return
+        if mtime == self._cmd_controls_mtime:
+            return
+        self._cmd_controls_mtime = mtime
+        controls: Dict[tuple[int, str], dict] = {}
+        try:
+            async with aiosqlite.connect(db_path) as db:
+                async with db.execute(
+                    "SELECT guild_id, qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds FROM command_controls"
+                ) as cursor:
+                    for guild_id, qname, enabled, roles_json, channels_json, cooldown in await cursor.fetchall():
+                        import json as _json
+
+                        try:
+                            roles = {int(x) for x in _json.loads(roles_json or "[]")}
+                        except Exception:
+                            roles = set()
+                        try:
+                            channels = {int(x) for x in _json.loads(channels_json or "[]")}
+                        except Exception:
+                            channels = set()
+                        controls[(int(guild_id), str(qname).lower())] = {
+                            "enabled": bool(enabled),
+                            "allowed_roles": roles,
+                            "allowed_channels": channels,
+                            "cooldown_seconds": cooldown,
+                        }
+        except Exception:
+            return
+        self._cmd_controls = controls
+
+    async def cog_check(self, ctx) -> bool:
+        """Enforce dashboard per-guild command controls for every command.
+
+        Bot owners and guild administrators/owners bypass restrictions.
+        A control on a parent command also applies to its subcommands unless
+        the subcommand has its own control row.
+        """
+        try:
+            if ctx.guild is None or ctx.author is None or getattr(ctx.author, "bot", False):
+                return True
+            if ctx.author.id in OWNER_IDS:
+                return True
+            member = ctx.author
+            if getattr(member, "guild_permissions", None) and (
+                member.guild_permissions.administrator or member.guild_permissions.manage_guild
+            ):
+                return True
+            if ctx.guild.owner_id == member.id:
+                return True
+            await self._load_command_controls()
+            if not self._cmd_controls:
+                return True
+            qualified = (ctx.command.qualified_name if ctx.command else "").lower()
+            if not qualified:
+                return True
+            candidates = [qualified]
+            parts = qualified.split()
+            for i in range(len(parts) - 1, 0, -1):
+                candidates.append(" ".join(parts[:i]))
+            control = None
+            for cand in candidates:
+                control = self._cmd_controls.get((ctx.guild.id, cand))
+                if control is not None:
+                    break
+            if control is None:
+                return True
+            if not control["enabled"]:
+                raise commands.CheckFailure("This command is disabled in this server by an administrator.")
+            if control["allowed_roles"]:
+                member_roles = {r.id for r in getattr(member, "roles", []) or []}
+                if not (member_roles & control["allowed_roles"]):
+                    raise commands.CheckFailure("You don't have a role that can use this command in this server.")
+            if control["allowed_channels"]:
+                channel_ids = {ctx.channel.id}
+                parent_id = getattr(ctx.channel, "parent_id", None)
+                if parent_id:
+                    channel_ids.add(parent_id)
+                if not (channel_ids & control["allowed_channels"]):
+                    raise commands.CheckFailure("This command can only be used in specific channels in this server.")
+            cooldown = control.get("cooldown_seconds")
+            if cooldown:
+                key = (ctx.guild.id, member.id, qualified)
+                now = time.time()
+                last = self._cmd_cooldown_last.get(key, 0.0)
+                if now - last < cooldown:
+                    raise commands.CheckFailure(
+                        f"Please wait {max(0, round(cooldown - (now - last)))}s before using this command again."
+                    )
+                self._cmd_cooldown_last[key] = now
+            return True
+        except commands.CheckFailure:
+            raise
+        except Exception:
+            return True
 
     async def setup_hook(self):
         await self.load_extensions()

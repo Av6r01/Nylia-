@@ -82,3 +82,21 @@ body {
     @apply animate-pulse rounded-xl bg-white/[0.05];
   }
 }
+
+/* Animated guild strip: seamless right-to-left marquee, pauses on
+   hover/focus, static horizontal scroll under reduced-motion. */
+@keyframes guild-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.guild-marquee-track {
+  animation: guild-marquee 42s linear infinite;
+}
+.guild-marquee:hover .guild-marquee-track,
+.guild-marquee:focus-within .guild-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guild-marquee-track { animation: none; }
+  .guild-marquee [data-guild-clone] { display: none; }
+}

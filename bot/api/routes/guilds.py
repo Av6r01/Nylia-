@@ -13,10 +13,11 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel
 import re
 import discord
 
-from api.dependencies import get_bot, limiter
+from api.dependencies import get_bot, limiter, is_owner
 from api.db_manager import db_manager
 from api.schemas import (
     GuildSummary, GuildDetails, PrefixConfig, AutomodConfig, 
@@ -58,8 +59,9 @@ async def list_guilds(request: Request, bot: "nylia" = Depends(get_bot)):
     guilds_list = []
     allowed_guild_ids = getattr(request.state, "allowed_guild_ids", None)
     auth_type = getattr(request.state, "auth_type", "server")
+    actor_is_owner = auth_type == "discord" and is_owner(getattr(request.state, "auth_user_id", None))
     for guild in bot.guilds:
-        if auth_type == "discord" and allowed_guild_ids is not None and str(guild.id) not in allowed_guild_ids:
+        if auth_type == "discord" and not actor_is_owner and allowed_guild_ids is not None and str(guild.id) not in allowed_guild_ids:
             continue
         guilds_list.append(GuildSummary(
             id=str(guild.id),
@@ -1830,5 +1832,142 @@ async def get_guild_security(guild_id: int):
         logging_events=logging_events,
         score=score
     )
+
+
+# --- Per-guild command controls (enforced by the bot in core/nylia.py) ---
+
+COMMAND_CONTROLS_DB = "db/command_controls.db"
+
+
+async def _controls_db():
+    db = await aiosqlite.connect(COMMAND_CONTROLS_DB)
+    await db.execute(
+        "CREATE TABLE IF NOT EXISTS command_controls ("
+        "guild_id TEXT NOT NULL, qualified_name TEXT NOT NULL, "
+        "enabled INTEGER NOT NULL DEFAULT 1, allowed_roles TEXT NOT NULL DEFAULT '[]', "
+        "allowed_channels TEXT NOT NULL DEFAULT '[]', cooldown_seconds INTEGER, "
+        "updated_by TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, "
+        "PRIMARY KEY (guild_id, qualified_name))"
+    )
+    await db.commit()
+    return db
+
+
+class CommandControlUpdate(BaseModel):
+    enabled: Optional[bool] = None
+    allowed_roles: Optional[List[str]] = None
+    allowed_channels: Optional[List[str]] = None
+    cooldown_seconds: Optional[int] = None
+
+
+@router.get("/{guild_id}/command-controls", summary="List per-guild command restrictions")
+async def list_command_controls(guild_id: int):
+    db = await _controls_db()
+    try:
+        async with db.execute(
+            "SELECT qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds, updated_by, updated_at "
+            "FROM command_controls WHERE guild_id = ? ORDER BY qualified_name",
+            (str(guild_id),),
+        ) as cursor:
+            rows = await cursor.fetchall()
+    finally:
+        await db.close()
+    return {
+        "guild_id": str(guild_id),
+        "controls": [
+            {
+                "qualified_name": r[0],
+                "enabled": bool(r[1]),
+                "allowed_roles": json.loads(r[2] or "[]"),
+                "allowed_channels": json.loads(r[3] or "[]"),
+                "cooldown_seconds": r[4],
+                "updated_by": r[5],
+                "updated_at": r[6],
+            }
+            for r in rows
+        ],
+    }
+
+
+@router.put("/{guild_id}/command-controls/{qualified_name:path}", summary="Set a per-guild command restriction")
+async def set_command_control(guild_id: int, qualified_name: str, data: CommandControlUpdate, request: Request, bot: "nylia" = Depends(get_bot)):
+    known = {c.qualified_name.lower() for c in bot.walk_commands()}
+    known |= {c.qualified_name.lower() for c in bot.tree.walk_commands()}
+    if qualified_name.lower() not in known:
+        raise HTTPException(status_code=404, detail=f"Unknown command: {qualified_name}")
+    db = await _controls_db()
+    try:
+        async with db.execute(
+            "SELECT enabled, allowed_roles, allowed_channels, cooldown_seconds FROM command_controls WHERE guild_id = ? AND qualified_name = ?",
+            (str(guild_id), qualified_name.lower()),
+        ) as cursor:
+            existing = await cursor.fetchone()
+        enabled = int(data.enabled) if data.enabled is not None else (existing[0] if existing else 1)
+        roles = data.allowed_roles if data.allowed_roles is not None else (json.loads(existing[1]) if existing else [])
+        channels = data.allowed_channels if data.allowed_channels is not None else (json.loads(existing[2]) if existing else [])
+        cooldown = data.cooldown_seconds if data.cooldown_seconds is not None else (existing[3] if existing else None)
+        if cooldown is not None and not (0 <= cooldown <= 86400):
+            raise HTTPException(status_code=422, detail="cooldown_seconds must be between 0 and 86400")
+        actor = getattr(request.state, "auth_user_id", None) or getattr(request.state, "auth_type", "server")
+        await db.execute(
+            "INSERT INTO command_controls (guild_id, qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds, updated_by, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP) "
+            "ON CONFLICT(guild_id, qualified_name) DO UPDATE SET enabled=excluded.enabled, allowed_roles=excluded.allowed_roles, "
+            "allowed_channels=excluded.allowed_channels, cooldown_seconds=excluded.cooldown_seconds, updated_by=excluded.updated_by, updated_at=CURRENT_TIMESTAMP",
+            (str(guild_id), qualified_name.lower(), enabled, json.dumps([str(x) for x in roles]), json.dumps([str(x) for x in channels]), cooldown, str(actor)),
+        )
+        await db.commit()
+    finally:
+        await db.close()
+    return {"status": "success", "guild_id": str(guild_id), "qualified_name": qualified_name.lower(), "enabled": bool(enabled)}
+
+
+@router.delete("/{guild_id}/command-controls/{qualified_name:path}", summary="Remove a per-guild command restriction")
+async def delete_command_control(guild_id: int, qualified_name: str):
+    db = await _controls_db()
+    try:
+        await db.execute(
+            "DELETE FROM command_controls WHERE guild_id = ? AND qualified_name = ?",
+            (str(guild_id), qualified_name.lower()),
+        )
+        await db.commit()
+    finally:
+        await db.close()
+    return {"status": "success"}
+
+
+@router.get("/{guild_id}/audit-logs", summary="Dashboard configuration audit history for this guild")
+async def get_guild_audit_logs(guild_id: int, limit: int = 100, offset: int = 0, module: str | None = None):
+    limit = max(1, min(limit, 500))
+    offset = max(0, offset)
+    clauses = ["guild_id = ?"]
+    params: list = [str(guild_id)]
+    if module:
+        clauses.append("module = ?")
+        params.append(module)
+    where = "WHERE " + " AND ".join(clauses)
+    db = await aiosqlite.connect("db/admin_config.db")
+    try:
+        # Table/columns are created by the admin router init; be defensive here too.
+        await db.execute(
+            "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT)"
+        )
+        async with db.execute(
+            f"SELECT actor_id, action, detail, created_at, guild_id, module, result FROM audit_log {where} ORDER BY id DESC LIMIT ? OFFSET ?",
+            (*params, limit, offset),
+        ) as cursor:
+            rows = await cursor.fetchall()
+        async with db.execute(f"SELECT COUNT(*) FROM audit_log {where}", params) as cursor:
+            total = (await cursor.fetchone())[0]
+    finally:
+        await db.close()
+    return {
+        "guild_id": str(guild_id),
+        "total": total,
+        "entries": [
+            {"actor_id": r[0], "action": r[1], "detail": r[2], "created_at": r[3], "guild_id": r[4], "module": r[5], "result": r[6]}
+            for r in rows
+        ],
+    }
 
 

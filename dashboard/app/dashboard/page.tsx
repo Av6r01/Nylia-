@@ -24,6 +24,7 @@ import { api } from "@/lib/server-api";
 import { GuildSummary } from "@/types/api";
 import { Settings, ShieldCheck, Bot } from "lucide-react";
 import { GetPremiumButton, LogoutButton, RefreshButton } from "@/components/dashboard/action-buttons";
+import { GuildStrip } from "@/components/guild-strip";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -155,6 +156,21 @@ export default async function DashboardPage() {
           <span className="normal-case tracking-normal">{error}</span>
         </div>
       )}
+
+      {/* Animated guild strip (real bot guilds the user can manage) */}
+      <GuildStrip
+        guilds={manageable
+          .filter((g) => botGuildIds.has(String(g.id)))
+          .map((g) => {
+            const botGuild = botGuilds.find((b) => String(b.id) === String(g.id));
+            return {
+              id: String(g.id),
+              name: g.name,
+              iconUrl: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : botGuild?.icon_url ?? null,
+              members: botGuild?.member_count ?? 0,
+            };
+          })}
+      />
 
       {/* Your Servers */}
       <div className="space-y-6">
