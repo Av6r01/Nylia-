@@ -76,15 +76,17 @@
   latest deployment Ready. `/api/auth/providers` 200 with callback
   `https://nylia-eta.vercel.app/api/auth/callback/discord`.
 
-## OAuth status
-- `NEXTAUTH_URL/SECRET`, `DISCORD_CLIENT_ID`, `NEXT_PUBLIC_DISCORD_CLIENT_ID` set.
-- `DISCORD_CLIENT_SECRET` is now set in Vercel (Production, Secret type; value not
-  reproduced here) and production was redeployed.
-- Tested initiation from the live site: redirects to
-  `discord.com/oauth2/authorize?client_id=1552382272563576912&scope=identify guilds&redirect_uri=https://nylia-eta.vercel.app/api/auth/callback/discord`
-  and Discord replies **"Invalid OAuth2 redirect_uri"** — the redirect URI must be
-  added in Discord Developer Portal by the application-owner account (the Edge
-  Discord login used for testing owns no applications). Login completes once added.
+## OAuth status — WORKING (live-tested)
+- `NEXTAUTH_URL/SECRET`, `DISCORD_CLIENT_ID`, `NEXT_PUBLIC_DISCORD_CLIENT_ID` set;
+  `DISCORD_CLIENT_SECRET` set in Vercel (Production, Secret; value not reproduced).
+- Redirect URI `https://nylia-eta.vercel.app/api/auth/callback/discord` was added in
+  Discord Developer Portal by the account owner, after which the full flow was tested
+  in Edge: site → Discord consent (signed in as `justt_adu`) → Authorize → callback →
+  `/dashboard` session created (Manageable: 2, With Bot: 1) → guild page for
+  ZEINX !! DEV loaded real API data (22 members, 47 channels, 13 roles, protection
+  scores) → Settings page prefix form synced → Logout returned to home signed-out.
+- Bot invite link format matches `get_invite_url()` (permissions=8,
+  `scope=bot applications.commands`).
 
 ## GitHub / packages
 - See commit produced with this report (`git log -1`).
@@ -95,10 +97,9 @@
 ## Remaining blockers
 1. Global slash sync pending Discord daily-create quota reset (cooldown in
    `bot/db/slash_sync_state.json`); guild slash commands already live in all 4 guilds.
-2. Discord portal redirect is the only remaining OAuth step (owner account): add
-   `https://nylia-eta.vercel.app/api/auth/callback/discord` for application
-   `1552382272563576912`. Secret is already set in Vercel. Because the secret was
-   shared in chat during setup, rotate it in the portal afterwards and update Vercel.
+2. OAuth is complete (see above). Because the client secret was shared in chat during
+   setup, rotate it in the portal when convenient and paste the new value into the
+   Vercel `DISCORD_CLIENT_SECRET` env var yourself, then redeploy.
 3. Test artifacts on Altare to delete manually: `codefix.zip` (root),
    `bot/bot-update.zip`, `bot/hello.zip`, `bot/hello-marker.txt`, stray
    `bot/config.py`, `bot/lang.en.json`, root `CodeX.py` (<250 KiB, harmless).
