@@ -6,7 +6,7 @@
 # ║                                                                  ║
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/nylia                         ║
+# ║   discord  ──  https://discord.gg/TWtY6JDnVr                         ║
 # ║   youtube  ──  https://youtube.com/@NyliaDevs                   ║
 # ║   github   ──  https://github.com/NyliaDevs                     ║
 # ║                                                                  ║
@@ -178,12 +178,37 @@ async def on_ready():
             print(f"Emoji sync failed without stopping the bot: {type(exc).__name__}: {exc}")
 
         async def sync_commands():
+            # Reliable slash registration:
+            # 1. Inventory the local CommandTree (top-level + subcommands, duplicates).
+            # 2. Fetch remote global/guild commands (GET) and diff against local.
+            # 3. Guild-sync each guild the bot is in (separate rate-limit buckets,
+            #    visible immediately) only when remote differs.
+            # 4. Global sync only when the payload hash changed AND the stored
+            #    cooldown (from a previous 429 / daily-limit 30034) has expired.
+            # discord.py's internal 429 retry loop must never be relied on as
+            # success: we verify every sync by fetching commands back.
             try:
                 import hashlib
                 import json
+                import time
+                from datetime import datetime, timezone
 
                 all_commands = list(client.commands)
-                tree_cmds = client.tree.get_commands()
+                tree_cmds = list(client.tree.get_commands())
+                walked = list(client.tree.walk_commands())
+                top_names = [c.name for c in tree_cmds]
+                dupes = sorted({n for n in top_names if top_names.count(n) > 1})
+                print(
+                    f"Slash inventory: {len(tree_cmds)} top-level app commands, "
+                    f"{len(walked)} total incl. subcommands, {len(all_commands)} prefix commands, "
+                    f"duplicate top-level names: {dupes or 'none'}"
+                )
+                if len(tree_cmds) > 100:
+                    print(
+                        f"WARNING: {len(tree_cmds)} top-level app commands exceeds Discord's "
+                        "100 global/guild limit — sync will be rejected until trimmed."
+                    )
+
                 payload = sorted(
                     (c.name, json.dumps(c.to_dict(client.tree), sort_keys=True))
                     for c in tree_cmds
@@ -193,21 +218,96 @@ async def on_ready():
                     f"{bot_id}:{json.dumps(payload)}".encode("utf-8")
                 ).hexdigest()
                 hash_file = BOT_DIR / "db" / "slash_sync_hash.txt"
+                state_file = BOT_DIR / "db" / "slash_sync_state.json"
                 prev_hash = hash_file.read_text(encoding="utf-8").strip() if hash_file.exists() else ""
-
+                state = {}
+                if state_file.exists():
+                    try:
+                        state = json.loads(state_file.read_text(encoding="utf-8"))
+                    except Exception:
+                        state = {}
                 force_sync = os.getenv("FORCE_SLASH_SYNC", "false").strip().lower() == "true"
+
+                def _names(cmds):
+                    return sorted(c.name for c in cmds)
+
+                def _save_state():
+                    state_file.parent.mkdir(parents=True, exist_ok=True)
+                    state_file.write_text(json.dumps(state), encoding="utf-8")
+
+                # --- Fetch remote global commands (GET only, no create quota) ---
+                try:
+                    remote_global = await client.tree.fetch_commands()
+                    print(
+                        f"Remote global app commands: {len(remote_global)} "
+                        f"(missing locally→remote: {sorted(set(top_names) - set(_names(remote_global)))[:20]}, "
+                        f"extra remote: {sorted(set(_names(remote_global)) - set(top_names))[:20]})"
+                    )
+                except discord.HTTPException as e:
+                    print(f"Fetch remote global commands failed: HTTP {e.status} code={e.code} retry_after={e.retry_after} ({e})")
+
+                # --- Guild sync (immediate visibility, separate buckets) ---
+                # GUILD_CREATE chunking can lag on_ready; give guilds a moment
+                # to appear so every guild the bot is in gets synced once.
+                await asyncio.sleep(8)
+                for guild in list(client.guilds):
+                    try:
+                        remote_guild = await client.tree.fetch_commands(guild=guild)
+                        if _names(remote_guild) == sorted(top_names) and not force_sync:
+                            print(f"Guild {guild.id} ({guild.name}): already in sync ({len(remote_guild)} commands), skipped")
+                            continue
+                        client.tree.copy_global_to(guild=guild)
+                        synced_guild = await client.tree.sync(guild=guild)
+                        verified = await client.tree.fetch_commands(guild=guild)
+                        print(
+                            f"Guild sync {guild.id} ({guild.name}): synced {len(synced_guild)}, "
+                            f"verified remote={len(verified)} commands"
+                        )
+                    except discord.HTTPException as e:
+                        print(f"Guild sync {guild.id} failed: HTTP {e.status} code={e.code} retry_after={e.retry_after} ({e})")
+                    except Exception as e:
+                        print(f"Guild sync {guild.id} failed: {type(e).__name__}: {e}")
+
+                # --- Global sync (hash + cooldown gated) ---
                 if current_hash == prev_hash and not force_sync:
                     print(
-                        f"Slash commands unchanged ({len(tree_cmds)} cached, {len(all_commands)} Client Commands) — skipped sync to avoid 429 rate limits."
+                        f"Slash commands unchanged ({len(tree_cmds)} cached, {len(all_commands)} Client Commands) — skipped global sync to avoid 429 rate limits."
                     )
                     return
-
-                synced = await client.tree.sync()
-                hash_file.parent.mkdir(parents=True, exist_ok=True)
-                hash_file.write_text(current_hash, encoding="utf-8")
-                print(f"Synced Total {len(all_commands)} Client Commands and {len(synced)} Slash Commands")
+                now = time.time()
+                next_attempt = float(state.get("next_global_attempt", 0) or 0)
+                if now < next_attempt and not force_sync:
+                    when = datetime.fromtimestamp(next_attempt, tz=timezone.utc).isoformat()
+                    print(f"Global sync deferred until {when} (previous 429/30034 cooldown, state={state.get('last_error')})")
+                    return
+                try:
+                    synced = await client.tree.sync()
+                    verified_global = await client.tree.fetch_commands()
+                    hash_file.parent.mkdir(parents=True, exist_ok=True)
+                    hash_file.write_text(current_hash, encoding="utf-8")
+                    state = {"next_global_attempt": 0, "last_error": None}
+                    _save_state()
+                    print(
+                        f"Global slash sync complete: {len(synced)} synced, verified remote={len(verified_global)}, "
+                        f"{len(all_commands)} prefix commands"
+                    )
+                except discord.HTTPException as e:
+                    if getattr(e, "code", None) == 30034:
+                        # Daily application-command create limit: retry after UTC midnight.
+                        midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+                        from datetime import timedelta
+                        retry_after = (midnight + timedelta(days=1) - datetime.now(timezone.utc)).total_seconds() + 60
+                    else:
+                        retry_after = float(getattr(e, "retry_after", 0) or 3600)
+                    state = {
+                        "next_global_attempt": now + retry_after,
+                        "last_error": f"HTTP {e.status} code={getattr(e, 'code', None)} retry_after={retry_after:.0f}s",
+                    }
+                    _save_state()
+                    when = datetime.fromtimestamp(now + retry_after, tz=timezone.utc).isoformat()
+                    print(f"Error syncing global command tree: HTTP {e.status} code={getattr(e, 'code', None)} ({e}); next attempt not before {when}")
             except Exception as e:
-                print(f"Error syncing command tree: {e}")
+                print(f"Error syncing command tree: {type(e).__name__}: {e}")
 
         asyncio.get_running_loop().create_task(sync_commands())
         asyncio.get_running_loop().create_task(update_stats())

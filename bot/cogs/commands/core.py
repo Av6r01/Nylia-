@@ -49,25 +49,73 @@ class Utility(commands.Cog, name="Utility"):
             embed.set_footer(text=f"Song started at {spotify_activity.created_at.strftime('%H:%M')}")
         await ctx.send(embed=embed)
 
+    @commands.hybrid_command(name='info', help="Shows information about the bot.")
+    async def info(self, ctx: Context):
+        """Bot info (works as prefix `>info` and slash `/info`)."""
+        from utils.config import SUPPORT_SERVER, get_invite_url
+        bot = self.bot
+        guilds = len(bot.guilds)
+        users = sum(g.member_count or 0 for g in bot.guilds)
+        latency_ms = round(bot.latency * 1000) if bot.latency == bot.latency else 0
+        embed = discord.Embed(
+            title=f"{bot.user.name if bot.user else 'Nylia'} — Bot Info",
+            color=0x5865F2,
+            description=(
+                f"**Application ID:** `{bot.user.id if bot.user else 'unknown'}`\n"
+                f"**Servers:** `{guilds}` • **Users:** `{users}`\n"
+                f"**Latency:** `{latency_ms}ms` • **Prefix:** `{ctx.clean_prefix or '>'}`\n"
+                f"[Support Server]({SUPPORT_SERVER}) • [Invite Me]({get_invite_url(bot.user.id if bot.user else 0)})"
+            ),
+        )
+        await ctx.send(embed=embed)
+
     # No 'sync' alias: Owner cog owns the primary `sync` command.
     @commands.command(name='syncslash')
     @commands.is_owner()
     async def syncslash(self, ctx: Context, mode: str = "global"):
-        """Force sync slash commands globally, to this guild, or check status (owner only)."""
+        """Force sync slash commands globally, to this guild, to all guilds, or check status (owner only)."""
         client = self.bot
         mode = mode.strip().lower()
-        tree_cmds = client.tree.get_commands()
+        tree_cmds = list(client.tree.get_commands())
+        walked = list(client.tree.walk_commands())
         if mode == "status":
-            return await ctx.send(f"Loaded **{len(tree_cmds)}** slash commands (Discord limit: `100` global).")
+            lines = [
+                f"Local tree: **{len(tree_cmds)}** top-level, **{len(walked)}** incl. subcommands (Discord limit: `100` top-level)."
+            ]
+            try:
+                remote_global = await client.tree.fetch_commands()
+                lines.append(f"Remote global: **{len(remote_global)}** commands.")
+            except discord.HTTPException as e:
+                lines.append(f"Remote global fetch failed: HTTP {e.status} code={e.code} ({e})")
+            if ctx.guild is not None:
+                try:
+                    remote_guild = await client.tree.fetch_commands(guild=ctx.guild)
+                    lines.append(f"Remote guild (**{ctx.guild.name}**): **{len(remote_guild)}** commands.")
+                except discord.HTTPException as e:
+                    lines.append(f"Remote guild fetch failed: HTTP {e.status} code={e.code} ({e})")
+            return await ctx.send("\n".join(lines))
         try:
             if mode == "guild" and ctx.guild is not None:
                 client.tree.copy_global_to(guild=ctx.guild)
                 synced = await client.tree.sync(guild=ctx.guild)
-                await ctx.send(f"{SUCCESS} Synced **{len(synced)}** slash commands instantly to **{ctx.guild.name}**.")
+                verified = await client.tree.fetch_commands(guild=ctx.guild)
+                await ctx.send(f"{SUCCESS} Synced **{len(synced)}** slash commands to **{ctx.guild.name}** (verified remote: **{len(verified)}**).")
+            elif mode in ("allguilds", "guilds"):
+                results = []
+                for guild in list(client.guilds):
+                    try:
+                        client.tree.copy_global_to(guild=guild)
+                        synced = await client.tree.sync(guild=guild)
+                        verified = await client.tree.fetch_commands(guild=guild)
+                        results.append(f"{guild.name}: synced {len(synced)}, verified {len(verified)}")
+                    except discord.HTTPException as e:
+                        results.append(f"{guild.name}: FAILED HTTP {e.status} code={e.code} retry_after={e.retry_after}")
+                await ctx.send(f"{SUCCESS} Guild sync results:\n" + "\n".join(results))
             else:
                 import hashlib
                 import json
                 synced = await client.tree.sync()
+                verified_global = await client.tree.fetch_commands()
                 payload = sorted(
                     (c.name, json.dumps(c.to_dict(client.tree), sort_keys=True))
                     for c in tree_cmds
@@ -79,12 +127,12 @@ class Utility(commands.Cog, name="Utility"):
                 hash_file = BOT_DIR / "db" / "slash_sync_hash.txt"
                 hash_file.parent.mkdir(parents=True, exist_ok=True)
                 hash_file.write_text(current_hash, encoding="utf-8")
-                await ctx.send(f"{SUCCESS} Globally synced **{len(synced)}** slash commands.")
+                await ctx.send(f"{SUCCESS} Globally synced **{len(synced)}** slash commands (verified remote: **{len(verified_global)}**).")
         except discord.HTTPException as e:
             if e.status == 429:
-                await ctx.send(f"{ERROR} Discord rate-limited slash sync (429). Wait a few minutes or try `{ctx.clean_prefix}syncslash guild`.")
+                await ctx.send(f"{ERROR} Discord rate-limited slash sync (429 code={e.code} retry_after={e.retry_after}s). Do not retry until it expires; guild sync uses separate buckets: `{ctx.clean_prefix}syncslash guilds`.")
             else:
-                await ctx.send(f"{ERROR} Slash sync failed: `{e}`")
+                await ctx.send(f"{ERROR} Slash sync failed: HTTP {e.status} code={e.code} `{e}`")
 
     @commands.command(name='makeinvite', aliases=['createinvite', 'makeinv'])
     @commands.is_owner()

@@ -6,7 +6,7 @@
 # ║                                                                  ║
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/nylia                         ║
+# ║   discord  ──  https://discord.gg/TWtY6JDnVr                         ║
 # ║   youtube  ──  https://youtube.com/@NyliaDevs                   ║
 # ║   github   ──  https://github.com/NyliaDevs                     ║
 # ║                                                                  ║
@@ -24,7 +24,9 @@ BRAND_NAME = os.environ.get("brand_name", "Nylia")
 NAME       = BRAND_NAME
 BotName    = BRAND_NAME
 
-server         = os.environ.get("SUPPORT_SERVER", "https://discord.gg/nylia").strip() or "https://discord.gg/nylia"
+server         = os.environ.get("SUPPORT_SERVER", "https://discord.gg/TWtY6JDnVr").strip() or "https://discord.gg/TWtY6JDnVr"
+if "discord.gg/" in server:
+    server = "https://discord.gg/TWtY6JDnVr"
 SUPPORT_SERVER = server
 serverLink     = server
 ch             = server

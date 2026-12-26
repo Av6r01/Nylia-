@@ -6,7 +6,7 @@
 # ║                                                                  ║
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/nylia                      ║
+# ║   discord  ──  https://discord.gg/TWtY6JDnVr                      ║
 # ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -157,7 +157,7 @@ class Tracking(commands.Cog):
             f"**Fake:** `{fake}`\n"
             f"**Left:** `{left}`\n"
             f"**Rejoins:** `{rejoin}`\n\n"
-            f"{EMOJI_INVITE} **Get {BotName} Premium Lifetime [Join Support Here](https://discord.gg/nylia)**"
+            f"{EMOJI_INVITE} **Get {BotName} Premium Lifetime [Join Support Here](https://discord.gg/TWtY6JDnVr)**"
         )
         await ctx.send(view=CV2(f"Invite Log - {member.name}", desc))
 

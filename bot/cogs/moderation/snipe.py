@@ -6,7 +6,7 @@
 # ║                                                                  ║
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/nylia                      ║
+# ║   discord  ──  https://discord.gg/TWtY6JDnVr                      ║
 # ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -37,7 +37,7 @@ class Snipe(commands.Cog):
             'deleted_at': datetime.utcnow()
         }
 
-    @commands.command(name='snipe', help="Shows the most recently deleted message in the channel.")
+    @commands.hybrid_command(name='snipe', help="Shows the most recently deleted message in the channel.")
     @commands.has_permissions(manage_messages=True)
     async def snipe(self, ctx):
         # Check if there is a sniped message for the current channel

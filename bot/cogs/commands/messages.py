@@ -6,7 +6,7 @@
 # ║                                                                  ║
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/nylia                      ║
+# ║   discord  ──  https://discord.gg/TWtY6JDnVr                      ║
 # ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -34,7 +34,7 @@ class MessagesView(LayoutView):
                     f"**Daily Messages**: {daily_average}\n"
                     f"**Today Messages**: {today_count}\n"
                     f"**Total Messages**: {total}\n\n"
-                    f"**{ARROWRED}Upgrade Your Experience With [{BRAND_NAME} Noprefix](https://discord.gg/nylia)**"
+                    f"**{ARROWRED}Upgrade Your Experience With [{BRAND_NAME} Noprefix](https://discord.gg/TWtY6JDnVr)**"
                 ),
             )
         )

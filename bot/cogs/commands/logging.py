@@ -14,7 +14,7 @@
 
 # ║                                                                  ║
 
-# ║   discord  ──  https://discord.gg/nylia                      ║
+# ║   discord  ──  https://discord.gg/TWtY6JDnVr                      ║
 
 # ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 

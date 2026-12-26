@@ -6,7 +6,7 @@
 # ║                                                                  ║
 # ║            © 2026 NYLIA Devs — All Rights Reserved              ║
 # ║                                                                  ║
-# ║   discord  ──  https://discord.gg/nylia                          ║
+# ║   discord  ──  https://discord.gg/TWtY6JDnVr                          ║
 # ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
 # ║   github   ──  https://github.com/RayExo                        ║
 # ║                                                                  ║
@@ -297,6 +297,8 @@ class HelpView(ui.View):
         self.total_pages: int = 1
         self.add_item(HelpSelect(self, MAIN_MODULES, "❯ Main Categories (Security, Mod, Music, Utility...)", row=0, include_home=True))
         self.add_item(HelpSelect(self, EXTRA_MODULES, "❯ Extra, Premium, Social & Tools", row=1, include_home=False))
+        self.add_item(ui.Button(label="🌐 Support Server", style=discord.ButtonStyle.link, url=self.support_url, row=3))
+        self.add_item(ui.Button(label="➕ Invite Me", style=discord.ButtonStyle.link, url=self.invite_url, row=3))
         self._update_nav_buttons()
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
