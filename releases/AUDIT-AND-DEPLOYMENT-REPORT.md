@@ -78,9 +78,13 @@
 
 ## OAuth status
 - `NEXTAUTH_URL/SECRET`, `DISCORD_CLIENT_ID`, `NEXT_PUBLIC_DISCORD_CLIENT_ID` set.
-- **`DISCORD_CLIENT_SECRET` not yet set** — must be pasted by the account owner in
-  Vercel env UI (never in chat), plus redirect URI added in Discord Developer Portal.
-  Login cannot complete until both are done.
+- `DISCORD_CLIENT_SECRET` is now set in Vercel (Production, Secret type; value not
+  reproduced here) and production was redeployed.
+- Tested initiation from the live site: redirects to
+  `discord.com/oauth2/authorize?client_id=1552382272563576912&scope=identify guilds&redirect_uri=https://nylia-eta.vercel.app/api/auth/callback/discord`
+  and Discord replies **"Invalid OAuth2 redirect_uri"** — the redirect URI must be
+  added in Discord Developer Portal by the application-owner account (the Edge
+  Discord login used for testing owns no applications). Login completes once added.
 
 ## GitHub / packages
 - See commit produced with this report (`git log -1`).
@@ -91,7 +95,10 @@
 ## Remaining blockers
 1. Global slash sync pending Discord daily-create quota reset (cooldown in
    `bot/db/slash_sync_state.json`); guild slash commands already live in all 4 guilds.
-2. `DISCORD_CLIENT_SECRET` + Discord portal redirect (owner action, above).
+2. Discord portal redirect is the only remaining OAuth step (owner account): add
+   `https://nylia-eta.vercel.app/api/auth/callback/discord` for application
+   `1552382272563576912`. Secret is already set in Vercel. Because the secret was
+   shared in chat during setup, rotate it in the portal afterwards and update Vercel.
 3. Test artifacts on Altare to delete manually: `codefix.zip` (root),
    `bot/bot-update.zip`, `bot/hello.zip`, `bot/hello-marker.txt`, stray
    `bot/config.py`, `bot/lang.en.json`, root `CodeX.py` (<250 KiB, harmless).
