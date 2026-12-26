@@ -430,9 +430,9 @@ export default function LandingPage() {
             <div className="space-y-8">
                <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-white opacity-40">System</h4>
                <ul className="space-y-5 text-[11px] font-black uppercase tracking-widest text-slate-500">
-                  <li><Link href="#" className="hover:text-red-500 transition-colors">GitHub Repository</Link></li>
+                  <li><a href="https://github.com/Av6r01/Nylia-" target="_blank" rel="noopener noreferrer" className="hover:text-red-500 transition-colors">GitHub Repository</a></li>
                   <li><Link href="/docs" className="hover:text-red-500 transition-colors">Documentation</Link></li>
-                  <li><Link href="#" className="hover:text-red-500 transition-colors">API References</Link></li>
+                  <li><Link href="/docs" className="hover:text-red-500 transition-colors">API References</Link></li>
                </ul>
             </div>
             <div className="space-y-8">
@@ -440,7 +440,7 @@ export default function LandingPage() {
                <ul className="space-y-5 text-[11px] font-black uppercase tracking-widest text-slate-500">
                   <li><Link href="/privacy" className="hover:text-red-500 transition-colors">Privacy Shield</Link></li>
                   <li><Link href="/terms" className="hover:text-red-500 transition-colors">Terms of Service</Link></li>
-                  <li><Link href="#" className="hover:text-red-500 transition-colors">Discord Server</Link></li>
+                  <li><a href={process.env.NEXT_PUBLIC_SUPPORT_SERVER || "https://discord.gg/TWtY6JDnVr"} target="_blank" rel="noopener noreferrer" className="hover:text-red-500 transition-colors">Discord Server</a></li>
                </ul>
             </div>
           </div>
