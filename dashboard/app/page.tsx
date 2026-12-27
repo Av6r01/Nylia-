@@ -246,7 +246,7 @@ export default function LandingPage() {
             {/* Identity card */}
             <div className="relative">
               <div className="absolute -inset-6 bg-iris-600/15 blur-[70px] rounded-full" aria-hidden />
-              <div className="relative rounded-3xl border border-white/[0.08] bg-ink-850/90 shadow-lift p-7">
+              <div className="relative rounded-3xl border border-white/[0.08] bg-ink-850/90 shadow-lift p-7 animate-float-slow">
                 <div className="flex items-center gap-4">
                   {info?.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -298,7 +298,10 @@ export default function LandingPage() {
             <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {FEATURES.map((f) => (
                 <Link key={f.title} href={f.href} className="group rounded-3xl border border-white/[0.07] bg-ink-850 p-6 hover:border-iris-500/40 hover:shadow-lift transition-all">
-                  <span className={cn("inline-flex h-11 w-11 items-center justify-center rounded-2xl border", f.accent)}>
+                  <span
+                    className={cn("inline-flex h-11 w-11 items-center justify-center rounded-2xl border animate-float", f.accent)}
+                    style={{ animationDelay: `${FEATURES.indexOf(f) * 0.7}s` }}
+                  >
                     <f.icon className="h-5 w-5" />
                   </span>
                   <h3 className="mt-5 font-display text-lg font-bold text-white flex items-center gap-2">

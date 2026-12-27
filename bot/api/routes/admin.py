@@ -39,6 +39,16 @@ async def init_db():
         for col in ("guild_id", "module", "result"):
             if col not in cols:
                 await db.execute(f"ALTER TABLE audit_log ADD COLUMN {col} TEXT")
+        for col, ddl in (
+            ("scope", "ALTER TABLE audit_log ADD COLUMN scope TEXT DEFAULT 'guild'"),
+            ("target_id", "ALTER TABLE audit_log ADD COLUMN target_id TEXT"),
+            ("metadata", "ALTER TABLE audit_log ADD COLUMN metadata TEXT"),
+        ):
+            if col not in cols:
+                await db.execute(ddl)
+        await db.execute("CREATE INDEX IF NOT EXISTS idx_audit_guild ON audit_log (guild_id, created_at)")
+        await db.execute("CREATE INDEX IF NOT EXISTS idx_audit_scope ON audit_log (scope, created_at)")
+        await db.commit()
         # Default values
         await db.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('maintenance_mode', 'false')")
         await db.execute("INSERT OR IGNORE INTO config (key, value) VALUES ('global_notification', '')")
@@ -191,11 +201,12 @@ async def get_owner_overview(bot: "nylia" = Depends(get_bot)):
     }
 
 
-@router.get("/owner/audit", summary="Owner: privileged action audit log")
+@router.get("/owner/audit", summary="Owner: global bot-wide audit log (all guilds + system events)")
 async def get_owner_audit(
     guild_id: str | None = None,
     actor_id: str | None = None,
     module: str | None = None,
+    scope: str | None = None,
     limit: int = 100,
     offset: int = 0,
 ):
@@ -209,10 +220,12 @@ async def get_owner_audit(
         clauses.append("actor_id = ?"); params.append(str(actor_id))
     if module:
         clauses.append("module = ?"); params.append(module)
+    if scope:
+        clauses.append("scope = ?"); params.append(scope)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     async with aiosqlite.connect(CONFIG_DB) as db:
         async with db.execute(
-            f"SELECT actor_id, action, detail, created_at, guild_id, module, result FROM audit_log {where} ORDER BY id DESC LIMIT ? OFFSET ?",
+            f"SELECT actor_id, action, detail, created_at, guild_id, module, result, scope, target_id, metadata FROM audit_log {where} ORDER BY id DESC LIMIT ? OFFSET ?",
             (*params, limit, offset),
         ) as cursor:
             rows = await cursor.fetchall()
@@ -224,6 +237,8 @@ async def get_owner_audit(
             {
                 "actor_id": r[0], "action": r[1], "detail": r[2], "created_at": r[3],
                 "guild_id": r[4], "module": r[5], "result": r[6],
+                "scope": r[7] or ("guild" if r[4] else "global"),
+                "target_id": r[8], "metadata": r[9],
             }
             for r in rows
         ],

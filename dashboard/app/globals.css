@@ -83,6 +83,19 @@ body {
   }
 }
 
+/* Genuine floating motion: slow vertical drift for artwork/icons.
+   Disabled under prefers-reduced-motion by the global rule above. */
+@keyframes nylia-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+.animate-float {
+  animation: nylia-float 6.5s ease-in-out infinite alternate;
+}
+.animate-float-slow {
+  animation: nylia-float 9s ease-in-out infinite alternate;
+}
+
 /* Animated guild strip: seamless right-to-left marquee, pauses on
    hover/focus, static horizontal scroll under reduced-motion. */
 @keyframes guild-marquee {

@@ -303,6 +303,28 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
       request<{ status: string }>(`/guilds/${guildId}/command-controls/${encodeURIComponent(qualifiedName)}`, {
         method: "DELETE",
       }),
+    // Role management (hierarchy + bot Manage Roles enforced server-side)
+    createRole: (guildId: string, data: { name: string; color?: number; permissions?: number; hoist?: boolean; mentionable?: boolean }) =>
+      request<{ id: string; name: string; color: number; position: number }>(`/guilds/${guildId}/roles`, {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    updateRole: (guildId: string, roleId: string, data: { name?: string; color?: number; permissions?: number; hoist?: boolean; mentionable?: boolean }) =>
+      request<{ id: string; name: string; color: number; position: number }>(`/guilds/${guildId}/roles/${roleId}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }),
+    deleteRole: (guildId: string, roleId: string) =>
+      request<{ status: string }>(`/guilds/${guildId}/roles/${roleId}`, { method: "DELETE" }),
+    createRoleBackup: (guildId: string) =>
+      request<{ id: number; guild_id: string; role_count: number }>(`/guilds/${guildId}/roles/backup`, { method: "POST" }),
+    listRoleBackups: (guildId: string) =>
+      request<{ guild_id: string; backups: Array<{ id: number; created_by: string | null; created_at: string | null; role_count: number }> }>(`/guilds/${guildId}/roles/backups`),
+    restoreRoleBackup: (guildId: string, backupId: number, roleNames?: string[]) =>
+      request<{ created: Array<{ name: string; id: string }>; skipped_existing: string[]; failed: Array<{ name: string; error: string }> }>(
+        `/guilds/${guildId}/roles/backups/${backupId}/restore`,
+        { method: "POST", body: JSON.stringify({ role_names: roleNames ?? null }) },
+      ),
     getGuildAuditLogs: (guildId: string, limit = 100, module?: string) =>
       request<{ guild_id: string; total: number; entries: AuditEntryRow[] }>(
         `/guilds/${guildId}/audit-logs?limit=${limit}${module ? `&module=${encodeURIComponent(module)}` : ""}`,

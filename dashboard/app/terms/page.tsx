@@ -1,105 +1,130 @@
-/**
- * ╔══════════════════════════════════════════════════════════════════╗
- * ║                                                                  ║
- * ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
- * ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
- * ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
- * ║                                                                  ║
- * ║           © 2026 Nylia Devs — All Rights Reserved               ║
- * ║                                                                  ║
- * ║   discord  ──  https://discord.gg/TWtY6JDnVr                      ║
- * ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
- * ║   github   ──  https://github.com/RayExo                        ║
- * ║                                                                  ║
- * ╚══════════════════════════════════════════════════════════════════╝
- */
-
 "use client";
 
 import React from "react";
 import Link from "next/link";
-import { Bot, ChevronLeft, Scale, Terminal, ShieldAlert, Cpu } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Scale } from "lucide-react";
+import { PublicShell } from "@/components/public-shell";
+
+const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_SERVER || "https://discord.gg/TWtY6JDnVr";
+
+const SECTIONS: Array<[string, string[]]> = [
+  [
+    "1. Service description",
+    [
+      "Nylia is a Discord bot and web dashboard (the \"Service\") operated at nylia-eta.vercel.app with its backend API. The Service provides server-management features inside Discord servers where the bot is installed, including moderation, security, music, tickets, leveling and automation tooling, plus a web dashboard for configuring those features.",
+      "Features may change over time. The live Command Explorer at /commands, generated from the running bot, is the authoritative description of currently available commands.",
+    ],
+  ],
+  [
+    "2. Acceptance of these terms",
+    [
+      "By inviting the bot to a Discord server, signing in to the dashboard, or otherwise using the Service, you agree to these Terms of Service. If you do not agree, do not use the Service.",
+      "These terms are provided by [Legal entity / responsible person — to be confirmed by the project maintainer].",
+    ],
+  ],
+  [
+    "3. Eligibility",
+    [
+      "You must be at least 13 years old (or the minimum age required by Discord in your country, if higher) and able to form a binding agreement where you live.",
+      "Discord's own Terms of Service and Community Guidelines apply to your use of Discord and remain in force at all times.",
+    ],
+  ],
+  [
+    "4. Permitted use",
+    [
+      "Use the Service only for managing Discord servers you own or administer, and only through its intended interfaces (Discord commands, slash commands and the dashboard).",
+      "Configuration changes you make apply to the guild you selected and may affect other members of that guild — ensure you have permission to make them.",
+    ],
+  ],
+  [
+    "5. Prohibited behavior",
+    [
+      "Do not use the Service for harassment, raids, spam, token logging, evasion of moderation, or any illegal activity.",
+      "Do not attempt to bypass authentication, authorization, rate limits or audit logging; do not probe or overload the API; do not impersonate the project team.",
+      "Do not share or publish bot tokens, client secrets, session cookies or other credentials.",
+    ],
+  ],
+  [
+    "6. Abuse, security and enforcement",
+    [
+      "We may throttle, suspend or remove the bot from servers, and restrict dashboard access, where use violates these terms, Discord's terms, or threatens the Service's security or availability.",
+      "Security-relevant dashboard actions are recorded in audit logs. Automated abuse signals (rate limits, failed authorization) may result in temporary restriction.",
+    ],
+  ],
+  [
+    "7. Availability",
+    [
+      "The Service is provided on a best-effort basis without uptime guarantees. Hosting is provided by third parties (Altare for the bot/API, Vercel for this website, Cloudflare where applicable for edge/security features); outages of those providers can affect availability.",
+      "Features may be changed, limited or discontinued with reasonable notice in the support server where practicable.",
+    ],
+  ],
+  [
+    "8. User content and configurations",
+    [
+      "Guild configurations, ticket settings, moderation settings and similar data you store through the Service remain yours. You are responsible for their contents and for ensuring members of your server are informed where your local rules require it.",
+      "We do not claim ownership of your server content. Licence rights needed to operate the Service (for example, displaying your server's name/icon in the dashboard) are granted by you by using it.",
+    ],
+  ],
+  [
+    "9. Third-party services",
+    [
+      "The Service depends on Discord (OAuth and bot APIs), Vercel (website hosting), Altare (bot/API hosting) and Cloudflare (edge/security). Your use of those services is governed by their own terms.",
+    ],
+  ],
+  [
+    "10. Liability",
+    [
+      "To the maximum extent permitted by law, the Service is provided \"as is\" without warranties of any kind, express or implied, including fitness for a particular purpose. We are not liable for indirect, incidental or consequential damages, or for data loss resulting from third-party outages, unless caused by wilful misconduct.",
+      "Nothing in these terms limits liability that cannot be limited under applicable law.",
+    ],
+  ],
+  [
+    "11. Termination",
+    [
+      "You may stop using the Service at any time by removing the bot from your server and signing out. Data deletion requests are described in the Privacy Policy.",
+      "We may suspend or terminate access for violations of these terms after notice where practicable, or immediately in cases of abuse or security risk.",
+    ],
+  ],
+  [
+    "12. Changes to these terms",
+    [
+      "We may update these terms as the Service evolves. Material changes will be announced in the support server and reflected by the date below. Continued use after changes take effect constitutes acceptance.",
+    ],
+  ],
+  [
+    "13. Contact",
+    [
+      `Questions about these terms: join the official support server at ${SUPPORT_URL} or use the contact placeholder on the Support page. [Contact email — to be confirmed by the maintainer]`,
+    ],
+  ],
+];
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-ink-950 text-slate-200 font-sans">
-      {/* Background Decor */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[40%] bg-red-600/[0.03] blur-[120px] rounded-full" />
-      </div>
-
-      <nav className="fixed top-0 w-full z-50 border-b border-white/[0.03] bg-ink-950/80 backdrop-blur-3xl px-6 h-20 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-4 group">
-          <div className="h-10 w-10 rounded-xl bg-red-600 flex items-center justify-center group-hover:rotate-12 transition-transform">
-            <Bot className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-xl font-bold text-white font-outfit uppercase tracking-tighter">{process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"} Engine</span>
-        </Link>
-        <Link href="/">
-          <Button variant="ghost" className="text-slate-400 hover:text-white gap-2">
-            <ChevronLeft className="h-4 w-4" />
-            Back to Home
-          </Button>
-        </Link>
-      </nav>
-
-      <main className="relative z-10 pt-40 pb-32 px-6">
+    <PublicShell active="/terms">
+      <main className="px-5 sm:px-8 py-16 sm:py-20">
         <div className="max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-black uppercase tracking-widest mb-8">
-            <Scale className="h-3 w-3" />
-            Neural Protocol v2.4
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-iris-500/25 bg-iris-500/[0.08] text-iris-200 text-[10px] font-bold uppercase tracking-[0.2em] mb-7">
+            <Scale className="h-3.5 w-3.5" /> Legal
           </div>
-          
-          <h1 className="text-5xl md:text-7xl font-bold text-white font-outfit tracking-tighter uppercase mb-12 italic text-right">
-            Terms of <span className="text-red-500 not-italic">Service.</span>
-          </h1>
-
-          <div className="glass border-white/5 rounded-[40px] p-10 md:p-16 space-y-12 bg-gradient-to-br from-white/[0.01] to-transparent">
-            <section className="space-y-6">
-              <div className="flex items-center gap-4 text-white">
-                <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-red-500">
-                   <Terminal className="h-5 w-5" />
-                </div>
-                <h2 className="text-2xl font-bold font-outfit uppercase tracking-tight">Acceptance of Protocol</h2>
-              </div>
-              <p className="text-slate-400 leading-relaxed font-medium">
-                By integrating the {process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"} Engine into your Discord server, you agree to abide by these terms. The engine is provided &quot;as is,&quot; and while we strive for 100% uptime through our neural edge clusters, we are not liable for any data loss resulting from third-party API disruptions.
-              </p>
-            </section>
-
-            <section className="space-y-6">
-              <div className="flex items-center gap-4 text-white">
-                <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-red-500">
-                   <ShieldAlert className="h-5 w-5" />
-                </div>
-                <h2 className="text-2xl font-bold font-outfit uppercase tracking-tight">Usage Constraints</h2>
-              </div>
-              <p className="text-slate-400 leading-relaxed font-medium">
-                You may not use the {process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"} Engine for any illicit activities, including but not limited to: automated harassment, token logging, or raid coordination. Violation of these constraints will result in immediate neural deauthorization and blacklisting from the global cluster network.
-              </p>
-            </section>
-
-            <section className="space-y-6">
-              <div className="flex items-center gap-4 text-white">
-                <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-red-500">
-                   <Cpu className="h-5 w-5" />
-                </div>
-                <h2 className="text-2xl font-bold font-outfit uppercase tracking-tight">API & Scaling</h2>
-              </div>
-              <p className="text-slate-400 leading-relaxed font-medium">
-                We reserve the right to throttle or limit API access for guilds that exceed disproportionate resource allocations. High-scale enterprise clusters are available for communities requiring dedicated neural shards.
-              </p>
-            </section>
-
-            <div className="pt-12 border-t border-white/5">
-              <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.4em]">
-                March 2026 // Distributed via {process.env.NEXT_PUBLIC_BRAND_NAME || "Nylia"} Neural Cloud
-              </p>
-            </div>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">Terms of Service</h1>
+          <p className="mt-3 text-sm text-slate-500">Last updated: 27 December 2026</p>
+          <div className="mt-10 space-y-8">
+            {SECTIONS.map(([title, paragraphs]) => (
+              <section key={title}>
+                <h2 className="font-display text-xl font-bold text-white">{title}</h2>
+                {paragraphs.map((p) => (
+                  <p key={p.slice(0, 40)} className="mt-3 text-[15px] leading-relaxed text-slate-400">{p}</p>
+                ))}
+              </section>
+            ))}
           </div>
+          <p className="mt-12 text-sm text-slate-500">
+            See also our <Link href="/privacy" className="text-iris-300 underline underline-offset-4 hover:text-iris-200">Privacy Policy</Link> and join the{" "}
+            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-iris-300 underline underline-offset-4 hover:text-iris-200">official support server</a>.
+          </p>
         </div>
       </main>
-    </div>
+    </PublicShell>
   );
 }

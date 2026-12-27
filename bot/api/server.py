@@ -94,18 +94,32 @@ def create_app() -> FastAPI:
                 guild_id = guild_match.group(1) if guild_match else None
                 module = guild_match.group(2) if guild_match and guild_match.group(2) else request.url.path.split("/")[3] if len(request.url.path.split("/")) > 3 else "api"
                 actor = getattr(request.state, "auth_user_id", None) or getattr(request.state, "auth_type", "server")
+                scope = "guild" if guild_id else "global"
+                _segments = [s for s in request.url.path.split("/") if s]
+                target_id = _segments[-1] if len(_segments) > 4 and _segments[-1] != module else None
+                import json as _json
+
+                metadata = _json.dumps({"method": request.method, "path": request.url.path, "status": response.status_code})
                 async with _aiosqlite.connect("db/admin_config.db") as adb:
                     await adb.execute(
-                        "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT)"
+                        "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT, scope TEXT DEFAULT 'guild', target_id TEXT, metadata TEXT)"
                     )
                     async with adb.execute("PRAGMA table_info(audit_log)") as _cur:
                         _cols = {row[1] for row in await _cur.fetchall()}
-                    for _col in ("guild_id", "module", "result"):
+                    for _col, _ddl in (
+                        ("guild_id", "ALTER TABLE audit_log ADD COLUMN guild_id TEXT"),
+                        ("module", "ALTER TABLE audit_log ADD COLUMN module TEXT"),
+                        ("result", "ALTER TABLE audit_log ADD COLUMN result TEXT"),
+                        ("scope", "ALTER TABLE audit_log ADD COLUMN scope TEXT DEFAULT 'guild'"),
+                        ("target_id", "ALTER TABLE audit_log ADD COLUMN target_id TEXT"),
+                        ("metadata", "ALTER TABLE audit_log ADD COLUMN metadata TEXT"),
+                    ):
                         if _col not in _cols:
-                            await adb.execute(f"ALTER TABLE audit_log ADD COLUMN {_col} TEXT")
+                            await adb.execute(_ddl)
+                    await adb.execute("CREATE INDEX IF NOT EXISTS idx_audit_guild ON audit_log (guild_id, created_at)")
                     await adb.execute(
-                        "INSERT INTO audit_log (actor_id, action, detail, guild_id, module, result) VALUES (?, ?, ?, ?, ?, ?)",
-                        (str(actor), f"{request.method} {request.url.path}", f"status={response.status_code}", guild_id, module, "success"),
+                        "INSERT INTO audit_log (actor_id, action, detail, guild_id, module, result, scope, target_id, metadata) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (str(actor), f"{request.method} {request.url.path}", f"status={response.status_code}", guild_id, module, "success", scope, target_id, metadata),
                     )
                     await adb.commit()
             except Exception:

@@ -1,105 +1,120 @@
-/**
- * ╔══════════════════════════════════════════════════════════════════╗
- * ║                                                                  ║
- * ║   ░█▀▀░█▀█░█▀▄░█▀▀░█░█   ░█▀▄░█▀▀░█░█░█▀▀                     ║
- * ║   ░█░░░█░█░█░█░█▀▀░▄▀▄   ░█░█░█▀▀░▀▄▀░▀▀█                     ║
- * ║   ░▀▀▀░▀▀▀░▀▀░░▀▀▀░▀░▀   ░▀▀░░▀▀▀░░▀░░▀▀▀                     ║
- * ║                                                                  ║
- * ║           © 2026 Nylia Devs — All Rights Reserved               ║
- * ║                                                                  ║
- * ║   discord  ──  https://discord.gg/TWtY6JDnVr                      ║
- * ║   youtube  ──  https://youtube.com/@NYLIADevs                   ║
- * ║   github   ──  https://github.com/RayExo                        ║
- * ║                                                                  ║
- * ╚══════════════════════════════════════════════════════════════════╝
- */
-
 "use client";
 
 import React from "react";
 import Link from "next/link";
-import { Bot, ChevronLeft, ShieldCheck, Lock, Eye, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShieldCheck } from "lucide-react";
+import { PublicShell } from "@/components/public-shell";
+
+const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_SERVER || "https://discord.gg/TWtY6JDnVr";
+
+const SECTIONS: Array<[string, string[]]> = [
+  [
+    "1. Who we are",
+    [
+      "This Privacy Policy describes how the Nylia Discord bot and dashboard (the \"Service\") process personal data. The responsible party is [Legal entity / responsible person — to be confirmed by the project maintainer]. Questions: use the official support server linked below.",
+    ],
+  ],
+  [
+    "2. Discord OAuth and account data",
+    [
+      "When you sign in, Discord's OAuth2 flow shares your Discord user ID, username, avatar and the list of servers you belong to (scopes: identify, guilds), as shown on Discord's consent screen. We do not receive your Discord password.",
+      "Your OAuth access token is used server-side to verify your identity and guild permissions on API requests. It is held in the NextAuth session cookie for this website and is not stored in our bot databases.",
+    ],
+  ],
+  [
+    "3. Guild configuration and bot data",
+    [
+      "To operate features, the bot stores per-guild configuration in SQLite databases on the bot host: command prefix, automod rules, anti-nuke trust lists, ticket settings and records (including transcripts of tickets created through the bot), leveling/XP records, welcome/verification/logging settings, reaction-role mappings, moderation state such as warnings, and per-guild command restrictions.",
+      "This data is scoped by Discord guild ID and is only used to provide the features for that guild.",
+    ],
+  ],
+  [
+    "4. Audit and technical logs",
+    [
+      "Dashboard configuration changes are recorded in an append-only audit log (actor Discord ID, guild ID, module, action, target, timestamp, result). A separate, strictly guild-scoped view is shown inside each guild's panel; only authorized bot owners can see the global view.",
+      "The API also keeps short-lived technical request logs (timestamp, path, status, duration, client IP) for security and debugging.",
+      "We do not log message contents for analytics. Message content is processed transiently by the bot to execute commands and moderation features you configure.",
+    ],
+  ],
+  [
+    "5. Cookies and security verification",
+    [
+      "This website uses essential cookies for the NextAuth session. If Cloudflare Turnstile is enabled for the dashboard gate, a short-lived HttpOnly verification cookie is set after successful server-side verification; Turnstile tokens themselves are single-use and expire within minutes (see section 7).",
+      "We do not run advertising trackers.",
+    ],
+  ],
+  [
+    "6. External service providers",
+    [
+      "Discord (OAuth, bot gateway and APIs), Vercel (website hosting and session handling), Altare (bot and API hosting, including the nylia-api.go.altare.global hostname), and Cloudflare (edge network and, where enabled, Turnstile verification) process data on our behalf solely to operate the Service, each under their own privacy policies.",
+    ],
+  ],
+  [
+    "7. Cloudflare Turnstile",
+    [
+      "Where enabled, the dashboard access gate loads Cloudflare Turnstile in your browser. The resulting token is verified server-side against Cloudflare's Siteverify endpoint before dashboard access is granted. Cloudflare receives your IP address and browser signals as part of that check. Tokens are never reused as session credentials.",
+    ],
+  ],
+  [
+    "8. Retention",
+    [
+      "Guild configuration and feature data are kept while the bot remains in the guild and are deleted when you remove the bot or request deletion (see section 9), apart from backups taken for recovery which age out with the hosting rotation.",
+      "Audit log entries are retained to preserve the accountability record of privileged actions. Technical request logs are short-lived operational data.",
+    ],
+  ],
+  [
+    "9. Your choices and deletion requests",
+    [
+      "You can stop all processing for a guild at any time by removing the bot from that guild. To request deletion of stored data (guild configuration, ticket/moderation records, audit entries that reference you), contact us via the official support server with your guild ID and user ID; we will delete or anonymize the data subject to legal retention duties.",
+      "You can also review and revoke the app's access to your Discord account at any time in Discord's Authorized Apps settings.",
+    ],
+  ],
+  [
+    "10. Security",
+    [
+      "Access is protected by Discord OAuth, server-side guild-permission checks on every API request, an explicit bot-owner allowlist for global views, rate limiting, and secrets kept only in server-side environment variables. No system is perfectly secure; report suspected issues via the support server.",
+    ],
+  ],
+  [
+    "11. Children",
+    [
+      "The Service is intended for Discord users who meet Discord's minimum age requirements. We do not knowingly store data relating to children who do not meet those requirements.",
+    ],
+  ],
+  [
+    "12. Changes to this policy",
+    [
+      "We may update this policy as the Service evolves. Material changes will be announced in the support server and reflected by the date below.",
+    ],
+  ],
+];
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-ink-950 text-slate-200 font-sans">
-      {/* Background Decor */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] bg-red-500/[0.03] blur-[120px] rounded-full" />
-      </div>
-
-      <nav className="fixed top-0 w-full z-50 border-b border-white/[0.03] bg-ink-950/80 backdrop-blur-3xl px-6 h-20 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-4 group">
-          <div className="h-9 w-9 rounded-xl bg-red-600 flex items-center justify-center mr-4">
-            <Bot className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-xl font-bold text-white font-outfit uppercase tracking-tighter">Nylia Engine</span>
-        </Link>
-        <Link href="/">
-          <Button variant="ghost" className="text-slate-400 hover:text-white gap-2">
-            <ChevronLeft className="h-4 w-4" />
-            Back to Home
-          </Button>
-        </Link>
-      </nav>
-
-      <main className="relative z-10 pt-40 pb-32 px-6">
+    <PublicShell active="/privacy">
+      <main className="px-5 sm:px-8 py-16 sm:py-20">
         <div className="max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-black uppercase tracking-widest mb-8">
-            <ShieldCheck className="h-3 w-3" />
-            Privacy Shield v2.0
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-iris-500/25 bg-iris-500/[0.08] text-iris-200 text-[10px] font-bold uppercase tracking-[0.2em] mb-7">
+            <ShieldCheck className="h-3.5 w-3.5" /> Legal
           </div>
-          
-          <h1 className="text-5xl md:text-7xl font-bold text-white font-outfit tracking-tighter uppercase mb-12 italic">
-            Privacy <span className="text-red-500 not-italic">Policy.</span>
-          </h1>
-
-          <div className="glass border-white/5 rounded-[40px] p-10 md:p-16 space-y-12">
-            <section className="space-y-6">
-              <div className="flex items-center gap-4 text-white">
-                <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-red-500">
-                   <Eye className="h-5 w-5" />
-                </div>
-                <h2 className="text-2xl font-bold font-outfit uppercase tracking-tight">Data Collection</h2>
-              </div>
-              <p className="text-slate-400 leading-relaxed font-medium">
-                The Nylia Engine collects only the minimum necessary data to function within Discord. This includes your Discord User ID, Server (Guild) ID, and configuration settings provided during setup. We do not store message content unless explicitly configured for logging purposes by server administrators.
-              </p>
-            </section>
-
-            <section className="space-y-6">
-              <div className="flex items-center gap-4 text-white">
-                <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-red-500">
-                   <Lock className="h-5 w-5" />
-                </div>
-                <h2 className="text-2xl font-bold font-outfit uppercase tracking-tight">Data Integrity</h2>
-              </div>
-              <p className="text-slate-400 leading-relaxed font-medium">
-                All configuration data is AES-256 encrypted at rest. Our neural vaults are distributed across global edge nodes, ensuring that your server settings are both secure and instantly available. We never sell or distribute your data to third parties.
-              </p>
-            </section>
-
-            <section className="space-y-6">
-              <div className="flex items-center gap-4 text-white">
-                <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-red-500">
-                   <FileText className="h-5 w-5" />
-                </div>
-                <h2 className="text-2xl font-bold font-outfit uppercase tracking-tight">User Rights</h2>
-              </div>
-              <p className="text-slate-400 leading-relaxed font-medium">
-                You have the right to request a full dump of your data or immediate deletion of all configurations associated with your Discord account or guild. These requests can be initialized through our support matrix or directly within the dashboard settings.
-              </p>
-            </section>
-
-            <div className="pt-12 border-t border-white/5">
-              <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.4em]">
-                Last Modified: March 2026 // Neural Jurisdiction: Global Edge Network
-              </p>
-            </div>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">Privacy Policy</h1>
+          <p className="mt-3 text-sm text-slate-500">Last updated: 27 December 2026</p>
+          <div className="mt-10 space-y-8">
+            {SECTIONS.map(([title, paragraphs]) => (
+              <section key={title}>
+                <h2 className="font-display text-xl font-bold text-white">{title}</h2>
+                {paragraphs.map((p) => (
+                  <p key={p.slice(0, 40)} className="mt-3 text-[15px] leading-relaxed text-slate-400">{p}</p>
+                ))}
+              </section>
+            ))}
           </div>
+          <p className="mt-12 text-sm text-slate-500">
+            See also our <Link href="/terms" className="text-iris-300 underline underline-offset-4 hover:text-iris-200">Terms of Service</Link> or join the{" "}
+            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-iris-300 underline underline-offset-4 hover:text-iris-200">official support server</a>.
+          </p>
         </div>
       </main>
-    </div>
+    </PublicShell>
   );
 }

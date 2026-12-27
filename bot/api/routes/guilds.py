@@ -1936,11 +1936,16 @@ async def delete_command_control(guild_id: int, qualified_name: str):
     return {"status": "success"}
 
 
-@router.get("/{guild_id}/audit-logs", summary="Dashboard configuration audit history for this guild")
+@router.get("/{guild_id}/audit-logs", summary="Dashboard configuration audit history for this guild ONLY (strict guild isolation)")
 async def get_guild_audit_logs(guild_id: int, limit: int = 100, offset: int = 0, module: str | None = None):
+    # STRICT ISOLATION: this endpoint only ever returns rows whose guild_id
+    # exactly matches the path guild (server-side verified upstream in
+    # verify_api_key). System-wide (global-scope) rows are never included.
+    # Legacy rows with NULL scope are treated as guild rows only when their
+    # guild_id matches — global rows have guild_id NULL and cannot leak here.
     limit = max(1, min(limit, 500))
     offset = max(0, offset)
-    clauses = ["guild_id = ?"]
+    clauses = ["guild_id = ?", "(scope = 'guild' OR scope IS NULL)"]
     params: list = [str(guild_id)]
     if module:
         clauses.append("module = ?")
@@ -1948,18 +1953,25 @@ async def get_guild_audit_logs(guild_id: int, limit: int = 100, offset: int = 0,
     where = "WHERE " + " AND ".join(clauses)
     db = await aiosqlite.connect("db/admin_config.db")
     try:
-        # Table/columns are created by the admin router init; be defensive here too.
         await db.execute(
-            "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT)"
+            "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id TEXT, action TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, guild_id TEXT, module TEXT, result TEXT, scope TEXT DEFAULT 'guild', target_id TEXT, metadata TEXT)"
         )
         async with db.execute("PRAGMA table_info(audit_log)") as _cur:
             _cols = {row[1] for row in await _cur.fetchall()}
-        for _col in ("guild_id", "module", "result"):
+        for _col, _ddl in (
+            ("guild_id", "ALTER TABLE audit_log ADD COLUMN guild_id TEXT"),
+            ("module", "ALTER TABLE audit_log ADD COLUMN module TEXT"),
+            ("result", "ALTER TABLE audit_log ADD COLUMN result TEXT"),
+            ("scope", "ALTER TABLE audit_log ADD COLUMN scope TEXT DEFAULT 'guild'"),
+            ("target_id", "ALTER TABLE audit_log ADD COLUMN target_id TEXT"),
+            ("metadata", "ALTER TABLE audit_log ADD COLUMN metadata TEXT"),
+        ):
             if _col not in _cols:
-                await db.execute(f"ALTER TABLE audit_log ADD COLUMN {_col} TEXT")
+                await db.execute(_ddl)
+        await db.execute("CREATE INDEX IF NOT EXISTS idx_audit_guild ON audit_log (guild_id, created_at)")
         await db.commit()
         async with db.execute(
-            f"SELECT actor_id, action, detail, created_at, guild_id, module, result FROM audit_log {where} ORDER BY id DESC LIMIT ? OFFSET ?",
+            f"SELECT actor_id, action, detail, created_at, guild_id, module, result, scope, target_id, metadata FROM audit_log {where} ORDER BY id DESC LIMIT ? OFFSET ?",
             (*params, limit, offset),
         ) as cursor:
             rows = await cursor.fetchall()
@@ -1969,11 +1981,226 @@ async def get_guild_audit_logs(guild_id: int, limit: int = 100, offset: int = 0,
         await db.close()
     return {
         "guild_id": str(guild_id),
+        "scope": "guild",
         "total": total,
         "entries": [
-            {"actor_id": r[0], "action": r[1], "detail": r[2], "created_at": r[3], "guild_id": r[4], "module": r[5], "result": r[6]}
+            {
+                "actor_id": r[0], "action": r[1], "detail": r[2], "created_at": r[3],
+                "guild_id": r[4], "module": r[5], "result": r[6],
+                "scope": r[7] or "guild", "target_id": r[8], "metadata": r[9],
+            }
             for r in rows
         ],
     }
+
+
+# --- Role management + backup/restore (Dashboard-driven, hierarchy-checked) ---
+
+ROLE_BACKUPS_DB = "db/role_backups.db"
+
+
+async def _role_backups_db():
+    db = await aiosqlite.connect(ROLE_BACKUPS_DB)
+    await db.execute(
+        "CREATE TABLE IF NOT EXISTS role_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "guild_id TEXT NOT NULL, created_by TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, payload TEXT NOT NULL)"
+    )
+    await db.commit()
+    return db
+
+
+class RoleCreateBody(BaseModel):
+    name: str
+    color: Optional[int] = None
+    permissions: Optional[int] = None
+    hoist: bool = False
+    mentionable: bool = False
+
+
+class RoleUpdateBody(BaseModel):
+    name: Optional[str] = None
+    color: Optional[int] = None
+    permissions: Optional[int] = None
+    hoist: Optional[bool] = None
+    mentionable: Optional[bool] = None
+
+
+class RoleRestoreBody(BaseModel):
+    role_names: Optional[List[str]] = None
+
+
+def _actor_id(request: Request) -> str:
+    return str(getattr(request.state, "auth_user_id", None) or getattr(request.state, "auth_type", "server"))
+
+
+def _role_guild_or_404(bot, guild_id: int):
+    guild = bot.get_guild(guild_id)
+    if not guild:
+        raise HTTPException(status_code=404, detail="Guild not found")
+    if not guild.me or not guild.me.guild_permissions.manage_roles:
+        raise HTTPException(status_code=403, detail="The bot is missing the Manage Roles permission in this server")
+    return guild
+
+
+def _check_role_hierarchy(guild, role) -> None:
+    if role.id == guild.id:
+        raise HTTPException(status_code=403, detail="The @everyone role cannot be modified")
+    if getattr(role, "managed", False):
+        raise HTTPException(status_code=403, detail="Managed (integration) roles cannot be modified")
+    if guild.me.top_role.position <= role.position:
+        raise HTTPException(status_code=403, detail="That role is at or above the bot's highest role")
+
+
+@router.post("/{guild_id}/roles", summary="Create a role (bot Manage Roles + hierarchy checked)")
+async def create_guild_role(guild_id: int, data: RoleCreateBody, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = _role_guild_or_404(bot, guild_id)
+    name = (data.name or "").strip()
+    if not name or len(name) > 100:
+        raise HTTPException(status_code=422, detail="Role name must be 1-100 characters")
+    try:
+        role = await guild.create_role(
+            name=name,
+            permissions=discord.Permissions(data.permissions or 0),
+            colour=discord.Colour(data.color) if data.color is not None else discord.Colour.default(),
+            hoist=data.hoist,
+            mentionable=data.mentionable,
+            reason=f"Nylia dashboard role create by {_actor_id(request)}",
+        )
+    except discord.Forbidden:
+        raise HTTPException(status_code=403, detail="Discord denied role creation (check bot Manage Roles and hierarchy)")
+    except discord.HTTPException as e:
+        raise HTTPException(status_code=502, detail=f"Discord role creation failed: {e}")
+    return {"id": str(role.id), "name": role.name, "color": role.color.value, "position": role.position}
+
+
+@router.patch("/{guild_id}/roles/{role_id}", summary="Edit a role (hierarchy checked)")
+async def edit_guild_role(guild_id: int, role_id: int, data: RoleUpdateBody, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = _role_guild_or_404(bot, guild_id)
+    role = guild.get_role(role_id)
+    if not role:
+        raise HTTPException(status_code=404, detail="Role not found")
+    _check_role_hierarchy(guild, role)
+    kwargs = {"reason": f"Nylia dashboard role edit by {_actor_id(request)}"}
+    if data.name is not None:
+        kwargs["name"] = data.name.strip()[:100]
+    if data.color is not None:
+        kwargs["colour"] = discord.Colour(data.color)
+    if data.permissions is not None:
+        kwargs["permissions"] = discord.Permissions(data.permissions)
+    if data.hoist is not None:
+        kwargs["hoist"] = data.hoist
+    if data.mentionable is not None:
+        kwargs["mentionable"] = data.mentionable
+    try:
+        await role.edit(**kwargs)
+    except discord.Forbidden:
+        raise HTTPException(status_code=403, detail="Discord denied role edit (hierarchy/permission)")
+    except discord.HTTPException as e:
+        raise HTTPException(status_code=502, detail=f"Discord role edit failed: {e}")
+    return {"id": str(role.id), "name": role.name, "color": role.color.value, "position": role.position}
+
+
+@router.delete("/{guild_id}/roles/{role_id}", summary="Delete a role (hierarchy checked; dashboard confirms first)")
+async def delete_guild_role(guild_id: int, role_id: int, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = _role_guild_or_404(bot, guild_id)
+    role = guild.get_role(role_id)
+    if not role:
+        raise HTTPException(status_code=404, detail="Role not found")
+    _check_role_hierarchy(guild, role)
+    try:
+        await role.delete(reason=f"Nylia dashboard role delete by {_actor_id(request)}")
+    except discord.Forbidden:
+        raise HTTPException(status_code=403, detail="Discord denied role deletion (hierarchy/permission)")
+    except discord.HTTPException as e:
+        raise HTTPException(status_code=502, detail=f"Discord role deletion failed: {e}")
+    return {"status": "success", "deleted_role_id": str(role_id)}
+
+
+def _role_snapshot(role) -> dict:
+    return {
+        "name": role.name,
+        "color": role.color.value,
+        "permissions": role.permissions.value,
+        "hoist": bool(role.hoist),
+        "mentionable": bool(role.mentionable),
+        "position": role.position,
+    }
+
+
+@router.post("/{guild_id}/roles/backup", summary="Create a role backup snapshot")
+async def create_role_backup(guild_id: int, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = _role_guild_or_404(bot, guild_id)
+    payload = [_role_snapshot(r) for r in guild.roles if r.id != guild.id and not r.managed]
+    db = await _role_backups_db()
+    try:
+        cursor = await db.execute(
+            "INSERT INTO role_backups (guild_id, created_by, payload) VALUES (?, ?, ?)",
+            (str(guild_id), _actor_id(request), json.dumps(payload)),
+        )
+        await db.commit()
+        backup_id = cursor.lastrowid
+    finally:
+        await db.close()
+    return {"id": backup_id, "guild_id": str(guild_id), "role_count": len(payload)}
+
+
+@router.get("/{guild_id}/roles/backups", summary="List role backups for this guild")
+async def list_role_backups(guild_id: int):
+    db = await _role_backups_db()
+    try:
+        async with db.execute(
+            "SELECT id, created_by, created_at, payload FROM role_backups WHERE guild_id = ? ORDER BY id DESC",
+            (str(guild_id),),
+        ) as cursor:
+            rows = await cursor.fetchall()
+    finally:
+        await db.close()
+    return {
+        "guild_id": str(guild_id),
+        "backups": [
+            {"id": r[0], "created_by": r[1], "created_at": r[2], "role_count": len(json.loads(r[3] or "[]"))}
+            for r in rows
+        ],
+    }
+
+
+@router.post("/{guild_id}/roles/backups/{backup_id}/restore", summary="Restore missing roles from a backup (existing roles are skipped, never overwritten)")
+async def restore_role_backup(guild_id: int, backup_id: int, data: RoleRestoreBody, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = _role_guild_or_404(bot, guild_id)
+    db = await _role_backups_db()
+    try:
+        async with db.execute(
+            "SELECT payload FROM role_backups WHERE id = ? AND guild_id = ?", (backup_id, str(guild_id))
+        ) as cursor:
+            row = await cursor.fetchone()
+    finally:
+        await db.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="Backup not found for this guild")
+    wanted = set(data.role_names or [])
+    existing = {r.name.lower() for r in guild.roles}
+    created: list[dict] = []
+    skipped: list[str] = []
+    failed: list[dict] = []
+    for snap in json.loads(row[0] or "[]"):
+        name = snap.get("name") or ""
+        if wanted and name not in wanted:
+            continue
+        if name.lower() in existing:
+            skipped.append(name)
+            continue
+        try:
+            role = await guild.create_role(
+                name=name[:100],
+                permissions=discord.Permissions(int(snap.get("permissions") or 0)),
+                colour=discord.Colour(int(snap.get("color") or 0)),
+                hoist=bool(snap.get("hoist")),
+                mentionable=bool(snap.get("mentionable")),
+                reason=f"Nylia dashboard role restore (backup {backup_id}) by {_actor_id(request)}",
+            )
+            created.append({"name": role.name, "id": str(role.id)})
+        except discord.HTTPException as e:
+            failed.append({"name": name, "error": str(e)})
+    return {"created": created, "skipped_existing": skipped, "failed": failed}
 
 

@@ -17,6 +17,7 @@ import {
   Zap, Users, Wrench, CircleDot, Eye
 } from "lucide-react";
 import { useSession, signIn, signOut } from "next-auth/react";
+import { Turnstile } from "@/components/turnstile";
 import { cn, isAdmin } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { AdminConfig, GuildDetails } from "@/types/api";
@@ -53,6 +54,8 @@ function moduleGroups(g: string): NavGroup[] {
         item("Overview", "", LayoutGrid, "blue"),
         item("Server Settings", "/settings", Settings, "slate"),
         item("Commands", "/commands", Terminal, "indigo"),
+        item("Setup Center", "/setup", LayoutGrid, "blue"),
+        item("Roles", "/roles", Users, "purple"),
         item("Bot Statistics", "/stats", Activity, "green"),
       ],
     },
@@ -158,6 +161,57 @@ export default function DashboardLayout({
     api.getAdminStats().then(() => setShowAdminPanel(true)).catch(() => setShowAdminPanel(false));
   }, [status]);
 
+  // Cloudflare Turnstile gate: once per authenticated browser session.
+  // The server decides enabled/verified (signed HttpOnly cookie); this UI
+  // only collects the token. When Turnstile is not configured the API
+  // reports enabled=false and the gate never appears.
+  const [gateState, setGateState] = useState<"checking" | "challenge" | "open">("checking");
+  const [gateError, setGateError] = useState<string | null>(null);
+  const [gateToken, setGateToken] = useState<string | null>(null);
+  const [gateBusy, setGateBusy] = useState(false);
+  const [widgetKey, setWidgetKey] = useState(0);
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    let cancelled = false;
+    fetch("/api/auth/turnstile")
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled) return;
+        if (!d.enabled || d.verified) setGateState("open");
+        else setGateState("challenge");
+      })
+      .catch(() => { if (!cancelled) setGateState("open"); });
+    return () => { cancelled = true; };
+  }, [status]);
+
+  const submitGateToken = async () => {
+    if (!gateToken) return;
+    setGateBusy(true);
+    setGateError(null);
+    try {
+      const res = await fetch("/api/auth/turnstile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: gateToken }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        window.location.reload();
+        return;
+      }
+      setGateError(data.error || "Verification failed. Please retry — tokens are single-use and expire after five minutes.");
+      setGateToken(null);
+      setWidgetKey((k) => k + 1);
+    } catch {
+      setGateError("Verification request failed (network). Please retry.");
+      setGateToken(null);
+      setWidgetKey((k) => k + 1);
+    } finally {
+      setGateBusy(false);
+    }
+  };
+
   // Authentication is never triggered automatically — the user must click
   // the "Sign in with Discord" button on the login gate below.
 
@@ -211,6 +265,66 @@ export default function DashboardLayout({
           <p className="text-[10px] text-slate-600 uppercase tracking-[0.2em] mt-8">
             The button above opens Discord&apos;s official OAuth consent screen
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "authenticated" && gateState === "checking") {
+    return (
+      <div className="min-h-screen bg-ink-950 flex items-center justify-center">
+        <div className="animate-pulse flex flex-col items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-iris-sheen flex items-center justify-center shadow-glow">
+            <span className="font-black text-white italic text-xl">{process.env.NEXT_PUBLIC_BRAND_NAME_WORD || "NY"}</span>
+          </div>
+          <p className="text-slate-400 font-bold tracking-widest uppercase text-xs">Verifying session…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "authenticated" && gateState === "challenge") {
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+    return (
+      <div className="min-h-screen bg-ink-950 text-slate-200 flex items-center justify-center p-6">
+        <div className="w-full max-w-md rounded-[2rem] border border-white/[0.08] bg-ink-850 shadow-lift p-8 text-center">
+          <span className="mx-auto h-14 w-14 rounded-2xl bg-iris-sheen flex items-center justify-center shadow-glow">
+            <ShieldCheck className="h-7 w-7 text-white" />
+          </span>
+          <h1 className="mt-6 font-display text-2xl font-bold text-white">Verify you&apos;re human</h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
+            One quick Cloudflare check protects the dashboard. Complete it once per session —
+            your token is verified server-side and never reused.
+          </p>
+          <div className="mt-6 flex justify-center">
+            {siteKey ? (
+              <Turnstile
+                key={widgetKey}
+                siteKey={siteKey}
+                onToken={(t) => { setGateToken(t); setGateError(null); }}
+                onError={(m) => setGateError(m)}
+                onExpire={() => { setGateToken(null); setGateError("Verification expired — please complete the new challenge."); setWidgetKey((k) => k + 1); }}
+              />
+            ) : (
+              <p className="text-sm text-amber-300">Turnstile site key is not configured on this deployment.</p>
+            )}
+          </div>
+          {gateError && (
+            <p role="alert" className="mt-4 rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-4 py-3 text-[13px] text-rose-200">{gateError}</p>
+          )}
+          <button
+            onClick={submitGateToken}
+            disabled={!gateToken || gateBusy}
+            className="mt-6 w-full h-12 rounded-xl bg-iris-600 hover:bg-iris-500 disabled:opacity-50 text-white text-sm font-bold uppercase tracking-wider shadow-glow transition-all"
+          >
+            {gateBusy ? "Verifying…" : "Enter dashboard"}
+          </button>
+          <button
+            onClick={() => signOut({ callbackUrl: "/" })}
+            className="mt-3 text-[12px] font-semibold text-slate-500 hover:text-white transition-colors"
+          >
+            Sign out instead
+          </button>
         </div>
       </div>
     );
