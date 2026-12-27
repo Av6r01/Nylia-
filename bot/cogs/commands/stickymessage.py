@@ -186,7 +186,7 @@ class StickyMessage(commands.Cog):
         embed = discord.Embed(title=f"Sticky Messages in {ctx.guild.name}", color=RED_THEME_COLOR)
         for sticky in stickies:
             channel = self.bot.get_channel(sticky['channel_id'])
-            status = "<:tick:1584642316575047690> Enabled" if sticky['enabled'] else "<:cross:1584642130377310228> Disabled"
+            status = "<:tick:1586635911519543377> Enabled" if sticky['enabled'] else "<:cross:1586635597894914220> Disabled"
             embed.add_field(
                 name=f"#{channel.name if channel else 'Unknown Channel'}",
                 value=f"**Type**: {sticky['message_type'].title()}\n**Status**: {status}\n**Delay**: {sticky['delay_seconds']}s",

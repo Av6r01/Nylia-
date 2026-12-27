@@ -8,7 +8,7 @@ class _nickname(commands.Cog):
     """Nicknames commands"""
 
     def help_custom(self):
-        emoji = "<:tag:1584642302595305784>"
+        emoji = "<:tag:1586635893324648540>"
         label = "Nicknames"
         description = "Manage nicknames, requests, rules, and locks"
         return emoji, label, description

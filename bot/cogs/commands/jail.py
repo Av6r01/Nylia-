@@ -115,7 +115,7 @@ class Jail(commands.Cog):
         self.conn.commit()
 
         try:
-            await member.send(f"<:unlock:1584642337416413198> You have been unjailed in **{guild.name}**.")
+            await member.send(f"<:unlock:1586635947498278912> You have been unjailed in **{guild.name}**.")
         except:
             pass
 
@@ -127,7 +127,7 @@ class Jail(commands.Cog):
                     f"**User:** {member.mention}\n"
                     f"**Time:** <t:{int(datetime.utcnow().timestamp())}:f>"
                 )
-                await log_channel.send(view=CV2("<:unlock:1584642337416413198> Member Unjailed", desc))
+                await log_channel.send(view=CV2("<:unlock:1586635947498278912> Member Unjailed", desc))
 
     @commands.command(name="jail")
     @commands.has_permissions(manage_roles=True)
@@ -137,11 +137,11 @@ class Jail(commands.Cog):
         log_channel_id = self.get_setting(ctx.guild.id, "log_channel")
 
         if not jail_role_id or not jail_channel_id:
-            return await ctx.send(view=CV2("<:warning:1584642360158195892> Configuration Error", "Jail system not fully configured."))
+            return await ctx.send(view=CV2("<:warning:1586635983565103134> Configuration Error", "Jail system not fully configured."))
 
         jail_role = ctx.guild.get_role(int(jail_role_id))
         if not jail_role:
-            return await ctx.send(view=CV2("<:warning:1584642360158195892> Configuration Error", "Jail role does not exist."))
+            return await ctx.send(view=CV2("<:warning:1586635983565103134> Configuration Error", "Jail role does not exist."))
 
         duration_secs = self.parse_duration(duration) if duration else None
         jailed_at = datetime.utcnow().isoformat()
@@ -157,18 +157,18 @@ class Jail(commands.Cog):
         try:
             await member.edit(roles=[jail_role], reason="Jailed")
         except discord.Forbidden:
-            return await ctx.send(view=CV2("<:cross:1584642130377310228> Permission Error", "I don't have permission to change roles."))
+            return await ctx.send(view=CV2("<:cross:1586635597894914220> Permission Error", "I don't have permission to change roles."))
 
         jail_channel = ctx.guild.get_channel(int(jail_channel_id))
         if jail_channel:
             await jail_channel.set_permissions(member, view_channel=True, send_messages=True, read_message_history=True)
 
         try:
-            await member.send(f"<:lock:1584642207174885447> You were jailed in **{ctx.guild.name}**.\n📝 Reason: {reason}\n⏰ Duration: {duration or 'Permanent'}")
+            await member.send(f"<:lock:1586635723422048369> You were jailed in **{ctx.guild.name}**.\n📝 Reason: {reason}\n⏰ Duration: {duration or 'Permanent'}")
         except:
             pass
 
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"<:lock:1584642207174885447> {member.mention} has been jailed {'for ' + duration if duration else 'permanently'}."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"<:lock:1586635723422048369> {member.mention} has been jailed {'for ' + duration if duration else 'permanently'}."))
 
         if log_channel_id:
             log_channel = ctx.guild.get_channel(int(log_channel_id))
@@ -180,13 +180,13 @@ class Jail(commands.Cog):
                     f"**Duration:** {duration or 'Permanent'}\n"
                     f"**Time:** <t:{int(datetime.utcnow().timestamp())}:f>"
                 )
-                await log_channel.send(view=CV2("<:lock:1584642207174885447> Member Jailed", desc))
+                await log_channel.send(view=CV2("<:lock:1586635723422048369> Member Jailed", desc))
 
     @commands.command(name="unjail")
     @commands.has_permissions(manage_roles=True)
     async def unjail(self, ctx, member: discord.Member):
         await self.unjail_member(ctx.guild, member)
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"{member.mention} has been unjailed."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"{member.mention} has been unjailed."))
 
     @commands.command(name="jailhistory")
     async def jailhistory(self, ctx, member: discord.Member):
@@ -209,7 +209,7 @@ class Jail(commands.Cog):
             )
             await ctx.send(view=CV2("📄 Jail Record", desc))
         else:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", f"No jail record found for {member.mention}"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", f"No jail record found for {member.mention}"))
 
 async def setup(bot):
     await bot.add_cog(Jail(bot))

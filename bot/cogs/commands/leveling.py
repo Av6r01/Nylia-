@@ -1559,7 +1559,7 @@ class Leveling (commands .Cog ):
             if avatar_bytes is not None:
                 logger.warning("Rank card avatar processing failed: %s", type(e).__name__)
             draw .ellipse ((avatar_x ,avatar_y ,avatar_x +avatar_size ,avatar_y +avatar_size ),fill =(45 ,45 ,45 ))
-            draw .text ((avatar_x +avatar_size //2 -15 ,avatar_y +avatar_size //2 -15 ),"<:crown:1584642136551333920>",font =font_medium ,fill =(255 ,215 ,0 ))
+            draw .text ((avatar_x +avatar_size //2 -15 ,avatar_y +avatar_size //2 -15 ),"<:crown:1586635606858145812>",font =font_medium ,fill =(255 ,215 ,0 ))
 
 
         info_x =175 

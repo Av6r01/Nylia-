@@ -29,7 +29,7 @@ class SuccessView(LayoutView):
                 TextDisplay("**Message Sent**"),
                 Separator(visible=True),
                 TextDisplay(
-                    f"<:tick:1584642316575047690> Your message has been successfully sent to **{member.name}**"
+                    f"<:tick:1586635911519543377> Your message has been successfully sent to **{member.name}**"
                 ),
             )
         )
@@ -45,7 +45,7 @@ class ErrorView(LayoutView):
                 TextDisplay("**Delivery Failed**"),
                 Separator(visible=True),
                 TextDisplay(
-                    f"<:cross:1584642130377310228> Could not send the message. **{member.name}** may have their DMs disabled."
+                    f"<:cross:1586635597894914220> Could not send the message. **{member.name}** may have their DMs disabled."
                 ),
             )
         )
@@ -73,7 +73,7 @@ class PermissionErrorView(LayoutView):
             build_container(
                 TextDisplay("**Permission Denied**"),
                 Separator(visible=True),
-                TextDisplay("<:cross:1584642130377310228> You do not have permission to use this command."),
+                TextDisplay("<:cross:1586635597894914220> You do not have permission to use this command."),
             )
         )
 

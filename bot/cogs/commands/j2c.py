@@ -195,7 +195,7 @@ class JoinToCreate(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def setup_private_channels(self, ctx):
         if ctx.guild.id in self.setup_data:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "J2C system is already setup in this server!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "J2C system is already setup in this server!"))
             return
             
         category = discord.utils.get(ctx.guild.categories, name=self.category_name)
@@ -224,13 +224,13 @@ class JoinToCreate(commands.Cog):
         }
         await self.save_guild_setup(ctx.guild.id, self.setup_data[ctx.guild.id])
         
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"J2C system setup complete! Join {join_channel.mention} to create a private VC."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"J2C system setup complete! Join {join_channel.mention} to create a private VC."))
 
     @commands.command(name='j2creset')
     @commands.has_permissions(administrator=True)
     async def reset_private_channels(self, ctx):
         if ctx.guild.id not in self.setup_data:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "J2C system is not setup in this server!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "J2C system is not setup in this server!"))
             return
             
         category = discord.utils.get(ctx.guild.categories, name=self.category_name)
@@ -255,7 +255,7 @@ class JoinToCreate(commands.Cog):
         del self.setup_data[ctx.guild.id]
         await self.delete_guild_setup(ctx.guild.id)
         
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", "J2C system has been completely reset in this server!"))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", "J2C system has been completely reset in this server!"))
 
     @commands.group(name="vm", aliases=["voicemaster", "j2c"], invoke_without_command=True, help="VoiceMaster / J2C setup (>vm setup|buttons|config|reset).")
     @commands.guild_only()
@@ -699,7 +699,7 @@ class ControlPanelView(LayoutView):
         await vc.set_permissions(interaction.guild.default_role, connect=not is_locked)
         self.cog.private_channels[vc.id]["is_locked"] = is_locked
         await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
-        await interaction.followup.send(f"VC is now {'<:lock:1584642207174885447> locked' if is_locked else '<:unlock:1584642337416413198> unlocked'}!", ephemeral=True)
+        await interaction.followup.send(f"VC is now {'<:lock:1586635723422048369> locked' if is_locked else '<:unlock:1586635947498278912> unlocked'}!", ephemeral=True)
         await self.cog.update_control_panel(interaction.guild)
 
     

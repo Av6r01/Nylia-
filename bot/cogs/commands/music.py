@@ -582,7 +582,7 @@ class Music(commands.Cog):
                     if track_results:
                         await vc.queue.put_wait(track_results[0])
                         c += 1
-                        await ctx.message.add_reaction("<:tick:1584642316575047690>")
+                        await ctx.message.add_reaction("<:tick:1586635911519543377>")
 
                 await ctx.send(view=CV2(f"{ZPLUS} Added **{c}** of **{playlist_length}** tracks from **playlist** **[{playlist_info['name']}](https://discord.gg/TWtY6JDnVr)** to the queue."))
                 await lmao.delete()

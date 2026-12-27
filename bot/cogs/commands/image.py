@@ -52,7 +52,7 @@ class ImageCommands(commands.Cog):
             view.add_item(build_container(TextDisplay(f"**{title}**"), gallery))
             await ctx.send(view=view)
         else:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", f"No image found for {title.lower()}."))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", f"No image found for {title.lower()}."))
 
     @commands.command(name="boy")
     async def boy_image(self, ctx):

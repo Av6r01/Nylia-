@@ -1,0 +1,4908 @@
+[
+ {
+  "semantic_name": "boost",
+  "registry_constant": "BOOST",
+  "discord_emoji_name": "boost",
+  "discord_emoji_id": "1586636048270885100",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/rocket.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/booster",
+   "commands/extra",
+   "commands/help",
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\booster.py",
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "bug_hunter",
+  "registry_constant": "BUG_HUNTER",
+  "discord_emoji_name": "bughunterlevel1",
+  "discord_emoji_id": "1584645674883088384",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "bug_hunter_lvl2",
+  "registry_constant": "BUG_HUNTER_LVL2",
+  "discord_emoji_name": "BugHunterLvl2",
+  "discord_emoji_id": "1122549925237375086",
+  "source_asset": null,
+  "current_status": "external-reference",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. No supplied-asset replacement matched confidently; retained original application emoji.",
+  "fallback_emoji_id": "",
+  "migration_status": "external-reference",
+  "in_live_inventory_after": false
+ },
+ {
+  "semantic_name": "cast",
+  "registry_constant": "CAST",
+  "discord_emoji_name": "zcast",
+  "discord_emoji_id": "1586636636383351006",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/video.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/logging",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\logging.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "certified_moderator",
+  "registry_constant": "CERTIFIED_MODERATOR",
+  "discord_emoji_name": "certifieddiscordmoderator",
+  "discord_emoji_id": "1584645679534440520",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "channel",
+  "registry_constant": "CHANNEL",
+  "discord_emoji_name": "channel",
+  "discord_emoji_id": "1586635541762543788",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/channel.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/Games",
+   "commands/fun",
+   "emoji",
+   "moderation/hide",
+   "moderation/unhide"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\Games.py",
+   "bot\\cogs\\commands\\fun.py",
+   "bot\\cogs\\moderation\\hide.py",
+   "bot\\cogs\\moderation\\unhide.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "codebase",
+  "registry_constant": "CODEBASE",
+  "discord_emoji_name": "codebase",
+  "discord_emoji_id": "1586636065865863178",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/code.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/extra",
+   "emoji",
+   "events/mention"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\cogs\\events\\mention.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "coded",
+  "registry_constant": "CODED",
+  "discord_emoji_name": "coded",
+  "discord_emoji_id": "1586636074506002512",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/code.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "cross",
+  "registry_constant": "CROSS",
+  "discord_emoji_name": "zcross",
+  "discord_emoji_id": "1586635993186967593",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/Embed",
+   "commands/Invc",
+   "commands/ai",
+   "commands/anti_unwl",
+   "commands/anti_wl",
+   "commands/antinuke",
+   "commands/automod",
+   "commands/autoreact",
+   "commands/autoresponder",
+   "commands/autorole",
+   "commands/blacklist",
+   "commands/block",
+   "commands/booster",
+   "commands/counting",
+   "commands/customrole",
+   "commands/emergency",
+   "commands/extra",
+   "commands/extraown",
+   "commands/general",
+   "commands/ignore",
+   "commands/leveling",
+   "commands/nickname",
+   "commands/reactionroles",
+   "commands/voice",
+   "emoji",
+   "moderation/moderation",
+   "moderation/role",
+   "moderation/timeout",
+   "moderation/topcheck",
+   "tictactoe",
+   "tictactoe_buttons"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\Embed.py",
+   "bot\\cogs\\commands\\Invc.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\anti_unwl.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\antinuke.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\cogs\\commands\\autoreact.py",
+   "bot\\cogs\\commands\\autoresponder.py",
+   "bot\\cogs\\commands\\autorole.py",
+   "bot\\cogs\\commands\\blacklist.py",
+   "bot\\cogs\\commands\\block.py",
+   "bot\\cogs\\commands\\booster.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\customrole.py",
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\cogs\\commands\\extraown.py",
+   "bot\\cogs\\commands\\general.py",
+   "bot\\cogs\\commands\\ignore.py",
+   "bot\\cogs\\commands\\leveling.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\reactionroles.py",
+   "bot\\cogs\\commands\\voice.py",
+   "bot\\cogs\\moderation\\moderation.py",
+   "bot\\cogs\\moderation\\role.py",
+   "bot\\cogs\\moderation\\timeout.py",
+   "bot\\cogs\\moderation\\topcheck.py",
+   "bot\\games\\button_games\\tictactoe_buttons.py",
+   "bot\\games\\tictactoe.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "cross_alt",
+  "registry_constant": "CROSS_ALT",
+  "discord_emoji_name": "crossicon",
+  "discord_emoji_id": "1586636083016503400",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/emergency",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "cute_cute_cute",
+  "registry_constant": "CUTE_CUTE_CUTE",
+  "discord_emoji_name": "cute_cute_cute",
+  "discord_emoji_id": "1584645700342517924",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "delete",
+  "registry_constant": "DELETE",
+  "discord_emoji_name": "delete",
+  "discord_emoji_id": "1586635615552934039",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trash.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/Invc",
+   "commands/Media",
+   "commands/afk",
+   "commands/ai",
+   "commands/anti_unwl",
+   "commands/anti_wl",
+   "commands/antinuke",
+   "commands/automod",
+   "commands/autoreact",
+   "commands/autoresponder",
+   "commands/blacklist",
+   "commands/block",
+   "commands/customrole",
+   "commands/economy",
+   "commands/emergency",
+   "commands/extraown",
+   "commands/fastgreet",
+   "commands/giveaway",
+   "commands/ignore",
+   "commands/j2c",
+   "commands/jail",
+   "commands/leveling",
+   "commands/map",
+   "commands/marry",
+   "commands/minecraft",
+   "commands/msgpack",
+   "commands/nickname",
+   "commands/nightmode",
+   "commands/notify",
+   "commands/np",
+   "commands/owner",
+   "commands/playlist",
+   "commands/premium",
+   "commands/profile",
+   "commands/reactionroles",
+   "commands/starboard",
+   "commands/stickymessage",
+   "commands/tagrole",
+   "commands/ticket",
+   "commands/todo",
+   "commands/tracking",
+   "commands/vanityroles",
+   "commands/vcadmin",
+   "commands/welcome",
+   "emoji",
+   "events/stickymessage",
+   "guilds",
+   "help",
+   "moderation/timeout",
+   "moderation/topcheck",
+   "moderation/unban",
+   "moderation/unlock",
+   "moderation/unmute",
+   "moderation/warn",
+   "paginator",
+   "team_manager",
+   "vcGuard"
+  ],
+  "usage_files": [
+   "bot\\api\\routes\\guilds.py",
+   "bot\\cogs\\commands\\Invc.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\anti_unwl.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\antinuke.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\cogs\\commands\\autoreact.py",
+   "bot\\cogs\\commands\\autoresponder.py",
+   "bot\\cogs\\commands\\blacklist.py",
+   "bot\\cogs\\commands\\block.py",
+   "bot\\cogs\\commands\\customrole.py",
+   "bot\\cogs\\commands\\economy.py",
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\cogs\\commands\\extraown.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\ignore.py",
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\leveling.py",
+   "bot\\cogs\\commands\\map.py",
+   "bot\\cogs\\commands\\marry.py",
+   "bot\\cogs\\commands\\minecraft.py",
+   "bot\\cogs\\commands\\msgpack.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\nightmode.py",
+   "bot\\cogs\\commands\\notify.py",
+   "bot\\cogs\\commands\\np.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\playlist.py",
+   "bot\\cogs\\commands\\premium.py",
+   "bot\\cogs\\commands\\profile.py",
+   "bot\\cogs\\commands\\reactionroles.py",
+   "bot\\cogs\\commands\\starboard.py",
+   "bot\\cogs\\commands\\stickymessage.py",
+   "bot\\cogs\\commands\\tagrole.py",
+   "bot\\cogs\\commands\\ticket.py",
+   "bot\\cogs\\commands\\todo.py",
+   "bot\\cogs\\commands\\tracking.py",
+   "bot\\cogs\\commands\\vanityroles.py",
+   "bot\\cogs\\commands\\vcadmin.py",
+   "bot\\cogs\\commands\\welcome.py",
+   "bot\\cogs\\events\\stickymessage.py",
+   "bot\\cogs\\moderation\\timeout.py",
+   "bot\\cogs\\moderation\\topcheck.py",
+   "bot\\cogs\\moderation\\unban.py",
+   "bot\\cogs\\moderation\\unlock.py",
+   "bot\\cogs\\moderation\\unmute.py",
+   "bot\\cogs\\moderation\\warn.py",
+   "bot\\utils\\emoji.py",
+   "bot\\utils\\help.py",
+   "bot\\utils\\paginator.py",
+   "bot\\utils\\team_manager.py",
+   "bot\\utils\\vcGuard.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "delete_alt1",
+  "registry_constant": "DELETE_ALT1",
+  "discord_emoji_name": "delete",
+  "discord_emoji_id": "1586635615552934039",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trash.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "denied",
+  "registry_constant": "DENIED",
+  "discord_emoji_name": "denied",
+  "discord_emoji_id": "1586636092042387478",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Tools",
+   "emoji",
+   "moderation/moderation"
+  ],
+  "usage_files": [
+   "bot\\cogs\\moderation\\moderation.py",
+   "bot\\utils\\Tools.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "disable",
+  "registry_constant": "DISABLE",
+  "discord_emoji_name": "disable",
+  "discord_emoji_id": "1586636101190156389",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/toggle_off.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/ai",
+   "commands/anti_wl",
+   "commands/automod",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "dnd",
+  "registry_constant": "DND",
+  "discord_emoji_name": "dnd",
+  "discord_emoji_id": "1586635643038212127",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_moon_o.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/general",
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\general.py",
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "early_supporter",
+  "registry_constant": "EARLY_SUPPORTER",
+  "discord_emoji_name": "earlysupporter",
+  "discord_emoji_id": "1584645715647406142",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "enable",
+  "registry_constant": "ENABLE",
+  "discord_emoji_name": "enable",
+  "discord_emoji_id": "1586636128901922920",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/toggle_on.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/ai",
+   "commands/anti_wl",
+   "commands/automod",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "error",
+  "registry_constant": "ERROR",
+  "discord_emoji_name": "error",
+  "discord_emoji_id": "1586635651925676052",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "CodeX",
+   "commands/core",
+   "commands/minecraft",
+   "emoji",
+   "events/Errors",
+   "moderation/snipe",
+   "tictactoe"
+  ],
+  "usage_files": [
+   "bot\\CodeX.py",
+   "bot\\cogs\\commands\\core.py",
+   "bot\\cogs\\commands\\minecraft.py",
+   "bot\\cogs\\events\\Errors.py",
+   "bot\\cogs\\moderation\\snipe.py",
+   "bot\\games\\tictactoe.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "forward",
+  "registry_constant": "FORWARD",
+  "discord_emoji_name": "forward",
+  "discord_emoji_id": "1586636138821718156",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/forward.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji",
+   "help",
+   "paginator"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py",
+   "bot\\utils\\help.py",
+   "bot\\utils\\paginator.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "games",
+  "registry_constant": "GAMES",
+  "discord_emoji_name": "games",
+  "discord_emoji_id": "1586636147549933658",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/gamepad.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/games",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\games.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "handshake",
+  "registry_constant": "HANDSHAKE",
+  "discord_emoji_name": "handshake",
+  "discord_emoji_id": "1586635670099726356",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_handshake_o.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "happy_panda",
+  "registry_constant": "HAPPY_PANDA",
+  "discord_emoji_name": "happy_panda",
+  "discord_emoji_id": "1584645763273592892",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "headmod",
+  "registry_constant": "HEADMOD",
+  "discord_emoji_name": "headmod",
+  "discord_emoji_id": "1586636174339088486",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "heart3",
+  "registry_constant": "HEART3",
+  "discord_emoji_name": "heart3",
+  "discord_emoji_id": "1586636183348318218",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/heart.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "events/mention"
+  ],
+  "usage_files": [
+   "bot\\cogs\\events\\mention.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "heart_em",
+  "registry_constant": "HEART_EM",
+  "discord_emoji_name": "heart_em",
+  "discord_emoji_id": "1586636192076660818",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/heart.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "heeriye",
+  "registry_constant": "HEERIYE",
+  "discord_emoji_name": "heeriye",
+  "discord_emoji_id": "1584645783431553135",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "home",
+  "registry_constant": "HOME",
+  "discord_emoji_name": "icons_home",
+  "discord_emoji_id": "1586636221650706512",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/bot.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "help"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py",
+   "bot\\utils\\help.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "hypesquad_brilliance",
+  "registry_constant": "HYPESQUAD_BRILLIANCE",
+  "discord_emoji_name": "hypesquad_brilliance",
+  "discord_emoji_id": "1584645792902287521",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "iconload",
+  "registry_constant": "ICONLOAD",
+  "discord_emoji_name": "iconload",
+  "discord_emoji_id": "1586636201039757333",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/loading.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icons_channel",
+  "registry_constant": "ICONS_CHANNEL",
+  "discord_emoji_name": "icons_channel",
+  "discord_emoji_id": "1586636212851048550",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/channel.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/welcome",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\welcome.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icons_music",
+  "registry_constant": "ICONS_MUSIC",
+  "discord_emoji_name": "icons_music",
+  "discord_emoji_id": "1586636230265933855",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/music.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icons_pause",
+  "registry_constant": "ICONS_PAUSE",
+  "discord_emoji_name": "icons_pause",
+  "discord_emoji_id": "1586636247776886906",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/pause.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icons_plus",
+  "registry_constant": "ICONS_PLUS",
+  "discord_emoji_name": "icons_plus",
+  "discord_emoji_id": "1586636256538787911",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/toggle_on.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/welcome",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\welcome.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icons_warning",
+  "registry_constant": "ICONS_WARNING",
+  "discord_emoji_name": "icons_warning",
+  "discord_emoji_id": "1586636265653280778",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/warning.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/autoreact",
+   "commands/autorole",
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\autoreact.py",
+   "bot\\cogs\\commands\\autorole.py",
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icons_warning_alt1",
+  "registry_constant": "ICONS_WARNING_ALT1",
+  "discord_emoji_name": "icons_warning",
+  "discord_emoji_id": "1586636265653280778",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/warning.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_browser",
+  "registry_constant": "ICON_BROWSER",
+  "discord_emoji_name": "icon_browser",
+  "discord_emoji_id": "1586636274499068003",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/globe.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "idle",
+  "registry_constant": "IDLE",
+  "discord_emoji_name": "idle",
+  "discord_emoji_id": "1586636283772670084",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_moon_o.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "index",
+  "registry_constant": "INDEX",
+  "discord_emoji_name": "index",
+  "discord_emoji_id": "1586636292131790900",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/list.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "admin",
+   "emoji",
+   "events/mention",
+   "guilds",
+   "server"
+  ],
+  "usage_files": [
+   "bot\\api\\routes\\admin.py",
+   "bot\\api\\routes\\guilds.py",
+   "bot\\api\\server.py",
+   "bot\\cogs\\events\\mention.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "info",
+  "registry_constant": "INFO",
+  "discord_emoji_name": "info",
+  "discord_emoji_id": "1586636301787209798",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/info.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/autorole",
+   "commands/booster",
+   "commands/logging",
+   "commands/np",
+   "emoji",
+   "events/on_guild",
+   "server"
+  ],
+  "usage_files": [
+   "bot\\api\\server.py",
+   "bot\\cogs\\commands\\autorole.py",
+   "bot\\cogs\\commands\\booster.py",
+   "bot\\cogs\\commands\\logging.py",
+   "bot\\cogs\\commands\\np.py",
+   "bot\\cogs\\events\\on_guild.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "king",
+  "registry_constant": "KING",
+  "discord_emoji_name": "king",
+  "discord_emoji_id": "1586635696330899550",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trophy.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/extra",
+   "commands/help",
+   "emoji",
+   "events/on_guild"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\events\\on_guild.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "level_up",
+  "registry_constant": "LEVEL_UP",
+  "discord_emoji_name": "zlevelup",
+  "discord_emoji_id": "1586636680474132507",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/level_up.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/leveling",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\leveling.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "lock",
+  "registry_constant": "LOCK",
+  "discord_emoji_name": "lock",
+  "discord_emoji_id": "1586635723422048369",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/lock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/encryption",
+   "commands/help",
+   "commands/j2c",
+   "commands/jail",
+   "commands/logging",
+   "commands/nickname",
+   "commands/owner",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\encryption.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\logging.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "manager",
+  "registry_constant": "MANAGER",
+  "discord_emoji_name": "manager",
+  "discord_emoji_id": "1586636330199293979",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/users.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/anti_unwl",
+   "commands/anti_wl",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\anti_unwl.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "mention",
+  "registry_constant": "MENTION",
+  "discord_emoji_name": "zyrox_mention",
+  "discord_emoji_id": "1586636950528589955",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/bell.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/afk",
+   "commands/ai",
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "message",
+  "registry_constant": "MESSAGE",
+  "discord_emoji_name": "zmsg",
+  "discord_emoji_id": "1586636707921534986",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/comment.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/joindm",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\joindm.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "minecraft",
+  "registry_constant": "MINECRAFT",
+  "discord_emoji_name": "zmc",
+  "discord_emoji_id": "1586636690133614702",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/gamepad.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/mc",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\mc.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "ml_cross",
+  "registry_constant": "ML_CROSS",
+  "discord_emoji_name": "ml_cross",
+  "discord_emoji_id": "1586636366660505610",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/emergency",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "music",
+  "registry_constant": "MUSIC",
+  "discord_emoji_name": "zmusic",
+  "discord_emoji_id": "1586636716989485150",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/music.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/music",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\music.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "musicstop_icons",
+  "registry_constant": "MUSICSTOP_ICONS",
+  "discord_emoji_name": "musicstop_icons",
+  "discord_emoji_id": "1586636392664932514",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/stop.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "mute",
+  "registry_constant": "MUTE",
+  "discord_emoji_name": "zmute",
+  "discord_emoji_id": "1586636734144188499",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/mute.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/voice",
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\voice.py",
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "new",
+  "registry_constant": "NEW",
+  "discord_emoji_name": "new",
+  "discord_emoji_id": "1586636401481482292",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/star.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "sync_emojis"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py",
+   "bot\\utils\\sync_emojis.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "next",
+  "registry_constant": "NEXT",
+  "discord_emoji_name": "icons_next",
+  "discord_emoji_id": "1586636238952333334",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/skip_next.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/counting",
+   "emoji",
+   "help",
+   "paginator"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py",
+   "bot\\utils\\help.py",
+   "bot\\utils\\paginator.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "next_alt1",
+  "registry_constant": "NEXT_ALT1",
+  "discord_emoji_name": "next",
+  "discord_emoji_id": "1586636410419548190",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/skip_next.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/counting",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "offline",
+  "registry_constant": "OFFLINE",
+  "discord_emoji_name": "offline",
+  "discord_emoji_id": "1586636428895461407",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/offline_dim.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "partner_badge",
+  "registry_constant": "PARTNER_BADGE",
+  "discord_emoji_name": "PartneredServerOwner",
+  "discord_emoji_id": "1122549945532297246",
+  "source_asset": null,
+  "current_status": "external-reference",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. No supplied-asset replacement matched confidently; retained original application emoji.",
+  "fallback_emoji_id": "",
+  "migration_status": "external-reference",
+  "in_live_inventory_after": false
+ },
+ {
+  "semantic_name": "pc",
+  "registry_constant": "PC",
+  "discord_emoji_name": "pc",
+  "discord_emoji_id": "1586636447283286098",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/video.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "pin",
+  "registry_constant": "PIN",
+  "discord_emoji_name": "zpin",
+  "discord_emoji_id": "1586636761268748373",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/map_marker.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/sticky",
+   "commands/counting",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\sticky.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "previous",
+  "registry_constant": "PREVIOUS",
+  "discord_emoji_name": "next",
+  "discord_emoji_id": "1586636410419548190",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/skip_next.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "help",
+   "paginator"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py",
+   "bot\\utils\\help.py",
+   "bot\\utils\\paginator.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "red_button",
+  "registry_constant": "RED_BUTTON",
+  "discord_emoji_name": "red_button",
+  "discord_emoji_id": "1584645972326096977",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "commands/counting",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "red_pin",
+  "registry_constant": "RED_PIN",
+  "discord_emoji_name": "red_pin",
+  "discord_emoji_id": "1586636492024062033",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/map_marker.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/counting",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "rewind",
+  "registry_constant": "REWIND",
+  "discord_emoji_name": "rewind1",
+  "discord_emoji_id": "1586636509875019776",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/skip_previous.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji",
+   "help",
+   "paginator"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py",
+   "bot\\utils\\help.py",
+   "bot\\utils\\paginator.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "rewind_alt1",
+  "registry_constant": "REWIND_ALT1",
+  "discord_emoji_name": "rewind",
+  "discord_emoji_id": "1586636501058457671",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/skip_previous.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "seed",
+  "registry_constant": "SEED",
+  "discord_emoji_name": "zseed",
+  "discord_emoji_id": "1584646164332941372",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "Nylia/welcome",
+   "commands/afk",
+   "commands/ai",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\welcome.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "shuffle",
+  "registry_constant": "SHUFFLE",
+  "discord_emoji_name": "shuffle",
+  "discord_emoji_id": "1586636518930260019",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shuffle.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "skip",
+  "registry_constant": "SKIP",
+  "discord_emoji_name": "skip",
+  "discord_emoji_id": "1586636527646019656",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/skip_next.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "star",
+  "registry_constant": "STAR",
+  "discord_emoji_name": "starr",
+  "discord_emoji_id": "1586636545220288525",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/star.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/vanity",
+   "commands/counting",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\vanity.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "sword",
+  "registry_constant": "SWORD",
+  "discord_emoji_name": "zsowrd",
+  "discord_emoji_id": "1586636814716899448",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/hammer.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "system",
+  "registry_constant": "SYSTEM",
+  "discord_emoji_name": "zyrox_system",
+  "discord_emoji_id": "1586636976675618967",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/settings.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/j2c",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\j2c.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "thunder",
+  "registry_constant": "THUNDER",
+  "discord_emoji_name": "zyroxthunder",
+  "discord_emoji_id": "1586636914776350800",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/rocket.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/verify",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\verify.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "tick",
+  "registry_constant": "TICK",
+  "discord_emoji_name": "ztick",
+  "discord_emoji_id": "1586636002318094397",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "automod/anti_emoji_spam",
+   "automod/anti_invites",
+   "automod/anti_mass_mention",
+   "automod/anticaps",
+   "automod/antilink",
+   "automod/antispam",
+   "commands/Embed",
+   "commands/Invc",
+   "commands/afk",
+   "commands/ai",
+   "commands/anti_unwl",
+   "commands/anti_wl",
+   "commands/antinuke",
+   "commands/automod",
+   "commands/autoreact",
+   "commands/autoresponder",
+   "commands/autorole",
+   "commands/blacklist",
+   "commands/block",
+   "commands/booster",
+   "commands/counting",
+   "commands/customrole",
+   "commands/emergency",
+   "commands/extra",
+   "commands/extraown",
+   "commands/general",
+   "commands/giveaway",
+   "commands/ignore",
+   "commands/leveling",
+   "commands/music",
+   "commands/nickname",
+   "commands/np",
+   "commands/owner",
+   "commands/reactionroles",
+   "commands/verification",
+   "commands/voice",
+   "commands/welcome",
+   "emoji",
+   "moderation/ban",
+   "moderation/hide",
+   "moderation/kick",
+   "moderation/lock",
+   "moderation/message",
+   "moderation/moderation",
+   "moderation/role",
+   "moderation/timeout",
+   "moderation/topcheck",
+   "moderation/unban",
+   "moderation/unhide",
+   "moderation/unlock",
+   "moderation/unmute",
+   "moderation/warn"
+  ],
+  "usage_files": [
+   "bot\\cogs\\automod\\anti_emoji_spam.py",
+   "bot\\cogs\\automod\\anti_invites.py",
+   "bot\\cogs\\automod\\anti_mass_mention.py",
+   "bot\\cogs\\automod\\anticaps.py",
+   "bot\\cogs\\automod\\antilink.py",
+   "bot\\cogs\\automod\\antispam.py",
+   "bot\\cogs\\commands\\Embed.py",
+   "bot\\cogs\\commands\\Invc.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\anti_unwl.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\antinuke.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\cogs\\commands\\autoreact.py",
+   "bot\\cogs\\commands\\autoresponder.py",
+   "bot\\cogs\\commands\\autorole.py",
+   "bot\\cogs\\commands\\blacklist.py",
+   "bot\\cogs\\commands\\block.py",
+   "bot\\cogs\\commands\\booster.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\customrole.py",
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\cogs\\commands\\extraown.py",
+   "bot\\cogs\\commands\\general.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\ignore.py",
+   "bot\\cogs\\commands\\leveling.py",
+   "bot\\cogs\\commands\\music.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\np.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\reactionroles.py",
+   "bot\\cogs\\commands\\verification.py",
+   "bot\\cogs\\commands\\voice.py",
+   "bot\\cogs\\commands\\welcome.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\cogs\\moderation\\hide.py",
+   "bot\\cogs\\moderation\\kick.py",
+   "bot\\cogs\\moderation\\lock.py",
+   "bot\\cogs\\moderation\\message.py",
+   "bot\\cogs\\moderation\\moderation.py",
+   "bot\\cogs\\moderation\\role.py",
+   "bot\\cogs\\moderation\\timeout.py",
+   "bot\\cogs\\moderation\\topcheck.py",
+   "bot\\cogs\\moderation\\unban.py",
+   "bot\\cogs\\moderation\\unhide.py",
+   "bot\\cogs\\moderation\\unlock.py",
+   "bot\\cogs\\moderation\\unmute.py",
+   "bot\\cogs\\moderation\\warn.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "ticket",
+  "registry_constant": "TICKET",
+  "discord_emoji_name": "zticket",
+  "discord_emoji_id": "1586636823516545174",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/ticket.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/ticket",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\ticket.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "tick_alt",
+  "registry_constant": "TICK_ALT",
+  "discord_emoji_name": "tick",
+  "discord_emoji_id": "1586635911519543377",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/Media",
+   "commands/automod",
+   "commands/branding",
+   "commands/dms",
+   "commands/emergency",
+   "commands/fastgreet",
+   "commands/j2c",
+   "commands/jail",
+   "commands/joindm",
+   "commands/map",
+   "commands/music",
+   "commands/nickname",
+   "commands/owner",
+   "commands/owner2",
+   "commands/stickymessage",
+   "commands/tracking",
+   "commands/vanityroles",
+   "emoji",
+   "moderation/ban"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\dms.py",
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\joindm.py",
+   "bot\\cogs\\commands\\map.py",
+   "bot\\cogs\\commands\\music.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\owner2.py",
+   "bot\\cogs\\commands\\stickymessage.py",
+   "bot\\cogs\\commands\\tracking.py",
+   "bot\\cogs\\commands\\vanityroles.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "time",
+  "registry_constant": "TIME",
+  "discord_emoji_name": "zyrox_time",
+  "discord_emoji_id": "1586636985915801660",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/clock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/afk",
+   "commands/ai",
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "timer",
+  "registry_constant": "TIMER",
+  "discord_emoji_name": "ztimer",
+  "discord_emoji_id": "1586636833012457617",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/clock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/booster",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\booster.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "unlock",
+  "registry_constant": "UNLOCK",
+  "discord_emoji_name": "unlock",
+  "discord_emoji_id": "1586635947498278912",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/unlock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/j2c",
+   "commands/jail",
+   "commands/nickname",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "uptime",
+  "registry_constant": "UPTIME",
+  "discord_emoji_name": "uptime",
+  "discord_emoji_id": "1586636571904577566",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/clock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/extra",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "u_admin",
+  "registry_constant": "U_ADMIN",
+  "discord_emoji_name": "u_admin",
+  "discord_emoji_id": "1586636580997832704",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "warning",
+  "registry_constant": "WARNING",
+  "discord_emoji_name": "warning",
+  "discord_emoji_id": "1586635983565103134",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/warning.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "CodeX",
+   "commands/Invc",
+   "commands/Media",
+   "commands/afk",
+   "commands/ai",
+   "commands/branding",
+   "commands/counting",
+   "commands/fastgreet",
+   "commands/giveaway",
+   "commands/jail",
+   "commands/map",
+   "commands/music",
+   "commands/owner",
+   "commands/qr",
+   "commands/translate",
+   "commands/vanityroles",
+   "emoji",
+   "moderation/ban"
+  ],
+  "usage_files": [
+   "bot\\CodeX.py",
+   "bot\\cogs\\commands\\Invc.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\map.py",
+   "bot\\cogs\\commands\\music.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\qr.py",
+   "bot\\cogs\\commands\\translate.py",
+   "bot\\cogs\\commands\\vanityroles.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "warning_alt",
+  "registry_constant": "WARNING_ALT",
+  "discord_emoji_name": "warning",
+  "discord_emoji_id": "1586635983565103134",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/warning.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/Media",
+   "commands/afk",
+   "commands/branding",
+   "commands/fastgreet",
+   "commands/giveaway",
+   "commands/jail",
+   "commands/map",
+   "commands/owner",
+   "commands/qr",
+   "commands/translate",
+   "commands/vanityroles",
+   "emoji",
+   "moderation/ban",
+   "rps_buttons"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\map.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\qr.py",
+   "bot\\cogs\\commands\\translate.py",
+   "bot\\cogs\\commands\\vanityroles.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\games\\button_games\\rps_buttons.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "wifi",
+  "registry_constant": "WIFI",
+  "discord_emoji_name": "zwifi",
+  "discord_emoji_id": "1586636859667120248",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/wifi.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/server",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\server.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zai",
+  "registry_constant": "ZAI",
+  "discord_emoji_name": "zai",
+  "discord_emoji_id": "1586636590288080896",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/bot.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/ai",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\ai.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zarrow",
+  "registry_constant": "ZARROW",
+  "discord_emoji_name": "zarrow",
+  "discord_emoji_id": "1586636599054172280",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/forward.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zback",
+  "registry_constant": "ZBACK",
+  "discord_emoji_name": "zback",
+  "discord_emoji_id": "1586636609103593472",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/backward.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/counting",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zban",
+  "registry_constant": "ZBAN",
+  "discord_emoji_name": "zban",
+  "discord_emoji_id": "1586636618121355325",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/ban.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/ignore",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\ignore.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zbot",
+  "registry_constant": "ZBOT",
+  "discord_emoji_name": "zbot",
+  "discord_emoji_id": "1586636626950496317",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/bot.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/automod",
+   "commands/help",
+   "emoji",
+   "events/on_guild"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\automod.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\events\\on_guild.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zcircle",
+  "registry_constant": "ZCIRCLE",
+  "discord_emoji_name": "zcircle",
+  "discord_emoji_id": "1586636645656957050",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_circle.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/birth",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\birth.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zcircle_alt1",
+  "registry_constant": "ZCIRCLE_ALT1",
+  "discord_emoji_name": "zcircle",
+  "discord_emoji_id": "1586636645656957050",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_circle.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zcloud",
+  "registry_constant": "ZCLOUD",
+  "discord_emoji_name": "zcloud",
+  "discord_emoji_id": "1586636654356078647",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cloud.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zcounting",
+  "registry_constant": "ZCOUNTING",
+  "discord_emoji_name": "zcounting",
+  "discord_emoji_id": "1586636663356924034",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/list.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/counting",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\counting.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zcross",
+  "registry_constant": "ZCROSS",
+  "discord_emoji_name": "zcross",
+  "discord_emoji_id": "1586635993186967593",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "moderation/hide"
+  ],
+  "usage_files": [
+   "bot\\cogs\\moderation\\hide.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zdil",
+  "registry_constant": "ZDIL",
+  "discord_emoji_name": "zdil",
+  "discord_emoji_id": "1584646085673230470",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zhuman",
+  "registry_constant": "ZHUMAN",
+  "discord_emoji_name": "zhuman",
+  "discord_emoji_id": "1586636672010035310",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/user.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/np",
+   "emoji",
+   "events/on_guild"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\cogs\\events\\on_guild.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zmodule",
+  "registry_constant": "ZMODULE",
+  "discord_emoji_name": "zmodule",
+  "discord_emoji_id": "1586636699159633930",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/settings.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/general",
+   "emoji",
+   "events/auto"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\general.py",
+   "bot\\cogs\\events\\auto.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zmusicpause",
+  "registry_constant": "ZMUSICPAUSE",
+  "discord_emoji_name": "zmusicpause",
+  "discord_emoji_id": "1586636725361315894",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/pause.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zpause",
+  "registry_constant": "ZPAUSE",
+  "discord_emoji_name": "zpause",
+  "discord_emoji_id": "1586636743979966514",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/pause.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/counting",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zpeople",
+  "registry_constant": "ZPEOPLE",
+  "discord_emoji_name": "zpeople",
+  "discord_emoji_id": "1586636752657842387",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/users.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/inviteTracker",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\inviteTracker.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zplay",
+  "registry_constant": "ZPLAY",
+  "discord_emoji_name": "zplay",
+  "discord_emoji_id": "1586636770617860270",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/play.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/counting",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zplus",
+  "registry_constant": "ZPLUS",
+  "discord_emoji_name": "zplus",
+  "discord_emoji_id": "1586636779686076497",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_plus.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zrocket",
+  "registry_constant": "ZROCKET",
+  "discord_emoji_name": "zrocket",
+  "discord_emoji_id": "1586636788288594002",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/rocket.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/fun",
+   "commands/help",
+   "emoji",
+   "events/on_guild"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\fun.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\events\\on_guild.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zsafe",
+  "registry_constant": "ZSAFE",
+  "discord_emoji_name": "zsafe",
+  "discord_emoji_id": "1586636797193224223",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield_check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/antinuke",
+   "commands/antinuke",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\antinuke.py",
+   "bot\\cogs\\commands\\antinuke.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zsettings",
+  "registry_constant": "ZSETTINGS",
+  "discord_emoji_name": "zsettings",
+  "discord_emoji_id": "1586636805917376613",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/settings.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/antinuke",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\antinuke.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "ztada",
+  "registry_constant": "ZTADA",
+  "discord_emoji_name": "ztada",
+  "discord_emoji_id": "1584646182930747544",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "Nylia/giveaway",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\giveaway.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "ztick",
+  "registry_constant": "ZTICK",
+  "discord_emoji_name": "ztick",
+  "discord_emoji_id": "1586636002318094397",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/welcome",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\welcome.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zunmute",
+  "registry_constant": "ZUNMUTE",
+  "discord_emoji_name": "zunmute",
+  "discord_emoji_id": "1586636842097442937",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/unmute.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/help",
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zwarning",
+  "registry_constant": "ZWARNING",
+  "discord_emoji_name": "zwarning",
+  "discord_emoji_id": "1586636850422882530",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/warning.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/counting",
+   "commands/customrole",
+   "commands/emergency",
+   "commands/extra",
+   "commands/extraown",
+   "commands/general",
+   "commands/ignore",
+   "commands/leveling",
+   "commands/nickname",
+   "commands/owner",
+   "emoji",
+   "events/autoblacklist",
+   "moderation/ban",
+   "moderation/moderation",
+   "moderation/role",
+   "moderation/timeout",
+   "moderation/unban",
+   "moderation/unmute"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\customrole.py",
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\cogs\\commands\\extraown.py",
+   "bot\\cogs\\commands\\general.py",
+   "bot\\cogs\\commands\\ignore.py",
+   "bot\\cogs\\commands\\leveling.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\events\\autoblacklist.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\cogs\\moderation\\moderation.py",
+   "bot\\cogs\\moderation\\role.py",
+   "bot\\cogs\\moderation\\timeout.py",
+   "bot\\cogs\\moderation\\unban.py",
+   "bot\\cogs\\moderation\\unmute.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "zwrench",
+  "registry_constant": "ZWRENCH",
+  "discord_emoji_name": "zwrench",
+  "discord_emoji_id": "1586636867942486098",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/wrench.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/extra",
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\extra.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nyliaconnection",
+  "registry_constant": "NYLIACONNECTION",
+  "discord_emoji_name": "zyroxconnection",
+  "discord_emoji_id": "1586636877455163432",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/link.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/general",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\general.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nyliahammer",
+  "registry_constant": "NYLIAHAMMER",
+  "discord_emoji_name": "zyroxhammer",
+  "discord_emoji_id": "1586636887601320067",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/hammer.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nylialinks",
+  "registry_constant": "NYLIALINKS",
+  "discord_emoji_name": "zyroxlinks",
+  "discord_emoji_id": "1586636895989932055",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/link.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/general",
+   "emoji",
+   "events/mention"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\general.py",
+   "bot\\cogs\\events\\mention.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nyliasys",
+  "registry_constant": "NYLIASYS",
+  "discord_emoji_name": "zyroxsys",
+  "discord_emoji_id": "1586636905834090610",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/settings.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nylia_code",
+  "registry_constant": "NYLIA_CODE",
+  "discord_emoji_name": "zyrox_code",
+  "discord_emoji_id": "1586636923538251930",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/code.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nylia_command",
+  "registry_constant": "NYLIA_COMMAND",
+  "discord_emoji_name": "zyrox_command",
+  "discord_emoji_id": "1586636932358733844",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/terminal.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nylia_global",
+  "registry_constant": "NYLIA_GLOBAL",
+  "discord_emoji_name": "zyrox_global",
+  "discord_emoji_id": "1586636941452124191",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/globe.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nylia_owner",
+  "registry_constant": "NYLIA_OWNER",
+  "discord_emoji_name": "zyrox_owner",
+  "discord_emoji_id": "1586636958870933608",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trophy.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nylia_search",
+  "registry_constant": "NYLIA_SEARCH",
+  "discord_emoji_name": "zyrox_search",
+  "discord_emoji_id": "1586636968056324116",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/search.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "active_developer",
+  "registry_constant": "ACTIVE_DEVELOPER",
+  "discord_emoji_name": "active_developer",
+  "discord_emoji_id": "1586636012258467990",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/achievement_unlock.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "events/react"
+  ],
+  "usage_files": [
+   "bot\\cogs\\events\\react.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "arrowred",
+  "registry_constant": "ARROWRED",
+  "discord_emoji_name": "arrowred",
+  "discord_emoji_id": "1586636020944871436",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/next_skip.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/anti_wl",
+   "commands/counting",
+   "commands/giveaway",
+   "commands/messages",
+   "commands/tracking",
+   "emoji",
+   "events/auto",
+   "events/mention",
+   "events/on_guild"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\messages.py",
+   "bot\\cogs\\commands\\tracking.py",
+   "bot\\cogs\\events\\auto.py",
+   "bot\\cogs\\events\\mention.py",
+   "bot\\cogs\\events\\on_guild.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "blackcrown",
+  "registry_constant": "BLACKCROWN",
+  "discord_emoji_name": "blackcrown",
+  "discord_emoji_id": "1586636030252027965",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/gold_crown_float.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "events/react"
+  ],
+  "usage_files": [
+   "bot\\cogs\\events\\react.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "blobpart",
+  "registry_constant": "BLOBPART",
+  "discord_emoji_name": "blobpart",
+  "discord_emoji_id": "1586636039642947656",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/syncing_silver.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/joindm",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\joindm.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "boosts",
+  "registry_constant": "BOOSTS",
+  "discord_emoji_name": "boosts",
+  "discord_emoji_id": "1586636057200562216",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/rocket_flight.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/owner",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "early_verified_bot_dev",
+  "registry_constant": "EARLY_VERIFIED_BOT_DEV",
+  "discord_emoji_name": "earlyverifiedbotdeveloper",
+  "discord_emoji_id": "1586636109968969748",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/achievement_unlock.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "emote",
+  "registry_constant": "EMOTE",
+  "discord_emoji_name": "emote",
+  "discord_emoji_id": "1586636120475832485",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/heart_pulse.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/antinuke",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\antinuke.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "gifd",
+  "registry_constant": "GIFD",
+  "discord_emoji_name": "gifd",
+  "discord_emoji_id": "1586636155296682116",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/play.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "gifn",
+  "registry_constant": "GIFN",
+  "discord_emoji_name": "gifn",
+  "discord_emoji_id": "1586636165371400272",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/play.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "hypesquad_balance",
+  "registry_constant": "HYPESQUAD_BALANCE",
+  "discord_emoji_name": "a_hypesquad_balance",
+  "discord_emoji_id": "1584645636991623389",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "hypesquad_bravery",
+  "registry_constant": "HYPESQUAD_BRAVERY",
+  "discord_emoji_name": "a_hypesquad_bravery",
+  "discord_emoji_id": "1584645641957540022",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "hypesquad_events",
+  "registry_constant": "HYPESQUAD_EVENTS",
+  "discord_emoji_name": "HypesquadEvents",
+  "discord_emoji_id": "1584645787898482769",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "king_alt1",
+  "registry_constant": "KING_ALT1",
+  "discord_emoji_name": "king",
+  "discord_emoji_id": "1586635696330899550",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trophy.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/help",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\help.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "loading",
+  "registry_constant": "LOADING",
+  "discord_emoji_name": "loading",
+  "discord_emoji_id": "1586636312004395139",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/loading_silver_ring.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "loadingred",
+  "registry_constant": "LOADINGRED",
+  "discord_emoji_name": "loadingred",
+  "discord_emoji_id": "1586636321055572059",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/loading_silver_ring.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/owner",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "loading_alt1",
+  "registry_constant": "LOADING_ALT1",
+  "discord_emoji_name": "loading",
+  "discord_emoji_id": "1586636312004395139",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/loading_silver_ring.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "max__a",
+  "registry_constant": "MAX__A",
+  "discord_emoji_name": "max__a",
+  "discord_emoji_id": "1586636339405918248",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/trophy_shine.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "mention_alt1",
+  "registry_constant": "MENTION_ALT1",
+  "discord_emoji_name": "mention",
+  "discord_emoji_id": "1586636348108968058",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/notification_ping.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "mingle",
+  "registry_constant": "MINGLE",
+  "discord_emoji_name": "mingle",
+  "discord_emoji_id": "1586636357487562814",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/handshake_pulse.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji",
+   "events/react"
+  ],
+  "usage_files": [
+   "bot\\cogs\\events\\react.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "mobile",
+  "registry_constant": "MOBILE",
+  "discord_emoji_name": "mobile",
+  "discord_emoji_id": "1586636375292387358",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/wifi_signal.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "music_alt1",
+  "registry_constant": "MUSIC_ALT1",
+  "discord_emoji_name": "music",
+  "discord_emoji_id": "1586636383911419915",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/music.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/music",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\music.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:static-curated(downgrade).",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "nitro_boost",
+  "registry_constant": "NITRO_BOOST",
+  "discord_emoji_name": "nitroboost",
+  "discord_emoji_id": "1586636419445821440",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/rocket_flight.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/booster",
+   "commands/owner",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\booster.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "online",
+  "registry_constant": "ONLINE",
+  "discord_emoji_name": "online",
+  "discord_emoji_id": "1586636438311665685",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/online_pulse.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/status",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\status.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "premium",
+  "registry_constant": "PREMIUM",
+  "discord_emoji_name": "premium",
+  "discord_emoji_id": "1586636456288456796",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/gem_spin.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "racecar64",
+  "registry_constant": "RACECAR64",
+  "discord_emoji_name": "racecar64",
+  "discord_emoji_id": "1586636465331376148",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/rocket_flight.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "reddot",
+  "registry_constant": "REDDOT",
+  "discord_emoji_name": "reddot",
+  "discord_emoji_id": "1586636474340610159",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/online_pulse.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/anti_unwl",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\anti_unwl.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "redheart",
+  "registry_constant": "REDHEART",
+  "discord_emoji_name": "redheart",
+  "discord_emoji_id": "1586636483224145940",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/heart_pulse.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "redrulesbook",
+  "registry_constant": "REDRULESBOOK",
+  "discord_emoji_name": "redrulesbook",
+  "discord_emoji_id": "1584645967003783439",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "commands/counting",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "sg_rd",
+  "registry_constant": "SG_RD",
+  "discord_emoji_name": "sg_rd",
+  "discord_emoji_id": "1584645992005763322",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "staff",
+  "registry_constant": "STAFF",
+  "discord_emoji_name": "staff",
+  "discord_emoji_id": "1586636536739528734",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/ticket",
+   "emoji",
+   "events/react"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\ticket.py",
+   "bot\\cogs\\events\\react.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "star_alt1",
+  "registry_constant": "STAR_ALT1",
+  "discord_emoji_name": "star",
+  "discord_emoji_id": "1586635867017969844",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/star.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "star_alt2",
+  "registry_constant": "STAR_ALT2",
+  "discord_emoji_name": "star",
+  "discord_emoji_id": "1586635867017969844",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/star.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "tadaa",
+  "registry_constant": "TADAA",
+  "discord_emoji_name": "tadaa",
+  "discord_emoji_id": "1586636554531639497",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/party_confetti.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/giveaway",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "timer_alt1",
+  "registry_constant": "TIMER_ALT1",
+  "discord_emoji_name": "timer",
+  "discord_emoji_id": "1586636563171909734",
+  "source_asset": "Nylia_Professional_Asset_Library/09_animated_expanded/professional/timeout_timer.gif",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: replace:animated-professional.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "_37496alert",
+  "registry_constant": "_37496ALERT",
+  "discord_emoji_name": "37496alert",
+  "discord_emoji_id": "1584645621988458527",
+  "source_asset": null,
+  "current_status": "verified-retained",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "animated",
+  "animated": true,
+  "reason_for_selection": "Animated in Discord inventory; motion used only where the source asset was an animated GIF (loading/activity/music/status pulse semantics from name+source). Source mapping status: retain-old.",
+  "fallback_emoji_id": "",
+  "migration_status": "verified-retained",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_limit",
+  "registry_constant": "ICON_LIMIT",
+  "discord_emoji_name": "limit",
+  "discord_emoji_id": "1586635705730343023",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/clock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_privacy",
+  "registry_constant": "ICON_PRIVACY",
+  "discord_emoji_name": "lock",
+  "discord_emoji_id": "1586635723422048369",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/lock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/help",
+   "commands/j2c",
+   "commands/jail",
+   "commands/logging",
+   "commands/nickname",
+   "commands/owner",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\logging.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_thread",
+  "registry_constant": "ICON_THREAD",
+  "discord_emoji_name": "thread",
+  "discord_emoji_id": "1586635901923098785",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/comment.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_untrust",
+  "registry_constant": "ICON_UNTRUST",
+  "discord_emoji_name": "cross",
+  "discord_emoji_id": "1586635597894914220",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/Games",
+   "commands/Media",
+   "commands/ai",
+   "commands/branding",
+   "commands/dms",
+   "commands/encryption",
+   "commands/fastgreet",
+   "commands/fun",
+   "commands/giveaway",
+   "commands/image",
+   "commands/imagine",
+   "commands/j2c",
+   "commands/jail",
+   "commands/joindm",
+   "commands/logging",
+   "commands/map",
+   "commands/nickname",
+   "commands/owner",
+   "commands/owner2",
+   "commands/qr",
+   "commands/stickymessage",
+   "commands/tracking",
+   "commands/translate",
+   "commands/vanityroles",
+   "emoji",
+   "moderation/ban"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\Games.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\dms.py",
+   "bot\\cogs\\commands\\encryption.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\fun.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\image.py",
+   "bot\\cogs\\commands\\imagine.py",
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\joindm.py",
+   "bot\\cogs\\commands\\logging.py",
+   "bot\\cogs\\commands\\map.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\owner2.py",
+   "bot\\cogs\\commands\\qr.py",
+   "bot\\cogs\\commands\\stickymessage.py",
+   "bot\\cogs\\commands\\tracking.py",
+   "bot\\cogs\\commands\\translate.py",
+   "bot\\cogs\\commands\\vanityroles.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_invite",
+  "registry_constant": "ICON_INVITE",
+  "discord_emoji_name": "invite",
+  "discord_emoji_id": "1586635678811291690",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/paper_plane.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_kick",
+  "registry_constant": "ICON_KICK",
+  "discord_emoji_name": "kick",
+  "discord_emoji_id": "1586635687682375701",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/kick.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_region",
+  "registry_constant": "ICON_REGION",
+  "discord_emoji_name": "region",
+  "discord_emoji_id": "1586635795316478093",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/globe.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_unblock",
+  "registry_constant": "ICON_UNBLOCK",
+  "discord_emoji_name": "unlock",
+  "discord_emoji_id": "1586635947498278912",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/unlock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/j2c",
+   "commands/jail",
+   "commands/nickname",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_claim",
+  "registry_constant": "ICON_CLAIM",
+  "discord_emoji_name": "claim",
+  "discord_emoji_id": "1586635571717996737",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_handshake_o.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_transfer",
+  "registry_constant": "ICON_TRANSFER",
+  "discord_emoji_name": "transfer",
+  "discord_emoji_id": "1586635929907363870",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/refresh.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_delete",
+  "registry_constant": "ICON_DELETE",
+  "discord_emoji_name": "delete",
+  "discord_emoji_id": "1586635615552934039",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trash.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_block",
+  "registry_constant": "ICON_BLOCK",
+  "discord_emoji_name": "block",
+  "discord_emoji_id": "1586635532740337684",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/block.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/np",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\np.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_tag",
+  "registry_constant": "ICON_TAG",
+  "discord_emoji_name": "tag",
+  "discord_emoji_id": "1586635893324648540",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/tag.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/nickname",
+   "commands/nickname",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\nickname.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_nick",
+  "registry_constant": "ICON_NICK",
+  "discord_emoji_name": "nick",
+  "discord_emoji_id": "1586635768921722993",
+  "source_asset": "Nylia_Professional_Asset_Library/02_fontawesome_47/png_128/fa_pencil.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:fontawesome.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_mod",
+  "registry_constant": "ICON_MOD",
+  "discord_emoji_name": "mod",
+  "discord_emoji_id": "1586635759958368326",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "Nylia/moderation",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\Nylia\\moderation.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_owner",
+  "registry_constant": "ICON_OWNER",
+  "discord_emoji_name": "owner",
+  "discord_emoji_id": "1586635777620582560",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trophy.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_crown",
+  "registry_constant": "ICON_CROWN",
+  "discord_emoji_name": "crown",
+  "discord_emoji_id": "1586635606858145812",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/trophy.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/leveling",
+   "commands/owner",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\leveling.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_shield",
+  "registry_constant": "ICON_SHIELD",
+  "discord_emoji_name": "shield",
+  "discord_emoji_id": "1586635858256334940",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_safe",
+  "registry_constant": "ICON_SAFE",
+  "discord_emoji_name": "safe",
+  "discord_emoji_id": "1586635833908142223",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield_check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_guard",
+  "registry_constant": "ICON_GUARD",
+  "discord_emoji_name": "guard",
+  "discord_emoji_id": "1586635661035704355",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/shield.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/ai",
+   "commands/logging",
+   "commands/nickname",
+   "commands/owner",
+   "commands/voice",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\logging.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\voice.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_reward",
+  "registry_constant": "ICON_REWARD",
+  "discord_emoji_name": "reward",
+  "discord_emoji_id": "1586635824693383353",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/gift.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_restriction",
+  "registry_constant": "ICON_RESTRICTION",
+  "discord_emoji_name": "restriction",
+  "discord_emoji_id": "1586635815151206411",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/lock.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_ticket",
+  "registry_constant": "ICON_TICKET",
+  "discord_emoji_name": "ticket",
+  "discord_emoji_id": "1586635921304854579",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/ticket.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_user",
+  "registry_constant": "ICON_USER",
+  "discord_emoji_name": "user",
+  "discord_emoji_id": "1586635966251143338",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/user.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_member",
+  "registry_constant": "ICON_MEMBER",
+  "discord_emoji_name": "member",
+  "discord_emoji_id": "1586635742329962676",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/user.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_server",
+  "registry_constant": "ICON_SERVER",
+  "discord_emoji_name": "server",
+  "discord_emoji_id": "1586635844750409799",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/server.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_channel",
+  "registry_constant": "ICON_CHANNEL",
+  "discord_emoji_name": "channel",
+  "discord_emoji_id": "1586635541762543788",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/channel.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/fun",
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\fun.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_chat",
+  "registry_constant": "ICON_CHAT",
+  "discord_emoji_name": "chat",
+  "discord_emoji_id": "1586635550360739937",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/comment.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_check",
+  "registry_constant": "ICON_CHECK",
+  "discord_emoji_name": "check",
+  "discord_emoji_id": "1586635559592263791",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_correct",
+  "registry_constant": "ICON_CORRECT",
+  "discord_emoji_name": "correct",
+  "discord_emoji_id": "1586635580308066314",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_deny",
+  "registry_constant": "ICON_DENY",
+  "discord_emoji_name": "deny",
+  "discord_emoji_id": "1586635625002700954",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/cross.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_disabled",
+  "registry_constant": "ICON_DISABLED",
+  "discord_emoji_name": "disabled",
+  "discord_emoji_id": "1586635634208940172",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/toggle_off.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_link",
+  "registry_constant": "ICON_LINK",
+  "discord_emoji_name": "link",
+  "discord_emoji_id": "1586635714559352903",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/link.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_sync",
+  "registry_constant": "ICON_SYNC",
+  "discord_emoji_name": "sync",
+  "discord_emoji_id": "1586635884369940501",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/refresh.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "icon_warn",
+  "registry_constant": "ICON_WARN",
+  "discord_emoji_name": "warn",
+  "discord_emoji_id": "1586635974912512090",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/warn.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "emoji"
+  ],
+  "usage_files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "success",
+  "registry_constant": "SUCCESS",
+  "discord_emoji_name": "tick",
+  "discord_emoji_id": "1586635911519543377",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/check.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "CodeX",
+   "chess_game",
+   "commands/Media",
+   "commands/branding",
+   "commands/core",
+   "commands/dms",
+   "commands/fastgreet",
+   "commands/j2c",
+   "commands/jail",
+   "commands/joindm",
+   "commands/map",
+   "commands/minecraft",
+   "commands/music",
+   "commands/nickname",
+   "commands/owner",
+   "commands/owner2",
+   "commands/stickymessage",
+   "commands/tracking",
+   "commands/vanityroles",
+   "emoji",
+   "moderation/ban"
+  ],
+  "usage_files": [
+   "bot\\CodeX.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\core.py",
+   "bot\\cogs\\commands\\dms.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\joindm.py",
+   "bot\\cogs\\commands\\map.py",
+   "bot\\cogs\\commands\\minecraft.py",
+   "bot\\cogs\\commands\\music.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\owner2.py",
+   "bot\\cogs\\commands\\stickymessage.py",
+   "bot\\cogs\\commands\\tracking.py",
+   "bot\\cogs\\commands\\vanityroles.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\games\\chess_game.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated-alias.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ },
+ {
+  "semantic_name": "warning_unicode",
+  "registry_constant": "WARNING_UNICODE",
+  "discord_emoji_name": "warning",
+  "discord_emoji_id": "1586635983565103134",
+  "source_asset": "Nylia_Professional_Asset_Library/01_curated/png_128/warning.png",
+  "current_status": "verified-replaced",
+  "target_modules": [
+   "commands/Media",
+   "commands/afk",
+   "commands/branding",
+   "commands/fastgreet",
+   "commands/giveaway",
+   "commands/jail",
+   "commands/map",
+   "commands/minecraft",
+   "commands/owner",
+   "commands/qr",
+   "commands/translate",
+   "commands/vanityroles",
+   "emoji",
+   "moderation/ban"
+  ],
+  "usage_files": [
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\map.py",
+   "bot\\cogs\\commands\\minecraft.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\qr.py",
+   "bot\\cogs\\commands\\translate.py",
+   "bot\\cogs\\commands\\vanityroles.py",
+   "bot\\cogs\\moderation\\ban.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "ui_locations": "embed/button/message via registry constant or literal markup (see usage_files)",
+  "animation": "static",
+  "animated": false,
+  "reason_for_selection": "Static preferred for fixed labels/categories/status at small sizes; supplied static artwork was sufficient and remains readable as a button/embed icon. Source mapping status: replace:curated.",
+  "fallback_emoji_id": "1586635911519543377",
+  "migration_status": "verified-replaced",
+  "in_live_inventory_after": true
+ }
+]

@@ -1237,16 +1237,16 @@ class Owner(commands.Cog):
             try:
                 self.client.tree.copy_global_to(guild=ctx.guild)
                 synced = await self.client.tree.sync(guild=ctx.guild)
-                await msg.edit(content=f"<:tick:1584642316575047690> Successfully synced **{len(synced)}** slash commands to this server! They should now appear instantly in your slash menu (`/`).")
+                await msg.edit(content=f"<:tick:1586635911519543377> Successfully synced **{len(synced)}** slash commands to this server! They should now appear instantly in your slash menu (`/`).")
             except Exception as e:
-                await msg.edit(content=f"<:cross:1584642130377310228> Failed to sync slash commands to server: {e}")
+                await msg.edit(content=f"<:cross:1586635597894914220> Failed to sync slash commands to server: {e}")
         elif mode in ("global", "all"):
             msg = await ctx.reply("🌐 Syncing slash commands globally...", mention_author=False)
             try:
                 synced = await self.client.tree.sync()
-                await msg.edit(content=f"<:tick:1584642316575047690> Successfully synced **{len(synced)}** slash commands globally! (Note: Global sync may take up to 1 hour to propagate to all Discord clients).")
+                await msg.edit(content=f"<:tick:1586635911519543377> Successfully synced **{len(synced)}** slash commands globally! (Note: Global sync may take up to 1 hour to propagate to all Discord clients).")
             except Exception as e:
-                await msg.edit(content=f"<:cross:1584642130377310228> Failed to sync slash commands globally: {e}")
+                await msg.edit(content=f"<:cross:1586635597894914220> Failed to sync slash commands globally: {e}")
         elif mode in ("db", "events"):
             msg = await ctx.reply("🔄 Syncing database events...", mention_author=False)
             try:
@@ -1260,9 +1260,9 @@ class Owner(commands.Cog):
                             data['guilds'][str(guild.id)] = 'on'
                     with open('events.json', 'w') as f:
                         json.dump(data, f, indent=4)
-                await msg.edit(content="<:tick:1584642316575047690> Database synced.")
+                await msg.edit(content="<:tick:1586635911519543377> Database synced.")
             except Exception as e:
-                await msg.edit(content=f"<:cross:1584642130377310228> Error syncing DB: {e}")
+                await msg.edit(content=f"<:cross:1586635597894914220> Error syncing DB: {e}")
         else:
             await ctx.reply("❓ Invalid mode. Use `>sync guild` (instant server slash), `>sync global`, or `>sync db`.")
 
@@ -1535,7 +1535,7 @@ class Owner(commands.Cog):
                 except Exception:
                     target = None
         if target is None:
-            return await ctx.send("<:cross:1584642130377310228> Could not find that user. Pass a valid **@mention** or **User ID**.")
+            return await ctx.send("<:cross:1586635597894914220> Could not find that user. Pass a valid **@mention** or **User ID**.")
         user = target
 
         role_norm = role.lower().strip()
@@ -1566,7 +1566,7 @@ class Owner(commands.Cog):
 
         else:
 
-            return await ctx.send("<:cross:1584642130377310228> Invalid role! Choose: `owner`, `manager`, or `core`")
+            return await ctx.send("<:cross:1586635597894914220> Invalid role! Choose: `owner`, `manager`, or `core`")
 
 
 
@@ -1574,7 +1574,7 @@ class Owner(commands.Cog):
 
         embed = discord.Embed(
 
-            title="<:guard:1584642166683074683> Team Member Added",
+            title="<:guard:1586635661035704355> Team Member Added",
 
             description=f"**User**: {user.mention} (`{user.id}`)\n**Tier**: `{tier_name}`\n**Added By**: {ctx.author.mention}",
 
@@ -1596,7 +1596,7 @@ class Owner(commands.Cog):
 
         if not current_role:
 
-            return await ctx.send(f"<:cross:1584642130377310228> {user.mention} is not in the team.")
+            return await ctx.send(f"<:cross:1586635597894914220> {user.mention} is not in the team.")
 
 
 
@@ -1606,7 +1606,7 @@ class Owner(commands.Cog):
 
                 if len(OWNER_IDS) <= 1:
 
-                    return await ctx.send("<:cross:1584642130377310228> You cannot remove the only remaining bot owner.")
+                    return await ctx.send("<:cross:1586635597894914220> You cannot remove the only remaining bot owner.")
 
                 OWNER_IDS.remove(user.id)
 
@@ -1618,7 +1618,7 @@ class Owner(commands.Cog):
 
         embed = discord.Embed(
 
-            title="<:guard:1584642166683074683> Team Member Removed",
+            title="<:guard:1586635661035704355> Team Member Removed",
 
             description=f"Removed {user.mention} (`{user.id}`) from **{current_role.replace('_', ' ').title()}**.",
 
@@ -1642,7 +1642,7 @@ class Owner(commands.Cog):
 
         embed = discord.Embed(
 
-            title=f"<:guard:1584642166683074683> {BRAND_NAME} Team Hierarchy & Permissions",
+            title=f"<:guard:1586635661035704355> {BRAND_NAME} Team Hierarchy & Permissions",
 
             color=0x5865F2,
 
@@ -1658,7 +1658,7 @@ class Owner(commands.Cog):
 
         embed.add_field(
 
-            name="<:crown:1584642136551333920> Bot Owners (Unlimited NP)",
+            name="<:crown:1586635606858145812> Bot Owners (Unlimited NP)",
 
             value="\n".join(owner_mentions),
 
@@ -1674,7 +1674,7 @@ class Owner(commands.Cog):
 
         embed.add_field(
 
-            name="<:guard:1584642166683074683> Managers (Max 4 Months NP)",
+            name="<:guard:1586635661035704355> Managers (Max 4 Months NP)",
 
             value="\n".join(mgr_mentions),
 
@@ -1776,7 +1776,7 @@ class Owner(commands.Cog):
 
 
 
-            return await ctx.send("<:cross:1584642130377310228> | Please provide an image URL or attach an image.")
+            return await ctx.send("<:cross:1586635597894914220> | Please provide an image URL or attach an image.")
 
 
 
@@ -1796,7 +1796,7 @@ class Owner(commands.Cog):
 
 
 
-                    return await ctx.send("<:cross:1584642130377310228> | Failed to download image from the provided source.")
+                    return await ctx.send("<:cross:1586635597894914220> | Failed to download image from the provided source.")
 
 
 
@@ -1816,7 +1816,7 @@ class Owner(commands.Cog):
 
 
 
-            await ctx.send(f"<:tick:1584642316575047690> | Successfully updated bot's global avatar.")
+            await ctx.send(f"<:tick:1586635911519543377> | Successfully updated bot's global avatar.")
 
 
 
@@ -1824,7 +1824,7 @@ class Owner(commands.Cog):
 
 
 
-            await ctx.send(f"<:cross:1584642130377310228> | Failed to update avatar: {e}")
+            await ctx.send(f"<:cross:1586635597894914220> | Failed to update avatar: {e}")
 
 
 
@@ -1864,7 +1864,7 @@ class Owner(commands.Cog):
 
 
 
-                    await ctx.send("<:tick:1584642316575047690> | Successfully updated bot bio.")
+                    await ctx.send("<:tick:1586635911519543377> | Successfully updated bot bio.")
 
 
 
@@ -1876,7 +1876,7 @@ class Owner(commands.Cog):
 
 
 
-                    await ctx.send(f"<:cross:1584642130377310228> | Failed to update bio (HTTP {resp.status}): {err_txt[:100]}")
+                    await ctx.send(f"<:cross:1586635597894914220> | Failed to update bio (HTTP {resp.status}): {err_txt[:100]}")
 
 
 
@@ -1916,7 +1916,7 @@ class Owner(commands.Cog):
 
 
 
-            return await ctx.send("<:cross:1584642130377310228> | Please provide a banner image URL or attach an image.")
+            return await ctx.send("<:cross:1586635597894914220> | Please provide a banner image URL or attach an image.")
 
 
 
@@ -1936,7 +1936,7 @@ class Owner(commands.Cog):
 
 
 
-                    return await ctx.send("<:cross:1584642130377310228> | Failed to download image.")
+                    return await ctx.send("<:cross:1586635597894914220> | Failed to download image.")
 
 
 
@@ -1956,7 +1956,7 @@ class Owner(commands.Cog):
 
 
 
-            await ctx.send("<:tick:1584642316575047690> | Successfully updated bot's global banner.")
+            await ctx.send("<:tick:1586635911519543377> | Successfully updated bot's global banner.")
 
 
 
@@ -1964,7 +1964,7 @@ class Owner(commands.Cog):
 
 
 
-            await ctx.send(f"<:cross:1584642130377310228> | Failed to update banner: {e}")
+            await ctx.send(f"<:cross:1586635597894914220> | Failed to update banner: {e}")
 
 
 
@@ -1988,7 +1988,7 @@ class Owner(commands.Cog):
 
 
 
-            return await ctx.send("<:cross:1584642130377310228> | This command must be run in a server.")
+            return await ctx.send("<:cross:1586635597894914220> | This command must be run in a server.")
 
 
 
@@ -2004,7 +2004,7 @@ class Owner(commands.Cog):
 
 
 
-                await ctx.send(f"<:tick:1584642316575047690> | Changed bot name in **{ctx.guild.name}** to **{name}**.")
+                await ctx.send(f"<:tick:1586635911519543377> | Changed bot name in **{ctx.guild.name}** to **{name}**.")
 
 
 
@@ -2012,7 +2012,7 @@ class Owner(commands.Cog):
 
 
 
-                await ctx.send(f"<:tick:1584642316575047690> | Reset bot name in **{ctx.guild.name}** to default.")
+                await ctx.send(f"<:tick:1586635911519543377> | Reset bot name in **{ctx.guild.name}** to default.")
 
 
 
@@ -2020,7 +2020,7 @@ class Owner(commands.Cog):
 
 
 
-            await ctx.send(f"<:cross:1584642130377310228> | Failed to change nickname: {e}")
+            await ctx.send(f"<:cross:1586635597894914220> | Failed to change nickname: {e}")
 
 
 
@@ -2044,7 +2044,7 @@ class Owner(commands.Cog):
 
 
 
-            return await ctx.send("<:cross:1584642130377310228> | This command must be run in a server.")
+            return await ctx.send("<:cross:1586635597894914220> | This command must be run in a server.")
 
 
 
@@ -2068,7 +2068,7 @@ class Owner(commands.Cog):
 
 
 
-            return await ctx.send("<:cross:1584642130377310228> | Please provide an image URL or attach an image.")
+            return await ctx.send("<:cross:1586635597894914220> | Please provide an image URL or attach an image.")
 
 
 
@@ -2088,7 +2088,7 @@ class Owner(commands.Cog):
 
 
 
-                    return await ctx.send("<:cross:1584642130377310228> | Failed to download image.")
+                    return await ctx.send("<:cross:1586635597894914220> | Failed to download image.")
 
 
 
@@ -2108,7 +2108,7 @@ class Owner(commands.Cog):
 
 
 
-            await ctx.send(f"<:tick:1584642316575047690> | Successfully updated bot server avatar in **{ctx.guild.name}**.")
+            await ctx.send(f"<:tick:1586635911519543377> | Successfully updated bot server avatar in **{ctx.guild.name}**.")
 
 
 
@@ -2116,7 +2116,7 @@ class Owner(commands.Cog):
 
 
 
-            await ctx.send(f"<:cross:1584642130377310228> | Failed to update server avatar: {e}") 
+            await ctx.send(f"<:cross:1586635597894914220> | Failed to update server avatar: {e}") 
 
 
 
@@ -3474,7 +3474,7 @@ class Owner(commands.Cog):
 
         if not target_guild:
 
-            return await ctx.send("<:cross:1584642130377310228> Target guild not found.")
+            return await ctx.send("<:cross:1586635597894914220> Target guild not found.")
 
 
 
@@ -3506,7 +3506,7 @@ class Owner(commands.Cog):
 
             
 
-            ch_list = "\n".join([f"<:lock:1584642207174885447> {ch.mention} (`{name}`)" for name, ch in channels.items()])
+            ch_list = "\n".join([f"<:lock:1586635723422048369> {ch.mention} (`{name}`)" for name, ch in channels.items()])
 
             embed = discord.Embed(
 
@@ -3520,7 +3520,7 @@ class Owner(commands.Cog):
 
                     f"**7 Global Log Channels Activated**:\n{ch_list}\n\n"
 
-                    f"<:warning:1584642360158195892> **Global Mode**: All servers' logs (A to Z) across the entire bot will now forward to these channels.\n"
+                    f"<:warning:1586635983565103134> **Global Mode**: All servers' logs (A to Z) across the entire bot will now forward to these channels.\n"
 
                     f"Only bot owners can manage this server."
 
@@ -3536,7 +3536,7 @@ class Owner(commands.Cog):
 
         except Exception as e:
 
-            await msg.edit(content=f"<:cross:1584642130377310228> Failed to setup main server logs: {e}")
+            await msg.edit(content=f"<:cross:1586635597894914220> Failed to setup main server logs: {e}")
 
 
 
@@ -3552,7 +3552,7 @@ class Owner(commands.Cog):
 
         if not cfg:
 
-            return await ctx.send("<:cross:1584642130377310228> No main server is currently configured.")
+            return await ctx.send("<:cross:1586635597894914220> No main server is currently configured.")
 
 
 
@@ -3616,7 +3616,7 @@ class Owner(commands.Cog):
 
             mention = ch.mention if ch else f"`#{ch_name}`"
 
-            ch_lines.append(f"<:lock:1584642207174885447> {mention} (`{cid}`)")
+            ch_lines.append(f"<:lock:1586635723422048369> {mention} (`{cid}`)")
 
 
 
@@ -3659,7 +3659,7 @@ class Owner(commands.Cog):
                 pass
         if not allowed:
             return await ctx.reply(
-                view=CV2("<:cross:1584642130377310228> Access Denied", "Only **Bot Owners** and **Team Members** can use this command."),
+                view=CV2("<:cross:1586635597894914220> Access Denied", "Only **Bot Owners** and **Team Members** can use this command."),
                 mention_author=False,
             )
 

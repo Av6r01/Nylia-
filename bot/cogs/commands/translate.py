@@ -38,7 +38,7 @@ class TranslateError(LayoutView):
         super().__init__(timeout=None)
         self.add_item(
             build_container(
-                TextDisplay("<:cross:1584642130377310228> **Translation Failed**"),
+                TextDisplay("<:cross:1586635597894914220> **Translation Failed**"),
                 Separator(visible=True),
                 TextDisplay(f"`{error_msg}`")
             )
@@ -57,7 +57,7 @@ class TranslateCog(commands.Cog):
     async def hinglish(self, ctx: commands.Context, *, text: str = None):
         if not text:
             return await ctx.reply(
-                "<:warning:1584642360158195892> Please provide some Hinglish text to translate.",
+                "<:warning:1586635983565103134> Please provide some Hinglish text to translate.",
                 ephemeral=True if ctx.interaction else False
             )
 
