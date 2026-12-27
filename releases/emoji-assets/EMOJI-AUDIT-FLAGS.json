@@ -1,0 +1,405 @@
+[
+ {
+  "emoji": "iconload",
+  "constant": "ICONLOAD",
+  "animated": false,
+  "category": "general",
+  "reason": "review: loading/processing semantics would benefit from animation",
+  "usages": 2,
+  "files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 2
+  }
+ },
+ {
+  "emoji": "active_developer",
+  "constant": "ACTIVE_DEVELOPER",
+  "animated": true,
+  "category": "badge",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 6,
+  "files": [
+   "bot\\cogs\\events\\react.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 6
+  }
+ },
+ {
+  "emoji": "boosts",
+  "constant": "BOOSTS",
+  "animated": true,
+  "category": "social_fun",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 3,
+  "files": [
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 3
+  }
+ },
+ {
+  "emoji": "earlyverifiedbotdeveloper",
+  "constant": "EARLY_VERIFIED_BOT_DEV",
+  "animated": true,
+  "category": "utility_status",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 3,
+  "files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 3
+  }
+ },
+ {
+  "emoji": "a_hypesquad_balance",
+  "constant": "HYPESQUAD_BALANCE",
+  "animated": true,
+  "category": "social_fun",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 3,
+  "files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 3
+  }
+ },
+ {
+  "emoji": "a_hypesquad_bravery",
+  "constant": "HYPESQUAD_BRAVERY",
+  "animated": true,
+  "category": "social_fun",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 3,
+  "files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 3
+  }
+ },
+ {
+  "emoji": "racecar64",
+  "constant": "RACECAR64",
+  "animated": true,
+  "category": "general",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 2,
+  "files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 2
+  }
+ },
+ {
+  "emoji": "redrulesbook",
+  "constant": "REDRULESBOOK",
+  "animated": true,
+  "category": "general",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 4,
+  "files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 3,
+   "button": 1
+  }
+ },
+ {
+  "emoji": "sg_rd",
+  "constant": "SG_RD",
+  "animated": true,
+  "category": "general",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 2,
+  "files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 2
+  }
+ },
+ {
+  "emoji": "37496alert",
+  "constant": "_37496ALERT",
+  "animated": true,
+  "category": "badge",
+  "reason": "review: animated but appears to be a fixed icon; check usage contexts",
+  "usages": 1,
+  "files": [
+   "bot\\utils\\emoji.py"
+  ],
+  "locations": {
+   "command_response": 1
+  }
+ },
+ {
+  "emoji": "tick",
+  "constant": "SUCCESS",
+  "animated": false,
+  "category": "utility_status",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 117,
+  "files": [
+   "bot\\CodeX.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\apply.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\core.py",
+   "bot\\cogs\\commands\\dms.py",
+   "bot\\cogs\\commands\\emergency.py"
+  ],
+  "locations": {
+   "command_response": 91,
+   "reaction": 3,
+   "button": 6,
+   "embed": 11,
+   "select_menu": 2,
+   "embed_title": 3,
+   "embed_field": 1
+  }
+ },
+ {
+  "emoji": "error",
+  "constant": "ERROR",
+  "animated": false,
+  "category": "utility_status",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 31,
+  "files": [
+   "bot\\CodeX.py",
+   "bot\\cogs\\commands\\apply.py",
+   "bot\\cogs\\commands\\core.py",
+   "bot\\cogs\\commands\\minecraft.py",
+   "bot\\cogs\\commands\\securityplus.py",
+   "bot\\cogs\\commands\\ticket.py",
+   "bot\\cogs\\events\\Errors.py",
+   "bot\\cogs\\moderation\\snipe.py"
+  ],
+  "locations": {
+   "command_response": 28,
+   "button": 1,
+   "embed": 1,
+   "embed_description": 1
+  }
+ },
+ {
+  "emoji": "warning",
+  "constant": "WARNING_UNICODE",
+  "animated": false,
+  "category": "moderation",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 81,
+  "files": [
+   "bot\\CodeX.py",
+   "bot\\cogs\\commands\\Invc.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\fastgreet.py"
+  ],
+  "locations": {
+   "command_response": 78,
+   "embed_title": 1,
+   "embed_description": 1,
+   "embed": 1
+  }
+ },
+ {
+  "emoji": "zcross",
+  "constant": "ZCROSS",
+  "animated": false,
+  "category": "utility_status",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 289,
+  "files": [
+   "bot\\cogs\\commands\\Embed.py",
+   "bot\\cogs\\commands\\Invc.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\anti_unwl.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\antinuke.py",
+   "bot\\cogs\\commands\\automod.py",
+   "bot\\cogs\\commands\\autoreact.py"
+  ],
+  "locations": {
+   "command_response": 202,
+   "select_menu": 13,
+   "button": 19,
+   "reaction": 5,
+   "embed": 8,
+   "embed_footer": 1,
+   "embed_field": 1,
+   "embed_title": 39,
+   "embed_description": 1
+  }
+ },
+ {
+  "emoji": "delete",
+  "constant": "ICON_DELETE",
+  "animated": false,
+  "category": "general",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 164,
+  "files": [
+   "bot\\api\\routes\\guilds.py",
+   "bot\\cogs\\commands\\Invc.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\afk.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\anti_unwl.py",
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\antinuke.py"
+  ],
+  "locations": {
+   "command_response": 142,
+   "button": 12,
+   "select_menu": 5,
+   "embed_description": 1,
+   "embed": 2,
+   "reaction": 2
+  }
+ },
+ {
+  "emoji": "lock",
+  "constant": "ICON_PRIVACY",
+  "animated": false,
+  "category": "security",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 25,
+  "files": [
+   "bot\\cogs\\Nylia\\encryption.py",
+   "bot\\cogs\\commands\\help.py",
+   "bot\\cogs\\commands\\j2c.py",
+   "bot\\cogs\\commands\\jail.py",
+   "bot\\cogs\\commands\\logging.py",
+   "bot\\cogs\\commands\\nickname.py",
+   "bot\\cogs\\commands\\owner.py",
+   "bot\\cogs\\commands\\ticket.py"
+  ],
+  "locations": {
+   "command_response": 18,
+   "button": 2,
+   "embed": 3,
+   "embed_field": 1,
+   "help_category": 1
+  }
+ },
+ {
+  "emoji": "ztick",
+  "constant": "ZTICK",
+  "animated": false,
+  "category": "general",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 305,
+  "files": [
+   "bot\\cogs\\automod\\anti_emoji_spam.py",
+   "bot\\cogs\\automod\\anti_invites.py",
+   "bot\\cogs\\automod\\anti_mass_mention.py",
+   "bot\\cogs\\automod\\anticaps.py",
+   "bot\\cogs\\automod\\antilink.py",
+   "bot\\cogs\\automod\\antispam.py",
+   "bot\\cogs\\commands\\Embed.py",
+   "bot\\cogs\\commands\\Invc.py"
+  ],
+  "locations": {
+   "command_response": 208,
+   "embed_title": 26,
+   "embed_footer": 5,
+   "button": 23,
+   "reaction": 9,
+   "embed": 17,
+   "embed_field": 2,
+   "embed_description": 14,
+   "select_menu": 1
+  }
+ },
+ {
+  "emoji": "zwarning",
+  "constant": "ZWARNING",
+  "animated": false,
+  "category": "moderation",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 82,
+  "files": [
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\customrole.py",
+   "bot\\cogs\\commands\\emergency.py",
+   "bot\\cogs\\commands\\extra.py",
+   "bot\\cogs\\commands\\extraown.py",
+   "bot\\cogs\\commands\\general.py",
+   "bot\\cogs\\commands\\ignore.py",
+   "bot\\cogs\\commands\\leveling.py"
+  ],
+  "locations": {
+   "command_response": 47,
+   "button": 4,
+   "select_menu": 1,
+   "embed": 7,
+   "embed_title": 12,
+   "embed_description": 11
+  }
+ },
+ {
+  "emoji": "arrowred",
+  "constant": "ARROWRED",
+  "animated": true,
+  "category": "general",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 29,
+  "files": [
+   "bot\\cogs\\commands\\anti_wl.py",
+   "bot\\cogs\\commands\\counting.py",
+   "bot\\cogs\\commands\\giveaway.py",
+   "bot\\cogs\\commands\\messages.py",
+   "bot\\cogs\\commands\\tracking.py",
+   "bot\\cogs\\events\\auto.py",
+   "bot\\cogs\\events\\mention.py",
+   "bot\\cogs\\events\\on_guild.py"
+  ],
+  "locations": {
+   "command_response": 20,
+   "button": 2,
+   "embed_description": 6,
+   "select_menu": 1
+  }
+ },
+ {
+  "emoji": "cross",
+  "constant": "ICON_UNTRUST",
+  "animated": false,
+  "category": "utility_status",
+  "reason": "widely reused across many files (consistent if generic status/success; verify semantics)",
+  "usages": 112,
+  "files": [
+   "bot\\cogs\\commands\\Games.py",
+   "bot\\cogs\\commands\\Media.py",
+   "bot\\cogs\\commands\\ai.py",
+   "bot\\cogs\\commands\\branding.py",
+   "bot\\cogs\\commands\\dms.py",
+   "bot\\cogs\\commands\\encryption.py",
+   "bot\\cogs\\commands\\fastgreet.py",
+   "bot\\cogs\\commands\\fun.py"
+  ],
+  "locations": {
+   "command_response": 107,
+   "embed": 1,
+   "select_menu": 2,
+   "embed_field": 1,
+   "embed_title": 1
+  }
+ }
+]

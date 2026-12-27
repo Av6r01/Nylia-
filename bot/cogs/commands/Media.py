@@ -66,13 +66,13 @@ class Media(commands.Cog):
             async with db.execute('SELECT channel_id FROM media_channels WHERE guild_id = ?', (ctx.guild.id,)) as cursor:
                 result = await cursor.fetchone()
                 if result:
-                    await ctx.reply(view=CV2("<:cross:1584642130377310228> Error", "A media channel is already set. Please remove it before setting a new one."))
+                    await ctx.reply(view=CV2("<:cross:1586635597894914220> Error", "A media channel is already set. Please remove it before setting a new one."))
                     return
 
             await db.execute('INSERT INTO media_channels (guild_id, channel_id) VALUES (?, ?)', (ctx.guild.id, channel.id))
             await db.commit()
 
-        await ctx.reply(view=CV2("<:tick:1584642316575047690> Success", f"Successfully set {channel.mention} as the media-only channel.\n\n*Make sure to grant me \"Manage Messages\" permission for functioning of media channel.*"))
+        await ctx.reply(view=CV2("<:tick:1586635911519543377> Success", f"Successfully set {channel.mention} as the media-only channel.\n\n*Make sure to grant me \"Manage Messages\" permission for functioning of media channel.*"))
 
     @media.command(name="remove", aliases=["reset", "delete"], help="Removes the current media-only channel")
     @blacklist_check()
@@ -84,13 +84,13 @@ class Media(commands.Cog):
             async with db.execute('SELECT channel_id FROM media_channels WHERE guild_id = ?', (ctx.guild.id,)) as cursor:
                 result = await cursor.fetchone()
                 if not result:
-                    await ctx.reply(view=CV2("<:cross:1584642130377310228> Error", "There is no media-only channel set for this server."))
+                    await ctx.reply(view=CV2("<:cross:1586635597894914220> Error", "There is no media-only channel set for this server."))
                     return
 
             await db.execute('DELETE FROM media_channels WHERE guild_id = ?', (ctx.guild.id,))
             await db.commit()
 
-        await ctx.reply(view=CV2("<:tick:1584642316575047690> Success", "Successfully removed the media-only channel."))
+        await ctx.reply(view=CV2("<:tick:1586635911519543377> Success", "Successfully removed the media-only channel."))
 
     @media.command(name="config", aliases=["settings", "show"], help="Shows the configured media-only channel")
     @blacklist_check()
@@ -102,7 +102,7 @@ class Media(commands.Cog):
             async with db.execute('SELECT channel_id FROM media_channels WHERE guild_id = ?', (ctx.guild.id,)) as cursor:
                 result = await cursor.fetchone()
                 if not result:
-                    await ctx.reply(view=CV2("<:cross:1584642130377310228> Error", "There is no media-only channel set for this server."))
+                    await ctx.reply(view=CV2("<:cross:1586635597894914220> Error", "There is no media-only channel set for this server."))
                     return
 
         channel = self.client.get_channel(result[0])
@@ -128,19 +128,19 @@ class Media(commands.Cog):
             async with db.execute('SELECT COUNT(*) FROM media_bypass WHERE guild_id = ?', (ctx.guild.id,)) as cursor:
                 count = await cursor.fetchone()
                 if count[0] >= 25:
-                    await ctx.reply(view=CV2("<:cross:1584642130377310228> Error", "The bypass list can only hold up to 25 users."))
+                    await ctx.reply(view=CV2("<:cross:1586635597894914220> Error", "The bypass list can only hold up to 25 users."))
                     return
 
             async with db.execute('SELECT 1 FROM media_bypass WHERE guild_id = ? AND user_id = ?', (ctx.guild.id, user.id)) as cursor:
                 result = await cursor.fetchone()
                 if result:
-                    await ctx.reply(view=CV2("<:cross:1584642130377310228> Error", f"{user.mention} is already in the bypass list."))
+                    await ctx.reply(view=CV2("<:cross:1586635597894914220> Error", f"{user.mention} is already in the bypass list."))
                     return
 
             await db.execute('INSERT INTO media_bypass (guild_id, user_id) VALUES (?, ?)', (ctx.guild.id, user.id))
             await db.commit()
 
-        await ctx.reply(view=CV2("<:tick:1584642316575047690> Success", f"{user.mention} has been added to the bypass list."))
+        await ctx.reply(view=CV2("<:tick:1586635911519543377> Success", f"{user.mention} has been added to the bypass list."))
 
     @bypass.command(name="remove", help="Removes a user from the bypass list")
     @blacklist_check()
@@ -152,13 +152,13 @@ class Media(commands.Cog):
             async with db.execute('SELECT 1 FROM media_bypass WHERE guild_id = ? AND user_id = ?', (ctx.guild.id, user.id)) as cursor:
                 result = await cursor.fetchone()
                 if not result:
-                    await ctx.reply(view=CV2("<:cross:1584642130377310228> Error", f"{user.mention} is not in the bypass list."))
+                    await ctx.reply(view=CV2("<:cross:1586635597894914220> Error", f"{user.mention} is not in the bypass list."))
                     return
 
             await db.execute('DELETE FROM media_bypass WHERE guild_id = ? AND user_id = ?', (ctx.guild.id, user.id))
             await db.commit()
 
-        await ctx.reply(view=CV2("<:tick:1584642316575047690> Success", f"{user.mention} has been removed from the bypass list."))
+        await ctx.reply(view=CV2("<:tick:1586635911519543377> Success", f"{user.mention} has been removed from the bypass list."))
 
     @bypass.command(name="show", aliases=["list", "view"], help="Shows the bypass list")
     @blacklist_check()
@@ -202,7 +202,7 @@ class Media(commands.Cog):
             if not message.attachments:
                 try:
                     await message.delete()
-                    msg = await message.channel.send(view=CV2("<:warning:1584642360158195892> Warning", f"{message.author.mention} This channel is configured for Media only. Please send only media files."))
+                    msg = await message.channel.send(view=CV2("<:warning:1586635983565103134> Warning", f"{message.author.mention} This channel is configured for Media only. Please send only media files."))
                     await msg.delete(delay=5)
                 except discord.Forbidden:
                     pass
@@ -227,7 +227,7 @@ class Media(commands.Cog):
                         await block_db.commit()
 
                     desc = (
-                        "<:warning:1584642360158195892> You are blacklisted from using my commands due to spamming in the media channel. "
+                        "<:warning:1586635983565103134> You are blacklisted from using my commands due to spamming in the media channel. "
                         "If you believe this is a mistake, please reach out to the support server with proof."
                     )
                     await message.channel.send(f"{message.author.mention}", view=CV2("You Have Been Blacklisted", desc))

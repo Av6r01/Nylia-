@@ -39,11 +39,11 @@ class QR(commands.Cog):
     @qr.error
     async def qr_error(self, ctx, error):
         if isinstance(error, commands.MissingPermissions):
-            await ctx.reply("<:cross:1584642130377310228> You must be an **administrator** to use this command.")
+            await ctx.reply("<:cross:1586635597894914220> You must be an **administrator** to use this command.")
         elif isinstance(error, commands.CommandOnCooldown):
             await ctx.reply(f"⏳ You're on cooldown. Try again in `{round(error.retry_after, 1)}s`.")
         else:
-            await ctx.reply(f"<:warning:1584642360158195892> An error occurred: `{str(error)}`")
+            await ctx.reply(f"<:warning:1586635983565103134> An error occurred: `{str(error)}`")
 
 # Required for bot.load_extension()
 async def setup(bot):

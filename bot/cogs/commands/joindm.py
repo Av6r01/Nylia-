@@ -43,34 +43,34 @@ class joindm(commands.Cog):
         # Display the current join DM message
         guild_id = str(ctx.guild.id)
         if guild_id in self.joindm_messages:
-            await ctx.send(view=CV2("<:tick:1584642316575047690> Join DM Status", f"The current join DM message is:\n`{self.joindm_messages[guild_id]}`"))
+            await ctx.send(view=CV2("<:tick:1586635911519543377> Join DM Status", f"The current join DM message is:\n`{self.joindm_messages[guild_id]}`"))
         else:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "No custom join DM message has been set for this server."))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "No custom join DM message has been set for this server."))
 
     @joindm.command()
     @commands.has_permissions(administrator=True)
     async def message(self, ctx, *, message=None):
         # Set the custom join DM message
         if message is None:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "Please provide a custom join DM message."))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "Please provide a custom join DM message."))
         else:
             self.joindm_messages[str(ctx.guild.id)] = message
             self.save_joindm_messages()
-            await ctx.send(view=CV2("<:tick:1584642316575047690> Success", "Custom join DM message set successfully."))
+            await ctx.send(view=CV2("<:tick:1586635911519543377> Success", "Custom join DM message set successfully."))
 
     @joindm.command()
     @commands.has_permissions(administrator=True)
     async def enable(self, ctx):
         # Enable the join DM module
         self.bot.add_listener(self.on_member_join, 'on_member_join')
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", "Join DM module enabled. Custom DM will be sent to new members."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", "Join DM module enabled. Custom DM will be sent to new members."))
 
     @joindm.command()
     @commands.has_permissions(administrator=True)
     async def disable(self, ctx):
         # Disable the join DM module
         self.bot.remove_listener(self.on_member_join)
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", "Join DM module disabled. Custom DM will not be sent to new members."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", "Join DM module disabled. Custom DM will not be sent to new members."))
 
     @joindm.command()
     async def test(self, ctx):
@@ -80,11 +80,11 @@ class joindm(commands.Cog):
             message = self.joindm_messages[guild_id]
             server_name = ctx.guild.name
             join_dm_message = f"{message}\n\n ``Sent from {server_name} `` "
-            await ctx.send(view=CV2("<:tick:1584642316575047690> Test Sent", "Test Join DM Sent To Your Dm"))
+            await ctx.send(view=CV2("<:tick:1586635911519543377> Test Sent", "Test Join DM Sent To Your Dm"))
             await ctx.message.add_reaction(BLOBPART)
             await ctx.author.send(view=CV2("👋 Welcome", join_dm_message))
         else:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "No custom join DM message has been set for this server."))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "No custom join DM message has been set for this server."))
 
     async def on_member_join(self, member):
         

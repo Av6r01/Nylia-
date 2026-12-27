@@ -4,6 +4,7 @@ import discord
 from discord.ext import commands
 
 from utils.config import BRAND_NAME, OWNER_IDS
+from utils.emoji import SUCCESS, ERROR, WARNING, ICON_SHIELD, PIN, NYLIA_SEARCH, ZBOT
 
 
 class SecurityPlus(commands.Cog):
@@ -20,33 +21,33 @@ class SecurityPlus(commands.Cog):
         notes = []
         if g.verification_level.value >= 2:
             score += 20
-            notes.append("✅ Verification level is Medium+")
+            notes.append(f"{SUCCESS} Verification level is Medium+")
         else:
-            notes.append("⚠️ Increase verification level")
+            notes.append(f"{WARNING} Increase verification level")
         if g.explicit_content_filter.value >= 1:
             score += 15
-            notes.append("✅ Explicit content filter active")
+            notes.append(f"{SUCCESS} Explicit content filter active")
         else:
-            notes.append("⚠️ Enable explicit content filter")
+            notes.append(f"{WARNING} Enable explicit content filter")
         admins = [m for m in g.members if not m.bot and m.guild_permissions.administrator]
         if len(admins) <= 5:
             score += 25
-            notes.append(f"✅ Low human admin count (`{len(admins)}`)")
+            notes.append(f"{SUCCESS} Low human admin count (`{len(admins)}`)")
         else:
-            notes.append(f"⚠️ High human admin count (`{len(admins)}`)")
+            notes.append(f"{WARNING} High human admin count (`{len(admins)}`)")
         if g.me.guild_permissions.administrator:
             score += 20
-            notes.append(f"✅ {BRAND_NAME} has Administrator perm")
+            notes.append(f"{SUCCESS} {BRAND_NAME} has Administrator perm")
         else:
-            notes.append(f"⚠️ Give {BRAND_NAME} Administrator perm for Antinuke")
+            notes.append(f"{WARNING} Give {BRAND_NAME} Administrator perm for Antinuke")
         if g.default_role.permissions.mention_everyone is False:
             score += 20
-            notes.append("✅ `@everyone` mention disabled for default role")
+            notes.append(f"{SUCCESS} `@everyone` mention disabled for default role")
         else:
-            notes.append("⚠️ Disable `@everyone` for default role")
+            notes.append(f"{WARNING} Disable `@everyone` for default role")
         color = 0x2ECC71 if score >= 80 else (0xF1C40F if score >= 50 else 0xE74C3C)
         embed = discord.Embed(
-            title=f"🛡️ {g.name} — Security Score: {score}/100",
+            title=f"{ICON_SHIELD} {g.name} — Security Score: {score}/100",
             description="\n".join(notes),
             color=color,
         )
@@ -58,15 +59,15 @@ class SecurityPlus(commands.Cog):
         g = ctx.guild
         me = g.me
         lines = [
-            f"{'✅' if me.guild_permissions.administrator else '❌'} Administrator Permission",
-            f"{'✅' if me.guild_permissions.ban_members else '❌'} Ban Members",
-            f"{'✅' if me.guild_permissions.kick_members else '❌'} Kick Members",
-            f"{'✅' if me.guild_permissions.manage_roles else '❌'} Manage Roles",
-            f"{'✅' if me.guild_permissions.manage_channels else '❌'} Manage Channels",
-            f"{'✅' if me.guild_permissions.view_audit_log else '❌'} View Audit Log",
-            f"📌 Bot Top Role Position: **`{me.top_role.position}`** / `{len(g.roles)}`",
+            f"{SUCCESS if me.guild_permissions.administrator else ERROR} Administrator Permission",
+            f"{SUCCESS if me.guild_permissions.ban_members else ERROR} Ban Members",
+            f"{SUCCESS if me.guild_permissions.kick_members else ERROR} Kick Members",
+            f"{SUCCESS if me.guild_permissions.manage_roles else ERROR} Manage Roles",
+            f"{SUCCESS if me.guild_permissions.manage_channels else ERROR} Manage Channels",
+            f"{SUCCESS if me.guild_permissions.view_audit_log else ERROR} View Audit Log",
+            f"{PIN} Bot Top Role Position: **`{me.top_role.position}`** / `{len(g.roles)}`",
         ]
-        await ctx.reply(embed=discord.Embed(title=f"🔍 {BRAND_NAME} Antinuke Check", description="\n".join(lines), color=0x5865F2), mention_author=False)
+        await ctx.reply(embed=discord.Embed(title=f"{NYLIA_SEARCH} {BRAND_NAME} Antinuke Check", description="\n".join(lines), color=0x5865F2), mention_author=False)
 
     @commands.command(name="adminbudget", help="List all roles and humans holding Administrator permission.")
     @commands.guild_only()
@@ -89,8 +90,8 @@ class SecurityPlus(commands.Cog):
         ]
         await ctx.reply(
             embed=discord.Embed(
-                title=f"🤖 Bot Risk Check ({len(risky)} flagged)",
-                description="\n".join(risky[:25]) or "✅ No risky bots detected.",
+                title=f"{ZBOT} Bot Risk Check ({len(risky)} flagged)",
+                description="\n".join(risky[:25]) or f"{SUCCESS} No risky bots detected.",
                 color=0xE74C3C if risky else 0x2ECC71,
             ),
             mention_author=False,

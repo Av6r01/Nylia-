@@ -20,6 +20,10 @@ import aiosqlite
 import asyncio
 from typing import Dict, List, Optional
 from utils.cv2 import CV2, build_container
+from utils.emoji import (
+    LOCK, UNLOCK, SUCCESS, ICON_INVITE, ICON_KICK, ICON_BLOCK, ICON_TRANSFER,
+    ICON_DELETE, ICON_CLAIM, ICON_TAG, ICON_GUARD, ICONS_PLUS, SYSTEM, WARNING,
+)
 
 class JoinToCreate(commands.Cog):
     def __init__(self, bot):
@@ -195,7 +199,7 @@ class JoinToCreate(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def setup_private_channels(self, ctx):
         if ctx.guild.id in self.setup_data:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "J2C system is already setup in this server!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "J2C system is already setup in this server!"))
             return
             
         category = discord.utils.get(ctx.guild.categories, name=self.category_name)
@@ -224,13 +228,13 @@ class JoinToCreate(commands.Cog):
         }
         await self.save_guild_setup(ctx.guild.id, self.setup_data[ctx.guild.id])
         
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"J2C system setup complete! Join {join_channel.mention} to create a private VC."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"J2C system setup complete! Join {join_channel.mention} to create a private VC."))
 
     @commands.command(name='j2creset')
     @commands.has_permissions(administrator=True)
     async def reset_private_channels(self, ctx):
         if ctx.guild.id not in self.setup_data:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "J2C system is not setup in this server!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "J2C system is not setup in this server!"))
             return
             
         category = discord.utils.get(ctx.guild.categories, name=self.category_name)
@@ -255,7 +259,7 @@ class JoinToCreate(commands.Cog):
         del self.setup_data[ctx.guild.id]
         await self.delete_guild_setup(ctx.guild.id)
         
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", "J2C system has been completely reset in this server!"))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", "J2C system has been completely reset in this server!"))
 
     @commands.group(name="vm", aliases=["voicemaster", "j2c"], invoke_without_command=True, help="VoiceMaster / J2C setup (>vm setup|buttons|config|reset).")
     @commands.guild_only()
@@ -424,12 +428,12 @@ class ManageAccessSelect(ui.Select):
         self.parent_view = parent_view
         self.vc = vc
         options = [
-            SelectOption(label="Invite / Permit User", value="invite", emoji="📩", description="Allow & invite a user to your VC"),
-            SelectOption(label="Kick User", value="kick", emoji="👢", description="Disconnect a user from your VC"),
-            SelectOption(label="Block User", value="block", emoji="🚫", description="Block a user from joining"),
-            SelectOption(label="Unblock User", value="unblock", emoji="✅", description="Unblock a previously blocked user"),
-            SelectOption(label="Transfer Ownership", value="transfer", emoji="🔁", description="Transfer VC owner role to someone else"),
-            SelectOption(label="Delete Channel", value="delete", emoji="🗑️", description="Delete this temporary voice channel"),
+            SelectOption(label="Invite / Permit User", value="invite", emoji=ICON_INVITE, description="Allow & invite a user to your VC"),
+            SelectOption(label="Kick User", value="kick", emoji=ICON_KICK, description="Disconnect a user from your VC"),
+            SelectOption(label="Block User", value="block", emoji=ICON_BLOCK, description="Block a user from joining"),
+            SelectOption(label="Unblock User", value="unblock", emoji=UNLOCK, description="Unblock a previously blocked user"),
+            SelectOption(label="Transfer Ownership", value="transfer", emoji=ICON_TRANSFER, description="Transfer VC owner role to someone else"),
+            SelectOption(label="Delete Channel", value="delete", emoji=ICON_DELETE, description="Delete this temporary voice channel"),
         ]
         super().__init__(placeholder="Select member access action…", options=options, min_values=1, max_values=1)
 
@@ -462,9 +466,9 @@ class ControlPanelView(LayoutView):
         )
         usage = (
             "**Button Usage**\n"
-            "🔒 → **Lock** • 🔓 → **Unlock** • 🙈 → **Ghost** • 👁️ → **Reveal**\n"
-            "👑 → **Claim** • 🎛️ → **Manage** • 🏷️ → **Rename** • ℹ️ → **Info**\n"
-            "➕ → **Limit +** • ➖ → **Limit -** • 🛡️ → **Guard** • ♻️ → **Unguard**"
+            f"{LOCK} → **Lock** • {UNLOCK} → **Unlock** • 🙈 → **Ghost** • 👁️ → **Reveal**\n"
+            f"{ICON_CLAIM} → **Claim** • {SYSTEM} → **Manage** • {ICON_TAG} → **Rename** • ℹ️ → **Info**\n"
+            f"{ICONS_PLUS} → **Limit +** • ➖ → **Limit -** • {ICON_GUARD} → **Guard** • ♻️ → **Unguard**"
         )
         container = build_container(
             TextDisplay(header),
@@ -473,9 +477,9 @@ class ControlPanelView(LayoutView):
         )
 
         # Row 1 (4): Lock, Unlock, Ghost, Reveal
-        b_lock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:lock", emoji="🔒")
+        b_lock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:lock", emoji=LOCK)
         b_lock.callback = self.lock_vc
-        b_unlock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:unlock", emoji="🔓")
+        b_unlock = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:unlock", emoji=UNLOCK)
         b_unlock.callback = self.unlock_vc
         b_ghost = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:ghost", emoji="🙈")
         b_ghost.callback = self.ghost_vc
@@ -483,21 +487,21 @@ class ControlPanelView(LayoutView):
         b_reveal.callback = self.reveal_vc
 
         # Row 2 (4): Claim, Manage, Rename, Info
-        b_claim = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:claim", emoji="👑")
+        b_claim = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:claim", emoji=ICON_CLAIM)
         b_claim.callback = self.claim
-        b_manage = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:manage", emoji="🎛️")
+        b_manage = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:manage", emoji=SYSTEM)
         b_manage.callback = self.manage_access
-        b_rename = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:rename", emoji="🏷️")
+        b_rename = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:rename", emoji=ICON_TAG)
         b_rename.callback = self.rename_vc
         b_info = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:info", emoji="ℹ️")
         b_info.callback = self.view_info
 
         # Row 3 (4): Limit+, Limit-, Guard, Unguard
-        b_inc = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:inc", emoji="➕")
+        b_inc = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:inc", emoji=ICONS_PLUS)
         b_inc.callback = self.increase_limit
         b_dec = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:dec", emoji="➖")
         b_dec.callback = self.decrease_limit
-        b_guard = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:guard", emoji="🛡️")
+        b_guard = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:guard", emoji=ICON_GUARD)
         b_guard.callback = self.guard_vc
         b_unguard = ui.Button(style=discord.ButtonStyle.secondary, custom_id="j2c:unguard", emoji="♻️")
         b_unguard.callback = self.unguard_vc
@@ -515,7 +519,7 @@ class ControlPanelView(LayoutView):
         await vc.set_permissions(interaction.guild.default_role, connect=False)
         self.cog.private_channels[vc.id]["is_locked"] = True
         await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
-        await interaction.response.send_message("🔒 Your voice channel is now **locked**.", ephemeral=True)
+        await interaction.response.send_message(f"{LOCK} Your voice channel is now **locked**.", ephemeral=True)
 
     async def unlock_vc(self, interaction: discord.Interaction):
         vc = await self.get_owned_vc(interaction)
@@ -524,7 +528,7 @@ class ControlPanelView(LayoutView):
         await vc.set_permissions(interaction.guild.default_role, connect=True)
         self.cog.private_channels[vc.id]["is_locked"] = False
         await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
-        await interaction.response.send_message("🔓 Your voice channel is now **unlocked**.", ephemeral=True)
+        await interaction.response.send_message(f"{UNLOCK} Your voice channel is now **unlocked**.", ephemeral=True)
 
     async def ghost_vc(self, interaction: discord.Interaction):
         vc = await self.get_owned_vc(interaction)
@@ -546,7 +550,7 @@ class ControlPanelView(LayoutView):
             return await interaction.response.send_message("You don't own any private VC!", ephemeral=True)
         v = ui.View(timeout=60)
         v.add_item(ManageAccessSelect(self, vc))
-        await interaction.response.send_message("🎛️ **Manage Member Access** — pick an action:", view=v, ephemeral=True)
+        await interaction.response.send_message(f"{SYSTEM} **Manage Member Access** — pick an action:", view=v, ephemeral=True)
 
     async def rename_vc(self, interaction: discord.Interaction):
         vc = await self.get_owned_vc(interaction)
@@ -563,7 +567,7 @@ class ControlPanelView(LayoutView):
                 return await interaction.response.send_message("You are not in or owning a private VC!", ephemeral=True)
         data = self.cog.private_channels.get(vc.id, {})
         owner_id = data.get("owner")
-        locked = "Locked 🔒" if data.get("is_locked") else "Unlocked 🔓"
+        locked = f"Locked {LOCK}" if data.get("is_locked") else f"Unlocked {UNLOCK}"
         lim = vc.user_limit if vc.user_limit else "Unlimited"
         embed = discord.Embed(
             title=f"ℹ️ {vc.name}",
@@ -586,7 +590,7 @@ class ControlPanelView(LayoutView):
         await vc.edit(user_limit=new_lim)
         self.cog.private_channels[vc.id]["limit"] = new_lim
         await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
-        await interaction.response.send_message(f"➕ User limit increased to **`{new_lim}`**.", ephemeral=True)
+        await interaction.response.send_message(f"{ICONS_PLUS} User limit increased to **`{new_lim}`**.", ephemeral=True)
 
     async def decrease_limit(self, interaction: discord.Interaction):
         vc = await self.get_owned_vc(interaction)
@@ -630,7 +634,7 @@ class ControlPanelView(LayoutView):
         except (TypeError, discord.Forbidden, discord.HTTPException):
             pass
         await interaction.response.send_message(
-            f"🛡️ **{vc.name}** is now **guarded**! `{len(members)}` member(s) allowed for this session. Everyone else is blocked & disconnected.",
+            f"{ICON_GUARD} **{vc.name}** is now **guarded**! `{len(members)}` member(s) allowed for this session. Everyone else is blocked & disconnected.",
             ephemeral=True,
         )
 
@@ -699,7 +703,7 @@ class ControlPanelView(LayoutView):
         await vc.set_permissions(interaction.guild.default_role, connect=not is_locked)
         self.cog.private_channels[vc.id]["is_locked"] = is_locked
         await self.cog.save_private_channel(vc.id, interaction.guild.id, self.cog.private_channels[vc.id])
-        await interaction.followup.send(f"VC is now {'<:lock:1584642207174885447> locked' if is_locked else '<:unlock:1584642337416413198> unlocked'}!", ephemeral=True)
+        await interaction.followup.send(f"VC is now {'<:lock:1586635723422048369> locked' if is_locked else '<:unlock:1586635947498278912> unlocked'}!", ephemeral=True)
         await self.cog.update_control_panel(interaction.guild)
 
     

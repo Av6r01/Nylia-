@@ -48,11 +48,11 @@ class NicknameModal(ui.Modal, title="Set Server Nickname"):
     async def on_submit(self, interaction: discord.Interaction):
         try:
             await interaction.guild.me.edit(nick=self.nick.value)
-            await interaction.response.send_message(f"<:tick:1584642316575047690> Server nickname set to: **{self.nick.value}**", ephemeral=True)
+            await interaction.response.send_message(f"<:tick:1586635911519543377> Server nickname set to: **{self.nick.value}**", ephemeral=True)
         except discord.Forbidden:
-            await interaction.response.send_message("<:cross:1584642130377310228> Missing permission: `Change Nickname` or role too low.", ephemeral=True)
+            await interaction.response.send_message("<:cross:1586635597894914220> Missing permission: `Change Nickname` or role too low.", ephemeral=True)
         except Exception as e:
-            await interaction.response.send_message(f"<:cross:1584642130377310228> Error: {e}", ephemeral=True)
+            await interaction.response.send_message(f"<:cross:1586635597894914220> Error: {e}", ephemeral=True)
 
 class AvatarModal(ui.Modal, title="Set Bot Profile Picture"):
     url = ui.TextInput(label="Direct Image URL (PNG / JPG / GIF)", placeholder="https://example.com/avatar.png", required=True)
@@ -63,19 +63,19 @@ class AvatarModal(ui.Modal, title="Set Bot Profile Picture"):
             async with aiohttp.ClientSession() as session:
                 async with session.get(self.url.value) as resp:
                     if resp.status != 200:
-                        return await interaction.followup.send("<:cross:1584642130377310228> Could not fetch image from the provided URL.", ephemeral=True)
+                        return await interaction.followup.send("<:cross:1586635597894914220> Could not fetch image from the provided URL.", ephemeral=True)
                     data = await resp.read()
             # Try editing server avatar or bot user avatar
             try:
                 await interaction.guild.me.edit(avatar=data)
-                await interaction.followup.send("<:tick:1584642316575047690> Bot server avatar updated successfully!", ephemeral=True)
+                await interaction.followup.send("<:tick:1586635911519543377> Bot server avatar updated successfully!", ephemeral=True)
             except Exception:
                 await interaction.client.user.edit(avatar=data)
-                await interaction.followup.send("<:tick:1584642316575047690> Bot global avatar updated successfully!", ephemeral=True)
+                await interaction.followup.send("<:tick:1586635911519543377> Bot global avatar updated successfully!", ephemeral=True)
         except discord.HTTPException as e:
-            await interaction.followup.send(f"<:cross:1584642130377310228> Discord error (cooldown or invalid image): {e}", ephemeral=True)
+            await interaction.followup.send(f"<:cross:1586635597894914220> Discord error (cooldown or invalid image): {e}", ephemeral=True)
         except Exception as e:
-            await interaction.followup.send(f"<:cross:1584642130377310228> Failed to update avatar: {e}", ephemeral=True)
+            await interaction.followup.send(f"<:cross:1586635597894914220> Failed to update avatar: {e}", ephemeral=True)
 
 class BannerModal(ui.Modal, title="Set Server Banner"):
     url = ui.TextInput(label="Banner Image URL", placeholder="https://example.com/banner.png", required=True)
@@ -86,21 +86,21 @@ class BannerModal(ui.Modal, title="Set Server Banner"):
             async with aiohttp.ClientSession() as session:
                 async with session.get(self.url.value) as resp:
                     if resp.status != 200:
-                        return await interaction.followup.send("<:cross:1584642130377310228> Could not fetch banner from the provided URL.", ephemeral=True)
+                        return await interaction.followup.send("<:cross:1586635597894914220> Could not fetch banner from the provided URL.", ephemeral=True)
                     data = await resp.read()
             try:
                 await interaction.guild.me.edit(banner=data)
-                await interaction.followup.send("<:tick:1584642316575047690> Bot server banner updated successfully!", ephemeral=True)
+                await interaction.followup.send("<:tick:1586635911519543377> Bot server banner updated successfully!", ephemeral=True)
             except Exception as ex:
-                await interaction.followup.send(f"<:warning:1584642360158195892> Server banner requires Tier 2+ Server Boost: {ex}", ephemeral=True)
+                await interaction.followup.send(f"<:warning:1586635983565103134> Server banner requires Tier 2+ Server Boost: {ex}", ephemeral=True)
         except Exception as e:
-            await interaction.followup.send(f"<:cross:1584642130377310228> Failed: {e}", ephemeral=True)
+            await interaction.followup.send(f"<:cross:1586635597894914220> Failed: {e}", ephemeral=True)
 
 class BioModal(ui.Modal, title="Set Server Profile Bio"):
     bio_text = ui.TextInput(label="Custom Bio / About Me", style=discord.TextStyle.paragraph, placeholder="Enter custom bot bio for this server", max_length=190, required=True)
 
     async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.send_message(f"<:tick:1584642316575047690> Server bio saved: *{self.bio_text.value}*", ephemeral=True)
+        await interaction.response.send_message(f"<:tick:1586635911519543377> Server bio saved: *{self.bio_text.value}*", ephemeral=True)
 
 class NameStyleSelect(ui.Select):
     def __init__(self, current_name: str):
@@ -119,11 +119,11 @@ class NameStyleSelect(ui.Select):
         styled = self.raw_name.translate(FONTS.get(font_key, {}))
         try:
             await interaction.guild.me.edit(nick=styled)
-            await interaction.response.send_message(f"<:tick:1584642316575047690> Applied style **{font_key}**: `{styled}`", ephemeral=True)
+            await interaction.response.send_message(f"<:tick:1586635911519543377> Applied style **{font_key}**: `{styled}`", ephemeral=True)
         except discord.Forbidden:
-            await interaction.response.send_message("<:cross:1584642130377310228> Missing permission: `Change Nickname`.", ephemeral=True)
+            await interaction.response.send_message("<:cross:1586635597894914220> Missing permission: `Change Nickname`.", ephemeral=True)
         except Exception as e:
-            await interaction.response.send_message(f"<:cross:1584642130377310228> Error: {e}", ephemeral=True)
+            await interaction.response.send_message(f"<:cross:1586635597894914220> Error: {e}", ephemeral=True)
 
 class BrandingView(ui.View):
     def __init__(self, author: discord.Member, bot_name: str):
@@ -133,7 +133,7 @@ class BrandingView(ui.View):
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if not check_branding_auth(interaction.user.id):
-            await interaction.response.send_message("<:cross:1584642130377310228> Only bot owners and team members can customize bot branding!", ephemeral=True)
+            await interaction.response.send_message("<:cross:1586635597894914220> Only bot owners and team members can customize bot branding!", ephemeral=True)
             return False
         return True
 
@@ -179,13 +179,13 @@ class BrandingView(ui.View):
             msg = await interaction.client.wait_for("message", timeout=60.0, check=check)
         except Exception:
             return await interaction.followup.send(
-                f"<:cross:1584642130377310228> Timed out waiting for **{target}** image upload.", ephemeral=True
+                f"<:cross:1586635597894914220> Timed out waiting for **{target}** image upload.", ephemeral=True
             )
 
         att = msg.attachments[0]
         if att.content_type and not att.content_type.startswith("image/"):
             return await interaction.followup.send(
-                "<:cross:1584642130377310228> Please upload a valid image file (PNG / JPG / GIF / WEBP).", ephemeral=True
+                "<:cross:1586635597894914220> Please upload a valid image file (PNG / JPG / GIF / WEBP).", ephemeral=True
             )
 
         try:
@@ -193,26 +193,26 @@ class BrandingView(ui.View):
             if target == "avatar":
                 try:
                     await interaction.guild.me.edit(avatar=data)
-                    await interaction.followup.send("<:tick:1584642316575047690> Bot **server avatar** updated from uploaded image!", ephemeral=True)
+                    await interaction.followup.send("<:tick:1586635911519543377> Bot **server avatar** updated from uploaded image!", ephemeral=True)
                 except Exception:
                     await interaction.client.user.edit(avatar=data)
-                    await interaction.followup.send("<:tick:1584642316575047690> Bot **global avatar** updated from uploaded image!", ephemeral=True)
+                    await interaction.followup.send("<:tick:1586635911519543377> Bot **global avatar** updated from uploaded image!", ephemeral=True)
             else:
                 try:
                     await interaction.guild.me.edit(banner=data)
-                    await interaction.followup.send("<:tick:1584642316575047690> Bot **server banner** updated from uploaded image!", ephemeral=True)
+                    await interaction.followup.send("<:tick:1586635911519543377> Bot **server banner** updated from uploaded image!", ephemeral=True)
                 except Exception as ex:
                     await interaction.followup.send(
-                        f"<:warning:1584642360158195892> Server banner requires Tier 2+ Server Boost: {ex}", ephemeral=True
+                        f"<:warning:1586635983565103134> Server banner requires Tier 2+ Server Boost: {ex}", ephemeral=True
                     )
             try:
                 await msg.delete()
             except (discord.Forbidden, discord.NotFound, discord.HTTPException):
                 pass
         except discord.HTTPException as e:
-            await interaction.followup.send(f"<:cross:1584642130377310228> Discord error: {e}", ephemeral=True)
+            await interaction.followup.send(f"<:cross:1586635597894914220> Discord error: {e}", ephemeral=True)
         except Exception as e:
-            await interaction.followup.send(f"<:cross:1584642130377310228> Upload failed: {e}", ephemeral=True)
+            await interaction.followup.send(f"<:cross:1586635597894914220> Upload failed: {e}", ephemeral=True)
 
     # Row 2: Name Style (Primary / Blurple)
     @ui.button(label="Name Style", style=discord.ButtonStyle.primary, row=2, custom_id="brand:style")
@@ -227,17 +227,17 @@ class BrandingView(ui.View):
     async def reset_style_btn(self, interaction: discord.Interaction, button: ui.Button):
         try:
             await interaction.guild.me.edit(nick=self.bot_name)
-            await interaction.response.send_message(f"<:tick:1584642316575047690> Name style reset to default: **{self.bot_name}**", ephemeral=True)
+            await interaction.response.send_message(f"<:tick:1586635911519543377> Name style reset to default: **{self.bot_name}**", ephemeral=True)
         except Exception as e:
-            await interaction.response.send_message(f"<:cross:1584642130377310228> Error resetting name: {e}", ephemeral=True)
+            await interaction.response.send_message(f"<:cross:1586635597894914220> Error resetting name: {e}", ephemeral=True)
 
     @ui.button(label="Reset All", style=discord.ButtonStyle.danger, row=2, custom_id="brand:reset_all")
     async def reset_all_btn(self, interaction: discord.Interaction, button: ui.Button):
         try:
             await interaction.guild.me.edit(nick=None)
-            await interaction.response.send_message(f"<:tick:1584642316575047690> All server profile branding reset to defaults!", ephemeral=True)
+            await interaction.response.send_message(f"<:tick:1586635911519543377> All server profile branding reset to defaults!", ephemeral=True)
         except Exception as e:
-            await interaction.response.send_message(f"<:cross:1584642130377310228> Reset error: {e}", ephemeral=True)
+            await interaction.response.send_message(f"<:cross:1586635597894914220> Reset error: {e}", ephemeral=True)
 
 class Branding(commands.Cog):
     def __init__(self, bot):
@@ -253,7 +253,7 @@ class Branding(commands.Cog):
     async def branding(self, ctx):
         # Restriction: Only Bot Owners & Team Members
         if not check_branding_auth(ctx.author.id):
-            return await ctx.reply("<:cross:1584642130377310228> **Access Denied:** Only **Bot Owners** and **Team Members** can customize bot branding!", mention_author=False)
+            return await ctx.reply("<:cross:1586635597894914220> **Access Denied:** Only **Bot Owners** and **Team Members** can customize bot branding!", mention_author=False)
 
         user_nick = getattr(ctx.author, 'nick', None) or ctx.author.display_name
         now_time = datetime.datetime.now().strftime("%I:%M %p")

@@ -169,7 +169,7 @@ class Tracking(commands.Cog):
             await db.execute(f"INSERT OR IGNORE INTO invites_{ctx.guild.id} (user_id) VALUES (?)", (member.id,))
             await db.execute(f"UPDATE invites_{ctx.guild.id} SET total = total + ? WHERE user_id = ?", (amount, member.id))
             await db.commit()
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"Added **{amount}** invites to {member.mention}."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"Added **{amount}** invites to {member.mention}."))
 
     @commands.command(aliases=["setinvs"])
     @commands.has_permissions(administrator=True)
@@ -178,7 +178,7 @@ class Tracking(commands.Cog):
         async with aiosqlite.connect(INVITE_DB) as db:
             await db.execute(f"INSERT OR REPLACE INTO invites_{ctx.guild.id} (user_id, total) VALUES (?, ?)", (member.id, amount))
             await db.commit()
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"Set invites of {member.mention} to **{amount}**."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"Set invites of {member.mention} to **{amount}**."))
 
     @commands.command(aliases=["resetinvs"])
     @commands.has_permissions(administrator=True)
@@ -187,7 +187,7 @@ class Tracking(commands.Cog):
         async with aiosqlite.connect(INVITE_DB) as db:
             await db.execute(f"DELETE FROM invites_{ctx.guild.id} WHERE user_id = ?", (member.id,))
             await db.commit()
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"Reset invites of {member.mention}."))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"Reset invites of {member.mention}."))
 
     @commands.command(aliases=["invlb"])
     async def invitesleaderboard(self, ctx):
@@ -197,7 +197,7 @@ class Tracking(commands.Cog):
                 data = await cursor.fetchall()
 
         if not data:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "No invites found."))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "No invites found."))
             return
 
         leaderboard = ""
@@ -215,7 +215,7 @@ class Tracking(commands.Cog):
         async with aiosqlite.connect(INVITE_DB) as db:
             await db.execute("INSERT OR REPLACE INTO logging (guild_id, channel_id) VALUES (?, ?)", (ctx.guild.id, channel.id))
             await db.commit()
-        await ctx.send(view=CV2("<:tick:1584642316575047690> Success", f"Invite logs will now be sent to {channel.mention}"))
+        await ctx.send(view=CV2("<:tick:1586635911519543377> Success", f"Invite logs will now be sent to {channel.mention}"))
 
 async def setup(bot):
     await bot.add_cog(Tracking(bot))

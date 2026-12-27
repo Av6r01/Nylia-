@@ -24,21 +24,26 @@ import re
 from typing import Optional, List
 from utils.config import BRAND_NAME
 from utils.Tools import blacklist_check, ignore_check
+from utils.emoji import (
+    TICKET, LOCK, UNLOCK, HANDSHAKE, ERROR, SUCCESS, WARNING, TIME,
+    ICON_DELETE, ICON_SYNC, ICON_THREAD, ICON_TAG, ICON_CHANNEL, ICON_CHAT,
+    ICONS_PLUS, SYSTEM, ZROCKET,
+)
 
 # Config & Default Assets
 EMBED_COLOR = 0x2B2D31
 DEFAULT_BANNER = "https://cdn.discordapp.com/attachments/1403014653214330951/1403022431303630900/images_2.jpg"
 
-# Icons
-E_TICKET = "🎫"
-E_LOCK = "🔒"
-E_UNLOCK = "🔓"
-E_CLAIM = "🤝"
-E_CLOSE = "⛔"
-E_DELETE = "🗑️"
-E_REOPEN = "🔄"
-E_TRANSCRIPT = "📜"
-E_STAFF = "🏷️"
+# Icons (central Nylia application emojis — see utils.emoji / EMOJI-PLACEMENT-MAP)
+E_TICKET = TICKET
+E_LOCK = LOCK
+E_UNLOCK = UNLOCK
+E_CLAIM = HANDSHAKE
+E_CLOSE = ERROR
+E_DELETE = ICON_DELETE
+E_REOPEN = ICON_SYNC
+E_TRANSCRIPT = ICON_THREAD
+E_STAFF = ICON_TAG
 
 from pathlib import Path
 DB_DIR = str(Path(__file__).resolve().parents[2] / "db")
@@ -158,7 +163,7 @@ class TicketPanelSelect(ui.Select):
                 discord.SelectOption(
                     label=cat["name"],
                     value=str(cat["category_id"]),
-                    emoji=cat["emoji"] or "🎫",
+                    emoji=cat["emoji"] or E_TICKET,
                     description=f"Open a ticket for {cat['name']}"
                 )
             )
@@ -380,7 +385,7 @@ class AddCategoryModal(ui.Modal, title="Add Ticket Category Button"):
         self.setup_view = setup_view
 
     async def on_submit(self, interaction: discord.Interaction):
-        emoji_val = self.cat_emoji.value.strip() if self.cat_emoji.value else "🎫"
+        emoji_val = self.cat_emoji.value.strip() if self.cat_emoji.value else E_TICKET
         self.setup_view.categories.append({
             "name": self.cat_name.value.strip(),
             "emoji": emoji_val,
@@ -416,7 +421,7 @@ class RemoveCategorySelect(ui.Select):
         options = []
         if setup_view.categories:
             for idx, c in enumerate(setup_view.categories):
-                options.append(discord.SelectOption(label=c["name"], value=str(idx), emoji=c.get("emoji") or "🎫"))
+                options.append(discord.SelectOption(label=c["name"], value=str(idx), emoji=c.get("emoji") or E_TICKET))
         else:
             options.append(discord.SelectOption(label="No buttons added yet", value="none"))
         super().__init__(placeholder="Select a category button to remove...", min_values=1, max_values=1, options=options)
@@ -482,10 +487,10 @@ class SetupView(ui.View):
         self.title = f"Apply for Staff in {guild.name}"
         self.description = (
             f"Become a part of the team that keeps {guild.name} active and growing!\n\n"
-            f"> 📋 **Application:** Open a ticket and answer the questions honestly.\n"
-            f"> ⏳ **Review:** Wait patiently for our staff to respond.\n"
-            f"> ⚠️ **Rules:** Be honest, respectful, and avoid duplicate tickets.\n"
-            f"> 💬 **Questions:** Ask us in your application ticket.\n\n"
+            f"> {ICON_THREAD} **Application:** Open a ticket and answer the questions honestly.\n"
+            f"> {TIME} **Review:** Wait patiently for our staff to respond.\n"
+            f"> {WARNING} **Rules:** Be honest, respectful, and avoid duplicate tickets.\n"
+            f"> {ICON_CHAT} **Questions:** Ask us in your application ticket.\n\n"
             f"Thank you for your interest in joining the {guild.name} Team!"
         )
         self.banner_url = DEFAULT_BANNER
@@ -494,7 +499,7 @@ class SetupView(ui.View):
         self.log_channel: Optional[discord.TextChannel] = None
         self.ticket_discord_category: Optional[discord.CategoryChannel] = None
         self.categories = [
-            {"name": "Staff Application", "emoji": "🏷️", "style": discord.ButtonStyle.secondary.value}
+            {"name": "Staff Application", "emoji": E_STAFF, "style": discord.ButtonStyle.secondary.value}
         ]
         # Pre-load existing saved configuration so re-running setup keeps it
         existing = cog.db.fetchone("SELECT * FROM guild_configs WHERE guild_id=?", (guild.id,))
@@ -526,11 +531,11 @@ class SetupView(ui.View):
         staff_str = ", ".join(r.mention for r in self.staff_roles) if self.staff_roles else "Not set"
         log_str = self.log_channel.mention if self.log_channel else "Not set"
         cat_str = self.ticket_discord_category.name if self.ticket_discord_category else "Auto-create 'Tickets'"
-        embed.add_field(name="🎫 Categories", value=cats_str, inline=False)
-        embed.add_field(name="🤝 Can Claim (Staff)", value=staff_str, inline=True)
-        embed.add_field(name="📜 Log Channel", value=log_str, inline=True)
-        embed.add_field(name="📁 Ticket Category", value=cat_str, inline=True)
-        embed.set_footer(text=f"Mode: {self.panel_type.upper()} | Click 🚀 Deploy when ready")
+        embed.add_field(name=f"{E_TICKET} Categories", value=cats_str, inline=False)
+        embed.add_field(name=f"{E_CLAIM} Can Claim (Staff)", value=staff_str, inline=True)
+        embed.add_field(name=f"{E_TRANSCRIPT} Log Channel", value=log_str, inline=True)
+        embed.add_field(name=f"{ICON_CHANNEL} Ticket Category", value=cat_str, inline=True)
+        embed.set_footer(text=f"Mode: {self.panel_type.upper()} | Click {ZROCKET} Deploy when ready")
         return embed
 
     def refresh_components(self):
@@ -540,16 +545,16 @@ class SetupView(ui.View):
         b_edit.callback = self._on_edit_text
         self.add_item(b_edit)
 
-        b_add = ui.Button(label="Add Button", style=discord.ButtonStyle.success, emoji="➕", row=0)
+        b_add = ui.Button(label="Add Button", style=discord.ButtonStyle.success, emoji=ICONS_PLUS, row=0)
         b_add.callback = self._on_add_button
         self.add_item(b_add)
 
         mode_label = "Switch to Dropdown" if self.panel_type == "button" else "Switch to Buttons"
-        b_mode = ui.Button(label=mode_label, style=discord.ButtonStyle.secondary, emoji="🎛️", row=0)
+        b_mode = ui.Button(label=mode_label, style=discord.ButtonStyle.secondary, emoji=SYSTEM, row=0)
         b_mode.callback = self._on_switch_mode
         self.add_item(b_mode)
 
-        b_deploy = ui.Button(label="Deploy Panel", style=discord.ButtonStyle.success, emoji="🚀", row=0)
+        b_deploy = ui.Button(label="Deploy Panel", style=discord.ButtonStyle.success, emoji=ZROCKET, row=0)
         b_deploy.callback = self._on_deploy
         self.add_item(b_deploy)
 
@@ -633,10 +638,10 @@ class SetupView(ui.View):
         self.cog.db.execute("UPDATE guild_configs SET panel_message_id=? WHERE guild_id=?", (msg.id, guild_id))
 
         await interaction.followup.send(
-            f"✅ Ticket panel deployed to {self.target_channel.mention}!\n"
-            f"> 🤝 Staff (can claim): {', '.join(r.mention for r in self.staff_roles) if self.staff_roles else 'only members with Manage Channels'}\n"
-            f"> 📁 Ticket category: {discord_cat.name if discord_cat else 'Not set'}\n"
-            f"> 📜 Log channel: {self.log_channel.mention if self.log_channel else 'Not set'}",
+            f"{SUCCESS} Ticket panel deployed to {self.target_channel.mention}!\n"
+            f"> {E_CLAIM} Staff (can claim): {', '.join(r.mention for r in self.staff_roles) if self.staff_roles else 'only members with Manage Channels'}\n"
+            f"> {ICON_CHANNEL} Ticket category: {discord_cat.name if discord_cat else 'Not set'}\n"
+            f"> {E_TRANSCRIPT} Log channel: {self.log_channel.mention if self.log_channel else 'Not set'}",
             ephemeral=True
         )
         self.stop()
@@ -776,7 +781,7 @@ class TicketCog(commands.Cog, name="Ticket System"):
             log_ch = guild.get_channel(log_channel_id)
             if log_ch:
                 log_embed = discord.Embed(
-                    title=f"🎫 Ticket #{t_num:04d} Created",
+                    title=f"{E_TICKET} Ticket #{t_num:04d} Created",
                     description=(
                         f"> **Category:** {cat_name}\n"
                         f"> **Opened by:** {user.mention} (`{user.id}`)\n"
@@ -818,16 +823,16 @@ class TicketCog(commands.Cog, name="Ticket System"):
 
         self.db.execute(
             "INSERT INTO ticket_categories (guild_id, name, emoji, button_style, discord_category_id) VALUES (?,?,?,?,?)",
-            (guild_id, "Staff Application", "🏷️", discord.ButtonStyle.secondary.value, discord_cat.id if discord_cat else None)
+            (guild_id, "Staff Application", E_STAFF, discord.ButtonStyle.secondary.value, discord_cat.id if discord_cat else None)
         )
 
         title = f"Apply for Staff in {ctx.guild.name}"
         description = (
             f"Become a part of the team that keeps {ctx.guild.name} active and growing!\n\n"
-            f"> 📋 **Application:** Open a ticket and answer the questions honestly.\n"
-            f"> ⏳ **Review:** Wait patiently for our staff to respond.\n"
-            f"> ⚠️ **Rules:** Be honest, respectful, and avoid duplicate tickets.\n"
-            f"> 💬 **Questions:** Ask us in your application ticket.\n\n"
+            f"> {ICON_THREAD} **Application:** Open a ticket and answer the questions honestly.\n"
+            f"> {TIME} **Review:** Wait patiently for our staff to respond.\n"
+            f"> {WARNING} **Rules:** Be honest, respectful, and avoid duplicate tickets.\n"
+            f"> {ICON_CHAT} **Questions:** Ask us in your application ticket.\n\n"
             f"Thank you for your interest in joining the {ctx.guild.name} Team!"
         )
 
@@ -847,7 +852,7 @@ class TicketCog(commands.Cog, name="Ticket System"):
         msg = await target.send(embed=embed, view=panel_view)
         self.db.execute("UPDATE guild_configs SET panel_message_id=? WHERE guild_id=?", (msg.id, guild_id))
 
-        await ctx.reply(f"✅ Demo Staff Application panel deployed to {target.mention} for everyone to see!", mention_author=False)
+        await ctx.reply(f"{SUCCESS} Demo Staff Application panel deployed to {target.mention} for everyone to see!", mention_author=False)
 
     @ticket.command(name="close", help="Close the current ticket.")
     @commands.has_permissions(manage_channels=True)
