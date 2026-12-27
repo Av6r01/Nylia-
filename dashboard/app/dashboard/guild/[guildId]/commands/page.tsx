@@ -21,6 +21,8 @@ interface ControlRow {
   enabled: boolean;
   allowed_roles: string[];
   allowed_channels: string[];
+  allowed_users?: string[];
+  denied_users?: string[];
   cooldown_seconds: number | null;
 }
 
@@ -44,6 +46,8 @@ function CommandRow({
   const [selRoles, setSelRoles] = useState<string[]>(control?.allowed_roles ?? []);
   const [selChannels, setSelChannels] = useState<string[]>(control?.allowed_channels ?? []);
   const [cooldown, setCooldown] = useState<string>(control?.cooldown_seconds?.toString() ?? "");
+  const [allowedUsers, setAllowedUsers] = useState<string>((control?.allowed_users ?? []).join(", "));
+  const [deniedUsers, setDeniedUsers] = useState<string>((control?.denied_users ?? []).join(", "));
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -51,6 +55,8 @@ function CommandRow({
     setSelRoles(control?.allowed_roles ?? []);
     setSelChannels(control?.allowed_channels ?? []);
     setCooldown(control?.cooldown_seconds?.toString() ?? "");
+    setAllowedUsers((control?.allowed_users ?? []).join(", "));
+    setDeniedUsers((control?.denied_users ?? []).join(", "));
   }, [control]);
 
   const toggleInList = (list: string[], setList: (v: string[]) => void, id: string) =>
@@ -59,12 +65,15 @@ function CommandRow({
   const save = async () => {
     setSaving(true);
     try {
+      const parseIds = (s: string) => s.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
       await api.setCommandControl(guildId, cmd.qualified_name, {
         enabled,
         allowed_roles: selRoles,
         allowed_channels: selChannels,
+        allowed_users: parseIds(allowedUsers),
+        denied_users: parseIds(deniedUsers),
         cooldown_seconds: cooldown === "" ? null : Math.max(0, parseInt(cooldown, 10) || 0),
-      });
+      } as any);
       toast.success(`${cmd.qualified_name} restrictions saved — the bot enforces them now.`);
       onChanged();
     } catch {
@@ -87,7 +96,7 @@ function CommandRow({
     }
   };
 
-  const restricted = !!control && (!control.enabled || control.allowed_roles.length > 0 || control.allowed_channels.length > 0 || control.cooldown_seconds);
+  const restricted = !!control && (!control.enabled || control.allowed_roles.length > 0 || control.allowed_channels.length > 0 || (control.allowed_users?.length ?? 0) > 0 || (control.denied_users?.length ?? 0) > 0 || control.cooldown_seconds);
 
   return (
     <div className="rounded-2xl border border-white/[0.06] bg-ink-850 overflow-hidden">
@@ -156,6 +165,16 @@ function CommandRow({
                 ))}
               </div>
             </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <label className="text-[12px] font-semibold text-slate-400">
+              Allowed user IDs (comma separated; empty = any)
+              <input value={allowedUsers} onChange={(e) => setAllowedUsers(e.target.value)} placeholder="e.g. 123…, 456…" className="mt-1.5 block h-10 w-full rounded-xl border border-white/[0.08] bg-ink-900 px-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-iris-500/60" />
+            </label>
+            <label className="text-[12px] font-semibold text-slate-400">
+              Denied user IDs (comma separated; always blocked)
+              <input value={deniedUsers} onChange={(e) => setDeniedUsers(e.target.value)} placeholder="e.g. 789…" className="mt-1.5 block h-10 w-full rounded-xl border border-white/[0.08] bg-ink-900 px-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-iris-500/60" />
+            </label>
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-[12px] font-semibold text-slate-400">

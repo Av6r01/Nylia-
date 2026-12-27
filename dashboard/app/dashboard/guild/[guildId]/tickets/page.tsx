@@ -19,6 +19,7 @@ import { Ticket, ExternalLink } from "lucide-react";
 import dynamic from "next/dynamic";
 import { api } from "@/lib/server-api";
 import { Button } from "@/components/ui/button";
+import { TicketsPublishButton } from "@/components/dashboard/tickets-publish-button";
 
 const TicketsForm = dynamic(() => import("@/components/dashboard/tickets-form").then(mod => mod.TicketsForm), {
   loading: () => <div className="h-96 w-full animate-pulse bg-slate-800/20 rounded-3xl" />
@@ -45,10 +46,7 @@ export default async function TicketsPage({ params }: { params: Promise<{ guildI
             <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-bold text-emerald-500 uppercase">Live System</span>
           </div>
-          {/* <Button variant="outline" className="gap-2">
-            <ExternalLink className="h-4 w-4" />
-            Preview Panel
-          </Button> */}
+          <TicketsPublishButton guildId={guildId} />
         </div>
       </div>
 

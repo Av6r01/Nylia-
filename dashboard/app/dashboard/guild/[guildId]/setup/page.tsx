@@ -13,7 +13,7 @@ import Link from "next/link";
 import {
   ShieldCheck, Zap, Ticket, BarChart3, ScrollText, UserCog, Eye, Users,
   Hash, Star, MessageSquareText, Activity, CircleDot, Headphones, Lock,
-  LayoutGrid, ArrowRight, AlertTriangle, CheckCircle2, CircleDashed, Loader2,
+  LayoutGrid, ArrowRight, AlertTriangle, CheckCircle2, CircleDashed, Loader2, BellRing, Gift,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -219,6 +219,42 @@ const MODULES: ModuleDef[] = [
       status: c?.connected ? "active" : "incomplete",
       missing: c?.connected ? [] : ["Music node not connected (check LAVALINK_* in bot env)"],
       note: c?.node ? `Node: ${c.node}` : "Shared node status",
+    }),
+  },
+  {
+    key: "automation", name: "Automation & Events (leave/ban/boost/honeypot/role guard/bump)", group: "Automation", href: "/automation", icon: BellRing,
+    fetch: (id) => api.getAutomation(id),
+    evaluate: (c) => {
+      const cfg = c?.config || {};
+      const enabledCount = ["leave", "ban", "unban", "member_update", "boost", "honeypot", "role_guard", "pin_on_join", "nickname_protection", "bump"].filter((k) => cfg?.[k]?.enabled).length;
+      const missing: string[] = [];
+      for (const k of ["leave", "ban", "unban", "boost", "bump"]) {
+        if (cfg?.[k]?.enabled && !has(cfg[k].channel_id)) missing.push(`${k} channel`);
+      }
+      if (cfg?.honeypot?.enabled && !has(cfg.honeypot.channel_id)) missing.push("honeypot channel");
+      if (cfg?.role_guard?.enabled && !has(cfg.role_guard.protected_role_ids)) missing.push("protected roles");
+      return {
+        status: enabledCount === 0 ? "not-configured" : missing.length ? "incomplete" : "active",
+        missing,
+        note: enabledCount === 0 ? "No automation sections enabled" : `${enabledCount} section(s) enabled`,
+      };
+    },
+  },
+  {
+    key: "giveaways", name: "Giveaways", group: "Community", href: "/giveaways", icon: Gift,
+    fetch: (id) => api.listGiveaways(id),
+    evaluate: (c) => {
+      const rows = Array.isArray(c) ? c : [];
+      return { status: "active", missing: [], note: `${rows.length} active giveaway(s)` };
+    },
+  },
+  {
+    key: "starboard", name: "Starboard", group: "Automation", href: "/automation", icon: Star,
+    fetch: (id) => api.getStarboard(id),
+    evaluate: (c) => ({
+      status: c?.enabled ? "active" : "not-configured",
+      missing: c?.enabled ? [] : ["Starboard channel & threshold (Automation page)"],
+      note: c?.enabled ? `Threshold ${c.threshold}` : "Manage on the Automation page",
     }),
   },
 ];

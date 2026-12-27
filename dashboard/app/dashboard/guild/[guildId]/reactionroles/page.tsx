@@ -18,7 +18,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { MousePointer2, RefreshCcw, Plus, Trash2, BellRing, Info, Save } from "lucide-react";
+import { MousePointer2, RefreshCcw, Plus, Trash2, BellRing, Info, Save, Send } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -34,16 +34,24 @@ export default function ReactionRolesPage() {
   const [config, setConfig] = useState<any>({ dm_enabled: true, roles: [] });
   const [roles, setRoles] = useState<any[]>([]);
   const [newRR, setNewRR] = useState({ message_id: "", emoji: "", role_id: "" });
+  const [channels, setChannels] = useState<any[]>([]);
+  const [panelChannel, setPanelChannel] = useState("");
+  const [panelTitle, setPanelTitle] = useState("Self Roles");
+  const [panelDesc, setPanelDesc] = useState("Click a button below to add or remove a role:");
+  const [panelRoles, setPanelRoles] = useState<string[]>([]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [configData, rolesData] = await Promise.all([
+      const [configData, rolesData, channelsData] = await Promise.all([
         api.getRR(params.guildId),
         api.getRoles(params.guildId),
+        api.getChannels(params.guildId).catch(() => []),
       ]);
       setConfig(configData);
       setRoles(rolesData);
+      setChannels(channelsData as any[]);
+      if ((channelsData as any[]).length > 0) setPanelChannel((c) => c || String((channelsData as any[])[0].id));
     } catch (error) {
       console.error("Failed to load RR:", error);
       toast.error("Failed to load reaction roles configuration");
@@ -205,6 +213,57 @@ export default function ReactionRolesPage() {
               <Button onClick={handleAdd} disabled={loadingAction} className="w-full gap-2" variant="secondary">
                 {loadingAction ? <RefreshCcw className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 Add to Active Listeners
+              </Button>
+            </div>
+
+            {/* Publish button panel */}
+            <div className="pt-6 border-t border-slate-800 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-primary/10 text-primary"><Send className="h-5 w-5" /></div>
+                <div>
+                  <h4 className="font-bold text-white text-base">Publish Button Panel</h4>
+                  <p className="text-xs text-slate-500">Posts a real button self-role panel (members click to toggle roles) to the chosen channel.</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-400">Channel</label>
+                  <Select value={panelChannel} onValueChange={setPanelChannel}>
+                    <SelectTrigger className="w-full h-12 bg-slate-900/50 border-slate-800"><SelectValue placeholder="Select channel..." /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 border-slate-800 max-h-[250px]">
+                      {channels.map((ch: any) => <SelectItem key={ch.id} value={String(ch.id)}>#{ch.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-400">Title</label>
+                  <Input value={panelTitle} onChange={(e) => setPanelTitle(e.target.value)} className="bg-slate-900/50 border-slate-800 h-12" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-400">Description</label>
+                  <Input value={panelDesc} onChange={(e) => setPanelDesc(e.target.value)} className="bg-slate-900/50 border-slate-800 h-12" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-44 overflow-y-auto rounded-xl border border-slate-800 bg-slate-900/40 p-3">
+                {filteredRoles.map((role: any) => (
+                  <label key={role.id} className="flex items-center gap-2 text-[13px] text-slate-300 cursor-pointer">
+                    <input type="checkbox" checked={panelRoles.includes(String(role.id))} onChange={(e) => setPanelRoles(e.target.checked ? [...panelRoles, String(role.id)] : panelRoles.filter((x) => x !== String(role.id)))} className="h-4 w-4 accent-iris-500" />
+                    {role.name}
+                  </label>
+                ))}
+              </div>
+              <Button onClick={async () => {
+                if (!panelChannel) { toast.error("Pick a channel for the panel."); return; }
+                if (panelRoles.length === 0) { toast.error("Select at least one role for the panel."); return; }
+                setLoadingAction(true);
+                try {
+                  const r: any = await api.publishReactionRolePanel(params.guildId, { channel_id: panelChannel, title: panelTitle, description: panelDesc, entries: panelRoles.map((id) => ({ role_id: id })) });
+                  toast.success(`Button panel published (message ${r.message_id}, ${r.roles} roles).`);
+                } catch (e: any) { toast.error(e?.message || "Panel publish failed."); }
+                finally { setLoadingAction(false); }
+              }} disabled={loadingAction} className="w-full gap-2" variant="secondary">
+                {loadingAction ? <RefreshCcw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                Publish panel now
               </Button>
             </div>
 

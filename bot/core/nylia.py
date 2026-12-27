@@ -84,24 +84,34 @@ class nylia(commands.AutoShardedBot):
         controls: Dict[tuple[int, str], dict] = {}
         try:
             async with aiosqlite.connect(db_path) as db:
-                async with db.execute(
-                    "SELECT guild_id, qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds FROM command_controls"
-                ) as cursor:
-                    for guild_id, qname, enabled, roles_json, channels_json, cooldown in await cursor.fetchall():
+                cols = set()
+                async with db.execute("PRAGMA table_info(command_controls)") as _c:
+                    cols = {row[1] for row in await _c.fetchall()}
+                has_users = {"allowed_users", "denied_users"} <= cols
+                query = (
+                    "SELECT guild_id, qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds, allowed_users, denied_users FROM command_controls"
+                    if has_users
+                    else "SELECT guild_id, qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds FROM command_controls"
+                )
+                async with db.execute(query) as cursor:
+                    for row in await cursor.fetchall():
+                        guild_id, qname, enabled, roles_json, channels_json, cooldown = row[:6]
+                        allowed_users_json = row[6] if has_users else "[]"
+                        denied_users_json = row[7] if has_users else "[]"
                         import json as _json
 
-                        try:
-                            roles = {int(x) for x in _json.loads(roles_json or "[]")}
-                        except Exception:
-                            roles = set()
-                        try:
-                            channels = {int(x) for x in _json.loads(channels_json or "[]")}
-                        except Exception:
-                            channels = set()
+                        def _ids(raw):
+                            try:
+                                return {int(x) for x in _json.loads(raw or "[]")}
+                            except Exception:
+                                return set()
+
                         controls[(int(guild_id), str(qname).lower())] = {
                             "enabled": bool(enabled),
-                            "allowed_roles": roles,
-                            "allowed_channels": channels,
+                            "allowed_roles": _ids(roles_json),
+                            "allowed_channels": _ids(channels_json),
+                            "allowed_users": _ids(allowed_users_json),
+                            "denied_users": _ids(denied_users_json),
                             "cooldown_seconds": cooldown,
                         }
         except Exception:
@@ -146,6 +156,11 @@ class nylia(commands.AutoShardedBot):
                 return True
             if not control["enabled"]:
                 raise commands.CheckFailure("This command is disabled in this server by an administrator.")
+            if member.id in control.get("denied_users", set()):
+                raise commands.CheckFailure("You are denied from using this command in this server.")
+            if control.get("allowed_users"):
+                if member.id not in control["allowed_users"]:
+                    raise commands.CheckFailure("You are not on the allowlist for this command in this server.")
             if control["allowed_roles"]:
                 member_roles = {r.id for r in getattr(member, "roles", []) or []}
                 if not (member_roles & control["allowed_roles"]):

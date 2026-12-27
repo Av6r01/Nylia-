@@ -41,6 +41,7 @@ export default function RolesPage({ params }: { params: Promise<{ guildId: strin
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editColor, setEditColor] = useState("#7c6cff");
+  const [editPosition, setEditPosition] = useState(0);
 
   const load = async () => {
     setLoading(true);
@@ -79,7 +80,16 @@ export default function RolesPage({ params }: { params: Promise<{ guildId: strin
     setBusy(true);
     try {
       await api.updateRole(guildId, String(role.id), { name: editName.trim() || role.name, color: hexToInt(editColor) });
-      toast.success(`Role updated: ${editName.trim() || role.name}`);
+      if (editPosition && editPosition !== role.position) {
+        if (!window.confirm(`Move role "${role.name}" to position ${editPosition}? (Must stay below the bot's highest role.)`)) {
+          toast.success(`Role updated: ${editName.trim() || role.name} (position unchanged)`);
+          setEditingId(null); await load(); return;
+        }
+        const moved = await api.moveRolePosition(guildId, String(role.id), editPosition);
+        toast.success(`Role moved: ${moved.name} is now at position ${moved.position}`);
+      } else {
+        toast.success(`Role updated: ${editName.trim() || role.name}`);
+      }
       setEditingId(null);
       await load();
     } catch (e: any) {
@@ -184,6 +194,9 @@ export default function RolesPage({ params }: { params: Promise<{ guildId: strin
                     <input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={100}
                       className="h-10 rounded-xl border border-white/[0.08] bg-ink-900 px-3 text-sm text-white focus:outline-none focus:border-iris-500/60" aria-label="Role name" />
                     <input type="color" value={editColor} onChange={(e) => setEditColor(e.target.value)} className="h-10 w-12 rounded-xl border border-white/[0.08] bg-ink-900 p-1 cursor-pointer" aria-label="Role color" />
+                    <label className="text-[11px] font-semibold text-slate-500">Position
+                      <input type="number" min={1} value={editPosition} onChange={(e) => setEditPosition(parseInt(e.target.value || "0", 10))} className="mt-0.5 block h-10 w-20 rounded-xl border border-white/[0.08] bg-ink-900 px-2.5 text-sm text-white focus:outline-none focus:border-iris-500/60" aria-label="Role position" />
+                    </label>
                     <button onClick={() => saveEdit(role)} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-iris-600 hover:bg-iris-500 px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-white disabled:opacity-50 transition-colors">
                       <Save className="h-3.5 w-3.5" /> Save
                     </button>
@@ -195,7 +208,7 @@ export default function RolesPage({ params }: { params: Promise<{ guildId: strin
                     <span className="text-[11px] text-slate-600">position {role.position} · id {String(role.id)}</span>
                     <span className="ml-auto flex items-center gap-2">
                       <button
-                        onClick={() => { setEditingId(String(role.id)); setEditName(role.name); setEditColor(intToHex(role.color || 0)); }}
+                        onClick={() => { setEditingId(String(role.id)); setEditName(role.name); setEditColor(intToHex(role.color || 0)); setEditPosition(role.position || 0); }}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:bg-white/[0.07] transition-colors"
                       >
                         <Pencil className="h-3.5 w-3.5" /> Edit

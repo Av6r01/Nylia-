@@ -1849,6 +1849,11 @@ async def _controls_db():
         "updated_by TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, "
         "PRIMARY KEY (guild_id, qualified_name))"
     )
+    async with db.execute("PRAGMA table_info(command_controls)") as _cur:
+        _cols = {r[1] for r in await _cur.fetchall()}
+    for _col in ("allowed_users", "denied_users"):
+        if _col not in _cols:
+            await db.execute(f"ALTER TABLE command_controls ADD COLUMN {_col} TEXT NOT NULL DEFAULT '[]'")
     await db.commit()
     return db
 
@@ -1857,6 +1862,8 @@ class CommandControlUpdate(BaseModel):
     enabled: Optional[bool] = None
     allowed_roles: Optional[List[str]] = None
     allowed_channels: Optional[List[str]] = None
+    allowed_users: Optional[List[str]] = None
+    denied_users: Optional[List[str]] = None
     cooldown_seconds: Optional[int] = None
 
 
@@ -1865,7 +1872,7 @@ async def list_command_controls(guild_id: int):
     db = await _controls_db()
     try:
         async with db.execute(
-            "SELECT qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds, updated_by, updated_at "
+            "SELECT qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds, updated_by, updated_at, allowed_users, denied_users "
             "FROM command_controls WHERE guild_id = ? ORDER BY qualified_name",
             (str(guild_id),),
         ) as cursor:
@@ -1883,6 +1890,8 @@ async def list_command_controls(guild_id: int):
                 "cooldown_seconds": r[4],
                 "updated_by": r[5],
                 "updated_at": r[6],
+                "allowed_users": json.loads(r[7] or "[]"),
+                "denied_users": json.loads(r[8] or "[]"),
             }
             for r in rows
         ],
@@ -1898,7 +1907,7 @@ async def set_command_control(guild_id: int, qualified_name: str, data: CommandC
     db = await _controls_db()
     try:
         async with db.execute(
-            "SELECT enabled, allowed_roles, allowed_channels, cooldown_seconds FROM command_controls WHERE guild_id = ? AND qualified_name = ?",
+            "SELECT enabled, allowed_roles, allowed_channels, cooldown_seconds, allowed_users, denied_users FROM command_controls WHERE guild_id = ? AND qualified_name = ?",
             (str(guild_id), qualified_name.lower()),
         ) as cursor:
             existing = await cursor.fetchone()
@@ -1906,15 +1915,17 @@ async def set_command_control(guild_id: int, qualified_name: str, data: CommandC
         roles = data.allowed_roles if data.allowed_roles is not None else (json.loads(existing[1]) if existing else [])
         channels = data.allowed_channels if data.allowed_channels is not None else (json.loads(existing[2]) if existing else [])
         cooldown = data.cooldown_seconds if data.cooldown_seconds is not None else (existing[3] if existing else None)
+        allowed_users = data.allowed_users if data.allowed_users is not None else (json.loads(existing[4]) if existing else [])
+        denied_users = data.denied_users if data.denied_users is not None else (json.loads(existing[5]) if existing else [])
         if cooldown is not None and not (0 <= cooldown <= 86400):
             raise HTTPException(status_code=422, detail="cooldown_seconds must be between 0 and 86400")
         actor = getattr(request.state, "auth_user_id", None) or getattr(request.state, "auth_type", "server")
         await db.execute(
-            "INSERT INTO command_controls (guild_id, qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds, updated_by, updated_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP) "
+            "INSERT INTO command_controls (guild_id, qualified_name, enabled, allowed_roles, allowed_channels, cooldown_seconds, allowed_users, denied_users, updated_by, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP) "
             "ON CONFLICT(guild_id, qualified_name) DO UPDATE SET enabled=excluded.enabled, allowed_roles=excluded.allowed_roles, "
-            "allowed_channels=excluded.allowed_channels, cooldown_seconds=excluded.cooldown_seconds, updated_by=excluded.updated_by, updated_at=CURRENT_TIMESTAMP",
-            (str(guild_id), qualified_name.lower(), enabled, json.dumps([str(x) for x in roles]), json.dumps([str(x) for x in channels]), cooldown, str(actor)),
+            "allowed_channels=excluded.allowed_channels, cooldown_seconds=excluded.cooldown_seconds, allowed_users=excluded.allowed_users, denied_users=excluded.denied_users, updated_by=excluded.updated_by, updated_at=CURRENT_TIMESTAMP",
+            (str(guild_id), qualified_name.lower(), enabled, json.dumps([str(x) for x in roles]), json.dumps([str(x) for x in channels]), cooldown, json.dumps([str(x) for x in allowed_users]), json.dumps([str(x) for x in denied_users]), str(actor)),
         )
         await db.commit()
     finally:
@@ -2204,3 +2215,578 @@ async def restore_role_backup(guild_id: int, backup_id: int, data: RoleRestoreBo
     return {"created": created, "skipped_existing": skipped, "failed": failed}
 
 
+
+
+# ========== AUTOMATION PLUS (events/honeypot/role-guard/bump/partnership/pin/nickname) ==========
+
+AUTOMATION_DB = "db/automation_plus.db"
+
+
+async def _automation_db():
+    db = await aiosqlite.connect(AUTOMATION_DB)
+    await db.execute("CREATE TABLE IF NOT EXISTS automation_config (guild_id INTEGER PRIMARY KEY, config TEXT NOT NULL DEFAULT '{}')")
+    await db.execute("CREATE TABLE IF NOT EXISTS automation_incidents (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER NOT NULL, kind TEXT, actor_id INTEGER, target_id INTEGER, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
+    await db.execute("CREATE TABLE IF NOT EXISTS bump_state (guild_id INTEGER PRIMARY KEY, last_ts REAL, reminded_for REAL)")
+    await db.execute("CREATE TABLE IF NOT EXISTS partnerships (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER NOT NULL, name TEXT, invite_url TEXT, notes TEXT, verified INTEGER DEFAULT 0, created_by INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
+    await db.commit()
+    return db
+
+
+class AutomationConfigBody(BaseModel):
+    config: dict
+
+
+class AutomationTestBody(BaseModel):
+    kind: str
+    channel_id: Optional[str] = None
+
+
+@router.get("/{guild_id}/automation", summary="Get extended automation configuration")
+async def get_automation_config(guild_id: int):
+    db = await _automation_db()
+    try:
+        async with db.execute("SELECT config FROM automation_config WHERE guild_id=?", (guild_id,)) as cur:
+            row = await cur.fetchone()
+        async with db.execute("SELECT last_ts FROM bump_state WHERE guild_id=?", (guild_id,)) as cur:
+            bump_row = await cur.fetchone()
+    finally:
+        await db.close()
+    cfg = {}
+    if row:
+        try:
+            cfg = json.loads(row[0] or "{}")
+        except Exception:
+            cfg = {}
+    return {"guild_id": str(guild_id), "config": cfg, "bump_last_ts": bump_row[0] if bump_row else None}
+
+
+@router.patch("/{guild_id}/automation", summary="Save extended automation configuration")
+async def patch_automation_config(guild_id: int, data: AutomationConfigBody, bot: "nylia" = Depends(get_bot)):
+    if not isinstance(data.config, dict):
+        raise HTTPException(status_code=422, detail="config must be an object")
+    db = await _automation_db()
+    try:
+        await db.execute(
+            "INSERT OR REPLACE INTO automation_config (guild_id, config) VALUES (?, ?)",
+            (guild_id, json.dumps(data.config)),
+        )
+        await db.commit()
+    finally:
+        await db.close()
+    cog = bot.get_cog("AutomationPlus")
+    if cog is not None and hasattr(cog, "invalidate"):
+        cog.invalidate(guild_id)
+    return {"status": "success", "guild_id": str(guild_id)}
+
+
+@router.post("/{guild_id}/automation/test", summary="Send a real test embed to the configured channel")
+async def post_automation_test(guild_id: int, data: AutomationTestBody, bot: "nylia" = Depends(get_bot)):
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found")
+    if data.kind not in ("leave", "ban", "unban", "member_update", "boost", "bump"):
+        raise HTTPException(status_code=422, detail="kind must be leave/ban/unban/member_update/boost/bump")
+    db = await _automation_db()
+    try:
+        async with db.execute("SELECT config FROM automation_config WHERE guild_id=?", (guild_id,)) as cur:
+            row = await cur.fetchone()
+    finally:
+        await db.close()
+    cfg = {}
+    if row:
+        try:
+            cfg = json.loads(row[0] or "{}")
+        except Exception:
+            cfg = {}
+    section = dict(cfg.get(data.kind, {}) or {})
+    channel_id = data.channel_id or section.get("channel_id")
+    if not channel_id:
+        raise HTTPException(status_code=422, detail="No channel configured for this test (and none supplied)")
+    channel = guild.get_channel(int(channel_id))
+    if not isinstance(channel, discord.TextChannel):
+        raise HTTPException(status_code=404, detail="Channel not found in this guild")
+    me = guild.me
+    if me is None or not channel.permissions_for(me).send_messages:
+        raise HTTPException(status_code=403, detail="Bot cannot send messages in that channel")
+    title = section.get("title") or f"Test: {data.kind}"
+    desc = section.get("description") or "This is a test message from the Nylia dashboard Automation page."
+    embed = discord.Embed(title=f"[TEST] {title}"[:256], description=str(desc)[:4000], color=0x5865F2)
+    embed.set_footer(text="Nylia Automation test")
+    msg = await channel.send(embed=embed)
+    return {"status": "success", "message_id": str(msg.id), "channel_id": str(channel.id)}
+
+
+@router.get("/{guild_id}/automation/incidents", summary="List automation delivery/incident history for this guild")
+async def get_automation_incidents(guild_id: int, limit: int = 100):
+    limit = max(1, min(limit, 500))
+    db = await _automation_db()
+    try:
+        async with db.execute(
+            "SELECT id, kind, actor_id, target_id, detail, created_at FROM automation_incidents WHERE guild_id=? ORDER BY id DESC LIMIT ?",
+            (guild_id, limit),
+        ) as cur:
+            rows = await cur.fetchall()
+    finally:
+        await db.close()
+    return [
+        {"id": r[0], "kind": r[1], "actor_id": str(r[2]) if r[2] else None, "target_id": str(r[3]) if r[3] else None, "detail": r[4], "created_at": r[5]}
+        for r in rows
+    ]
+
+
+class PartnershipBody(BaseModel):
+    name: str
+    invite_url: str
+    notes: Optional[str] = None
+    verified: Optional[bool] = False
+
+
+@router.get("/{guild_id}/partnerships", summary="List partnership records for this guild")
+async def list_partnerships(guild_id: int):
+    db = await _automation_db()
+    try:
+        async with db.execute(
+            "SELECT id, name, invite_url, notes, verified, created_by, created_at FROM partnerships WHERE guild_id=? ORDER BY id DESC",
+            (guild_id,),
+        ) as cur:
+            rows = await cur.fetchall()
+    finally:
+        await db.close()
+    return [
+        {"id": r[0], "name": r[1], "invite_url": r[2], "notes": r[3], "verified": bool(r[4]), "created_by": str(r[5]) if r[5] else None, "created_at": r[6]}
+        for r in rows
+    ]
+
+
+@router.post("/{guild_id}/partnerships", summary="Create a partnership record (staff-entered; never auto-trusted)")
+async def create_partnership(guild_id: int, data: PartnershipBody, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found")
+    name = (data.name or "").strip()
+    invite = (data.invite_url or "").strip()
+    if not name or not invite:
+        raise HTTPException(status_code=422, detail="name and invite_url are required")
+    db = await _automation_db()
+    try:
+        cur = await db.execute(
+            "INSERT INTO partnerships (guild_id, name, invite_url, notes, verified, created_by) VALUES (?,?,?,?,?,?)",
+            (guild_id, name[:200], invite[:500], (data.notes or "")[:2000], 1 if data.verified else 0, _actor_id(request)),
+        )
+        pid = cur.lastrowid
+        async with db.execute("SELECT config FROM automation_config WHERE guild_id=?", (guild_id,)) as cur2:
+            row = await cur2.fetchone()
+        cfg = json.loads(row[0] or "{}") if row else {}
+        await db.commit()
+    finally:
+        await db.close()
+    announce = (cfg.get("partnership") or {}).get("announce_channel_id")
+    if announce:
+        ch = guild.get_channel(int(announce))
+        if isinstance(ch, discord.TextChannel):
+            embed = discord.Embed(title="🤝 New Partnership", description=f"**{name}**\n{invite}\n\n{(data.notes or '')[:1000]}", color=0x2ECC71)
+            try:
+                await ch.send(embed=embed)
+            except Exception:
+                pass
+    return {"id": pid, "status": "success"}
+
+
+@router.patch("/{guild_id}/partnerships/{partnership_id}", summary="Update verification status of a partnership")
+async def patch_partnership(guild_id: int, partnership_id: int, data: PartnershipBody):
+    db = await _automation_db()
+    try:
+        cur = await db.execute(
+            "UPDATE partnerships SET name=?, invite_url=?, notes=?, verified=? WHERE id=? AND guild_id=?",
+            (data.name[:200], data.invite_url[:500], (data.notes or "")[:2000], 1 if data.verified else 0, partnership_id, guild_id),
+        )
+        await db.commit()
+        changed = cur.rowcount
+    finally:
+        await db.close()
+    if not changed:
+        raise HTTPException(status_code=404, detail="Partnership not found")
+    return {"status": "success"}
+
+
+@router.delete("/{guild_id}/partnerships/{partnership_id}", summary="Delete a partnership record")
+async def delete_partnership(guild_id: int, partnership_id: int):
+    db = await _automation_db()
+    try:
+        cur = await db.execute("DELETE FROM partnerships WHERE id=? AND guild_id=?", (partnership_id, guild_id))
+        await db.commit()
+        changed = cur.rowcount
+    finally:
+        await db.close()
+    if not changed:
+        raise HTTPException(status_code=404, detail="Partnership not found")
+    return {"status": "success"}
+
+
+# ========== STARBOARD (existing cog storage) ==========
+
+class StarboardBody(BaseModel):
+    channel_id: Optional[str] = None
+    threshold: Optional[int] = None
+    enabled: Optional[bool] = None
+
+
+@router.get("/{guild_id}/starboard", summary="Get starboard configuration")
+async def get_starboard(guild_id: int):
+    db = await aiosqlite.connect("db/starboard.db")
+    try:
+        await db.execute("CREATE TABLE IF NOT EXISTS starboard_config (guild_id INTEGER PRIMARY KEY, channel_id INTEGER, threshold INTEGER DEFAULT 3)")
+        await db.commit()
+        async with db.execute("SELECT channel_id, threshold FROM starboard_config WHERE guild_id=?", (guild_id,)) as cur:
+            row = await cur.fetchone()
+    finally:
+        await db.close()
+    if not row:
+        return {"guild_id": str(guild_id), "enabled": False, "channel_id": None, "threshold": 3}
+    return {"guild_id": str(guild_id), "enabled": row[0] is not None, "channel_id": str(row[0]) if row[0] else None, "threshold": row[1] or 3}
+
+
+@router.patch("/{guild_id}/starboard", summary="Save starboard configuration")
+async def patch_starboard(guild_id: int, data: StarboardBody):
+    db = await aiosqlite.connect("db/starboard.db")
+    try:
+        await db.execute("CREATE TABLE IF NOT EXISTS starboard_config (guild_id INTEGER PRIMARY KEY, channel_id INTEGER, threshold INTEGER DEFAULT 3)")
+        async with db.execute("SELECT channel_id, threshold FROM starboard_config WHERE guild_id=?", (guild_id,)) as cur:
+            existing = await cur.fetchone()
+        channel_id = data.channel_id if data.channel_id is not None else (str(existing[0]) if existing and existing[0] else None)
+        threshold = data.threshold if data.threshold is not None else (existing[1] if existing else 3)
+        threshold = max(1, min(int(threshold or 3), 50))
+        if data.enabled is False:
+            await db.execute("DELETE FROM starboard_config WHERE guild_id=?", (guild_id,))
+        else:
+            if not channel_id:
+                raise HTTPException(status_code=422, detail="channel_id is required to enable starboard")
+            await db.execute(
+                "INSERT OR REPLACE INTO starboard_config (guild_id, channel_id, threshold) VALUES (?,?,?)",
+                (guild_id, int(channel_id), threshold),
+            )
+        await db.commit()
+    finally:
+        await db.close()
+    return {"status": "success", "channel_id": channel_id, "threshold": threshold}
+
+
+# ========== GIVEAWAYS (existing Giveaway cog storage) ==========
+
+GIVEAWAYS_DB = "db/giveaways.db"
+
+
+async def _giveaway_row(guild_id: int, message_id: int):
+    db = await aiosqlite.connect(GIVEAWAYS_DB)
+    try:
+        async with db.execute(
+            "SELECT guild_id, host_id, start_time, ends_at, prize, winners, message_id, channel_id FROM Giveaway WHERE guild_id=? AND message_id=?",
+            (guild_id, message_id),
+        ) as cur:
+            return await cur.fetchone()
+    finally:
+        await db.close()
+
+
+@router.get("/{guild_id}/giveaways", summary="List giveaways for this guild")
+async def list_giveaways(guild_id: int):
+    db = await aiosqlite.connect(GIVEAWAYS_DB)
+    try:
+        await db.execute("CREATE TABLE IF NOT EXISTS Giveaway (guild_id INTEGER, host_id INTEGER, start_time TIMESTAMP, ends_at TIMESTAMP, prize TEXT, winners INTEGER, message_id INTEGER, channel_id INTEGER, PRIMARY KEY (guild_id, message_id))")
+        await db.commit()
+        async with db.execute(
+            "SELECT host_id, start_time, ends_at, prize, winners, message_id, channel_id FROM Giveaway WHERE guild_id=? ORDER BY ends_at ASC",
+            (guild_id,),
+        ) as cur:
+            rows = await cur.fetchall()
+    finally:
+        await db.close()
+    return [
+        {"host_id": str(r[0]), "start_time": str(r[1]), "ends_at": float(r[2]) if r[2] else None, "prize": r[3], "winners": r[4], "message_id": str(r[5]), "channel_id": str(r[6])}
+        for r in rows
+    ]
+
+
+class GiveawayCreateBody(BaseModel):
+    channel_id: str
+    prize: str
+    winners: int = 1
+    duration_seconds: int = 3600
+    required_role_id: Optional[str] = None
+    excluded_role_ids: Optional[List[str]] = None
+
+
+async def _giveaway_entrants(channel, message_id: int, bot, required_role_id=None, excluded_role_ids=None):
+    msg = await channel.fetch_message(message_id)
+    tadaa = "<a:tadaa:1586636554531639497>"
+    reaction = discord.utils.get(msg.reactions, emoji=tadaa) or (msg.reactions[0] if msg.reactions else None)
+    if reaction is None:
+        return msg, []
+    ids = [u.id async for u in reaction.users() if u.id != bot.user.id and not getattr(u, "bot", False)]
+    guild = msg.guild
+    excluded = {int(x) for x in (excluded_role_ids or [])}
+    out = []
+    for uid in ids:
+        member = guild.get_member(uid) if guild else None
+        if excluded and member and (excluded & {r.id for r in member.roles}):
+            continue
+        if required_role_id and member and int(required_role_id) not in {r.id for r in member.roles}:
+            continue
+        out.append(uid)
+    return msg, out
+
+
+@router.post("/{guild_id}/giveaways", summary="Create a giveaway (posts the real giveaway message)")
+async def create_giveaway(guild_id: int, data: GiveawayCreateBody, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found")
+    channel = guild.get_channel(int(data.channel_id))
+    if not isinstance(channel, discord.TextChannel):
+        raise HTTPException(status_code=404, detail="Channel not found")
+    if not (data.prize or "").strip():
+        raise HTTPException(status_code=422, detail="prize is required")
+    winners = max(1, min(int(data.winners or 1), 20))
+    duration = max(10, min(int(data.duration_seconds or 3600), 30 * 86400))
+    import time as _time
+    ends = _time.time() + duration
+    desc = f"Winner(s): **{winners}**\nEnds <t:{round(ends)}:R> (<t:{round(ends)}:f>)\n\nReact with 🎉 to participate!"
+    if data.required_role_id:
+        desc += f"\nRequired role: <@&{data.required_role_id}>"
+    embed = discord.Embed(title=f"🎉 {data.prize}"[:256], description=desc, color=0xF1C40F)
+    msg = await channel.send("🎉 **GIVEAWAY** 🎉", embed=embed)
+    await msg.add_reaction("<a:tadaa:1586636554531639497>")
+    db = await aiosqlite.connect(GIVEAWAYS_DB)
+    try:
+        await db.execute(
+            "INSERT INTO Giveaway (guild_id, host_id, start_time, ends_at, prize, winners, message_id, channel_id) VALUES (?,?,?,?,?,?,?,?)",
+            (guild_id, int(_actor_id(request)) if str(_actor_id(request)).isdigit() else 0, _time.time(), ends, data.prize.strip()[:200], winners, msg.id, channel.id),
+        )
+        await db.commit()
+    finally:
+        await db.close()
+    return {"status": "success", "message_id": str(msg.id), "channel_id": str(channel.id), "ends_at": ends}
+
+
+@router.post("/{guild_id}/giveaways/{message_id}/end", summary="End a giveaway now and announce winners")
+async def end_giveaway(guild_id: int, message_id: int, bot: "nylia" = Depends(get_bot)):
+    row = await _giveaway_row(guild_id, message_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Giveaway not found")
+    guild = bot.get_guild(guild_id)
+    channel = guild.get_channel(int(row[7])) if guild else None
+    import random as _random
+    winners_ids: list[int] = []
+    if channel is not None:
+        try:
+            _msg, entrants = await _giveaway_entrants(channel, message_id, bot)
+            picks = min(len(entrants), int(row[5] or 1))
+            winners_ids = _random.sample(entrants, k=picks) if picks else []
+            mention = ", ".join(f"<@{i}>" for i in winners_ids) or "No valid entrants"
+            embed = discord.Embed(title=f"🎉 Giveaway ended: {row[4]}", description=f"Winner(s): {mention}", color=0x2ECC71)
+            await channel.send(embed=embed)
+        except discord.HTTPException as e:
+            raise HTTPException(status_code=502, detail=f"Discord error ending giveaway: {e}")
+    db = await aiosqlite.connect(GIVEAWAYS_DB)
+    try:
+        await db.execute("DELETE FROM Giveaway WHERE guild_id=? AND message_id=?", (guild_id, message_id))
+        await db.commit()
+    finally:
+        await db.close()
+    return {"status": "success", "winners": [str(i) for i in winners_ids], "entrants": len(winners_ids)}
+
+
+@router.post("/{guild_id}/giveaways/{message_id}/reroll", summary="Reroll winners for an ended message's entrants (announces new picks)")
+async def reroll_giveaway(guild_id: int, message_id: int, bot: "nylia" = Depends(get_bot)):
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found")
+    row = await _giveaway_row(guild_id, message_id)
+    prize = row[4] if row else "Giveaway"
+    channel_id = int(row[7]) if row else None
+    if channel_id is None:
+        raise HTTPException(status_code=404, detail="Giveaway not found (reroll before ending, or supply an active giveaway)")
+    channel = guild.get_channel(channel_id)
+    import random as _random
+    _msg, entrants = await _giveaway_entrants(channel, message_id, bot)
+    if not entrants:
+        raise HTTPException(status_code=422, detail="No eligible entrants to reroll from")
+    picks = min(len(entrants), int((row[5] if row else 1) or 1))
+    winners_ids = _random.sample(entrants, k=picks)
+    mention = ", ".join(f"<@{i}>" for i in winners_ids)
+    embed = discord.Embed(title=f"🎉 Reroll: {prize}", description=f"New winner(s): {mention}", color=0xF1C40F)
+    await channel.send(embed=embed)
+    return {"status": "success", "winners": [str(i) for i in winners_ids], "entrants": len(entrants)}
+
+
+@router.delete("/{guild_id}/giveaways/{message_id}", summary="Cancel a giveaway (removes its record; message is edited if reachable)")
+async def cancel_giveaway(guild_id: int, message_id: int, bot: "nylia" = Depends(get_bot)):
+    row = await _giveaway_row(guild_id, message_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Giveaway not found")
+    guild = bot.get_guild(guild_id)
+    if guild:
+        channel = guild.get_channel(int(row[7]))
+        if channel:
+            try:
+                msg = await channel.fetch_message(message_id)
+                await msg.edit(content="~~Giveaway cancelled~~", embed=discord.Embed(title="Giveaway cancelled", description=f"~~{row[4]}~~", color=0xE74C3C))
+            except Exception:
+                pass
+    db = await aiosqlite.connect(GIVEAWAYS_DB)
+    try:
+        await db.execute("DELETE FROM Giveaway WHERE guild_id=? AND message_id=?", (guild_id, message_id))
+        await db.commit()
+    finally:
+        await db.close()
+    return {"status": "success"}
+
+
+# ========== LEVELING reset/export (existing user_xp storage) ==========
+
+class LevelingResetBody(BaseModel):
+    user_id: Optional[str] = None
+    confirm: bool = False
+
+
+@router.get("/{guild_id}/leveling/export", summary="Export leveling XP rows for this guild (JSON)")
+async def export_leveling(guild_id: int):
+    db = await aiosqlite.connect("db/leveling.db")
+    try:
+        async with db.execute("SELECT user_id, xp, messages FROM user_xp WHERE guild_id=? ORDER BY xp DESC", (guild_id,)) as cur:
+            rows = await cur.fetchall()
+    finally:
+        await db.close()
+    return {"guild_id": str(guild_id), "count": len(rows), "rows": [{"user_id": str(r[0]), "xp": r[1], "messages": r[2]} for r in rows]}
+
+
+@router.post("/{guild_id}/leveling/reset", summary="Reset leveling XP (one user or whole guild; requires confirm=true)")
+async def reset_leveling(guild_id: int, data: LevelingResetBody):
+    if not data.confirm:
+        raise HTTPException(status_code=422, detail="confirm must be true to reset XP")
+    db = await aiosqlite.connect("db/leveling.db")
+    try:
+        if data.user_id:
+            cur = await db.execute("DELETE FROM user_xp WHERE guild_id=? AND user_id=?", (guild_id, int(data.user_id)))
+            scope = f"user {data.user_id}"
+        else:
+            cur = await db.execute("DELETE FROM user_xp WHERE guild_id=?", (guild_id,))
+            scope = "whole guild"
+        deleted = cur.rowcount
+        await db.commit()
+    finally:
+        await db.close()
+    return {"status": "success", "scope": scope, "deleted_rows": deleted}
+
+
+# ========== ROLE POSITION ==========
+
+class RolePositionBody(BaseModel):
+    position: int
+
+
+@router.post("/{guild_id}/roles/{role_id}/position", summary="Move a role in hierarchy (bot top role is the ceiling)")
+async def move_role_position(guild_id: int, role_id: int, data: RolePositionBody, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = _role_guild_or_404(bot, guild_id)
+    role = guild.get_role(role_id)
+    if not role:
+        raise HTTPException(status_code=404, detail="Role not found")
+    if role.id == guild.id:
+        raise HTTPException(status_code=422, detail="The @everyone role cannot be moved")
+    if getattr(role, "managed", False):
+        raise HTTPException(status_code=422, detail="Managed roles cannot be moved")
+    top = guild.me.top_role.position
+    if not (1 <= data.position < top):
+        raise HTTPException(status_code=422, detail=f"position must be between 1 and {top - 1} (below the bot's highest role at {top})")
+    try:
+        await role.edit(position=data.position, reason=f"Nylia dashboard role move by {_actor_id(request)}")
+    except discord.Forbidden:
+        raise HTTPException(status_code=403, detail="Discord denied the move (hierarchy/permission)")
+    except discord.HTTPException as e:
+        raise HTTPException(status_code=502, detail=f"Discord role move failed: {e}")
+    return {"id": str(role.id), "name": role.name, "position": role.position}
+
+
+# ========== PANEL PUBLISHING (tickets + button reaction roles) ==========
+
+@router.post("/{guild_id}/tickets/publish", summary="Publish/update the ticket panel from saved dashboard configuration")
+async def publish_ticket_panel(guild_id: int, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found")
+    cog = bot.get_cog("Ticket System") or bot.get_cog("TicketCog")
+    if cog is None:
+        for c in bot.cogs.values():
+            if c.__class__.__name__ in ("TicketCog",):
+                cog = c
+                break
+    if cog is None or not hasattr(cog, "db"):
+        raise HTTPException(status_code=503, detail="Ticket system cog is not loaded")
+    cfg = cog.db.fetchone("SELECT panel_channel_id, embed_title, embed_description, embed_color, embed_image_url FROM guild_configs WHERE guild_id=?", (guild_id,))
+    if not cfg or not cfg["panel_channel_id"]:
+        raise HTTPException(status_code=422, detail="Ticket panel channel is not configured yet (save ticket settings first)")
+    cats = cog.db.fetchall("SELECT category_id FROM ticket_categories WHERE guild_id=?", (guild_id,))
+    if not cats:
+        raise HTTPException(status_code=422, detail="No ticket categories configured yet")
+    channel = guild.get_channel(int(cfg["panel_channel_id"]))
+    if not isinstance(channel, discord.TextChannel):
+        raise HTTPException(status_code=404, detail="Configured panel channel not found")
+    from cogs.commands.ticket import TicketPanelView
+    color = int(cfg["embed_color"]) if cfg["embed_color"] else 0x2B2D31
+    embed = discord.Embed(title=cfg["embed_title"] or "Support Tickets", description=cfg["embed_description"] or "Open a support ticket below.", color=color)
+    if cfg["embed_image_url"]:
+        embed.set_image(url=cfg["embed_image_url"])
+    if guild.icon:
+        embed.set_author(name=f"{guild.name.upper()} SUPPORT", icon_url=guild.icon.url)
+    view = TicketPanelView(cog, guild_id)
+    msg = await channel.send(embed=embed, view=view)
+    try:
+        bot.add_view(TicketPanelView(cog, guild_id), message_id=msg.id)
+    except Exception:
+        pass
+    cog.db.execute("UPDATE guild_configs SET panel_message_id=? WHERE guild_id=?", (msg.id, guild_id))
+    return {"status": "success", "message_id": str(msg.id), "channel_id": str(channel.id)}
+
+
+class RRPublishEntry(BaseModel):
+    role_id: str
+    emoji: Optional[str] = None
+
+
+class RRPublishBody(BaseModel):
+    channel_id: str
+    title: str = "Self Roles"
+    description: str = "Click a button below to add or remove a role:"
+    color: Optional[int] = None
+    entries: List[RRPublishEntry]
+
+
+@router.post("/{guild_id}/reactionroles/publish", summary="Publish a button self-role panel with the given roles")
+async def publish_rr_panel(guild_id: int, data: RRPublishBody, bot: "nylia" = Depends(get_bot)):
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found")
+    channel = guild.get_channel(int(data.channel_id))
+    if not isinstance(channel, discord.TextChannel):
+        raise HTTPException(status_code=404, detail="Channel not found")
+    if not data.entries:
+        raise HTTPException(status_code=422, detail="At least one role entry is required")
+    resolved = []
+    for e in data.entries[:25]:
+        role = guild.get_role(int(e.role_id))
+        if role is None:
+            raise HTTPException(status_code=422, detail=f"Role not found: {e.role_id}")
+        if guild.me and role >= guild.me.top_role:
+            raise HTTPException(status_code=422, detail=f"Role {role.name} is at or above the bot's highest role")
+        emoji_obj = None
+        if e.emoji:
+            try:
+                emoji_obj = discord.PartialEmoji.from_str(str(e.emoji))
+            except Exception:
+                emoji_obj = str(e.emoji)
+        resolved.append((role, emoji_obj))
+    from cogs.commands.reactionroles import SelfRolePanelView
+    embed = discord.Embed(title=data.title[:256], description=str(data.description)[:4000], color=int(data.color or 0x5865F2))
+    embed.add_field(name="Roles", value="\n".join(f"• {r.mention}" for r, _ in resolved)[:1000], inline=False)
+    msg = await channel.send(embed=embed, view=SelfRolePanelView(resolved))
+    return {"status": "success", "message_id": str(msg.id), "channel_id": str(channel.id), "roles": len(resolved)}

@@ -11,7 +11,7 @@ const SECTIONS: Array<[string, string[]]> = [
   [
     "1. Who we are",
     [
-      "This Privacy Policy describes how the Nylia Discord bot and dashboard (the \"Service\") process personal data. The responsible party is [Legal entity / responsible person — to be confirmed by the project maintainer]. Questions: use the official support server linked below.",
+      "This Privacy Policy describes how the Nylia Discord bot and dashboard (the \"Service\") process personal data. The responsible party is the Nylia project maintainer; no separate legal entity or contact email is claimed on this page. Questions: use the official support server linked below.",
     ],
   ],
   [

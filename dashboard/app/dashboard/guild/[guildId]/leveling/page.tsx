@@ -18,6 +18,7 @@ import React from "react";
 import { BarChart4 } from "lucide-react";
 import { api } from "@/lib/server-api";
 import { LevelingForm } from "@/components/dashboard/leveling-form";
+import { LevelingAdmin } from "@/components/dashboard/leveling-admin";
 
 export default async function LevelingPage({ params }: { params: Promise<{ guildId: string }> }) {
   const { guildId } = await params;
@@ -38,6 +39,7 @@ export default async function LevelingPage({ params }: { params: Promise<{ guild
       </div>
 
       <LevelingForm initialConfig={config} guildId={guildId} />
+      <LevelingAdmin guildId={guildId} />
     </div>
   );
 }

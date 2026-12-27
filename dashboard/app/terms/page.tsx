@@ -19,7 +19,7 @@ const SECTIONS: Array<[string, string[]]> = [
     "2. Acceptance of these terms",
     [
       "By inviting the bot to a Discord server, signing in to the dashboard, or otherwise using the Service, you agree to these Terms of Service. If you do not agree, do not use the Service.",
-      "These terms are provided by [Legal entity / responsible person — to be confirmed by the project maintainer].",
+      "These terms are provided by the Nylia project maintainer. The official support server is the contact point for questions about these terms (see the Support page). No separate legal entity is claimed on this page.",
     ],
   ],
   [
@@ -94,7 +94,7 @@ const SECTIONS: Array<[string, string[]]> = [
   [
     "13. Contact",
     [
-      `Questions about these terms: join the official support server at ${SUPPORT_URL} or use the contact placeholder on the Support page. [Contact email — to be confirmed by the maintainer]`,
+      `Questions about these terms: join the official support server at ${SUPPORT_URL} or use the contact options on the Support page.`,
     ],
   ],
 ];

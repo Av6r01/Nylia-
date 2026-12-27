@@ -325,6 +325,45 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
         `/guilds/${guildId}/roles/backups/${backupId}/restore`,
         { method: "POST", body: JSON.stringify({ role_names: roleNames ?? null }) },
       ),
+    // Extended automation (events, honeypot, role guard/links, bump, pin-on-join, nickname)
+    getAutomation: (guildId: string) =>
+      request<{ guild_id: string; config: any; bump_last_ts: number | null }>(`/guilds/${guildId}/automation`),
+    updateAutomation: (guildId: string, config: any) =>
+      request<{ status: string }>(`/guilds/${guildId}/automation`, { method: "PATCH", body: JSON.stringify({ config }) }),
+    testAutomation: (guildId: string, kind: string, channelId?: string) =>
+      request<{ status: string; message_id: string; channel_id: string }>(`/guilds/${guildId}/automation/test`, {
+        method: "POST", body: JSON.stringify({ kind, channel_id: channelId ?? null }),
+      }),
+    getAutomationIncidents: (guildId: string, limit = 100) =>
+      request<Array<{ id: number; kind: string; actor_id: string | null; target_id: string | null; detail: string | null; created_at: string | null }>>(
+        `/guilds/${guildId}/automation/incidents?limit=${limit}`,
+      ),
+    listPartnerships: (guildId: string) => request<any[]>(`/guilds/${guildId}/partnerships`),
+    createPartnership: (guildId: string, data: { name: string; invite_url: string; notes?: string; verified?: boolean }) =>
+      request<{ id: number; status: string }>(`/guilds/${guildId}/partnerships`, { method: "POST", body: JSON.stringify(data) }),
+    deletePartnership: (guildId: string, id: number) =>
+      request<{ status: string }>(`/guilds/${guildId}/partnerships/${id}`, { method: "DELETE" }),
+    getStarboard: (guildId: string) => request<any>(`/guilds/${guildId}/starboard`),
+    updateStarboard: (guildId: string, data: { channel_id?: string | null; threshold?: number; enabled?: boolean }) =>
+      request<{ status: string }>(`/guilds/${guildId}/starboard`, { method: "PATCH", body: JSON.stringify(data) }),
+    listGiveaways: (guildId: string) => request<any[]>(`/guilds/${guildId}/giveaways`),
+    createGiveaway: (guildId: string, data: any) =>
+      request<any>(`/guilds/${guildId}/giveaways`, { method: "POST", body: JSON.stringify(data) }),
+    endGiveaway: (guildId: string, messageId: string) =>
+      request<any>(`/guilds/${guildId}/giveaways/${messageId}/end`, { method: "POST" }),
+    rerollGiveaway: (guildId: string, messageId: string) =>
+      request<any>(`/guilds/${guildId}/giveaways/${messageId}/reroll`, { method: "POST" }),
+    cancelGiveaway: (guildId: string, messageId: string) =>
+      request<any>(`/guilds/${guildId}/giveaways/${messageId}`, { method: "DELETE" }),
+    exportLeveling: (guildId: string) => request<any>(`/guilds/${guildId}/leveling/export`),
+    resetLeveling: (guildId: string, data: { user_id?: string; confirm: boolean }) =>
+      request<any>(`/guilds/${guildId}/leveling/reset`, { method: "POST", body: JSON.stringify(data) }),
+    moveRolePosition: (guildId: string, roleId: string, position: number) =>
+      request<any>(`/guilds/${guildId}/roles/${roleId}/position`, { method: "POST", body: JSON.stringify({ position }) }),
+    publishTicketPanel: (guildId: string) =>
+      request<any>(`/guilds/${guildId}/tickets/publish`, { method: "POST" }),
+    publishReactionRolePanel: (guildId: string, data: any) =>
+      request<any>(`/guilds/${guildId}/reactionroles/publish`, { method: "POST", body: JSON.stringify(data) }),
     getGuildAuditLogs: (guildId: string, limit = 100, module?: string) =>
       request<{ guild_id: string; total: number; entries: AuditEntryRow[] }>(
         `/guilds/${guildId}/audit-logs?limit=${limit}${module ? `&module=${encodeURIComponent(module)}` : ""}`,

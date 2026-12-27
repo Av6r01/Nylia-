@@ -106,6 +106,7 @@ from .commands.tagrole import TagRole
 from .commands.extragames import ExtraGames
 from .commands.dump import DumpAndTools
 from .commands.securityplus import SecurityPlus
+from .commands.automation_plus import AutomationPlus
 from .commands.economy import Economy
 from .commands.socialrp import SocialRP
 #____________ Events _____________
@@ -228,7 +229,7 @@ async def setup(bot: nylia):
         Leveling, StickyMessage, Verification, encryption, calculator, joindm, Birthdays, Nitro,
         ImageCommands, Youtube, Branding, Premium, Ship, Marry, EmojiSyncCmd, Profile, Starboard,
         Confession, Todo, Playlist, ExtraFun, Toolbox, ServerOverview, VCAdmin, Apply, TagRole,
-        ExtraGames, DumpAndTools, SecurityPlus, Economy, SocialRP,
+        ExtraGames, DumpAndTools, SecurityPlus, AutomationPlus, Economy, SocialRP,
         _antinuke, _extra, _general, _automod, _moderation, _music, _fun, _games, _ignore, _server,
         _voice, _welcome, _giveaway, _ticket, _logging, _vanity, inviteTracker, Counting, _Counting,
         _J2C, _ai, __boost, _leveling, _sticky, _verify, _encrypt, _joindm, _birth, _nickname,
