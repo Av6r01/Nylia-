@@ -97,9 +97,11 @@ export async function POST(request: NextRequest) {
   }
 
   if (!result || result.success !== true) {
-    // Fail securely: no cookie, no access.
+    // Fail securely: no cookie, no access. Surface Cloudflare error codes
+    // (never the secret) so misconfiguration is diagnosable from the UI.
+    const codes = Array.isArray(result?.["error-codes"]) ? result["error-codes"].join(",") : "unavailable";
     return NextResponse.json(
-      { success: false, error: "Verification failed. Please retry — tokens expire after five minutes and are single-use." },
+      { success: false, error: `Verification failed (${codes}). Please retry — tokens expire after five minutes and are single-use.` },
       { status: 403 },
     );
   }
