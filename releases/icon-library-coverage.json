@@ -1,0 +1,47 @@
+{
+  "original_archive": "C:\\Users\\USER\\Downloads\\Nylia_Complete_Asset_Library_v3_Expanded.zip",
+  "original_sha256": "f0cf1538d8c2a20fdcb636f7ceb73d382cb8083e2403776f57a2793b52054f1f",
+  "original_bytes": 61255579,
+  "original_entries": 4679,
+  "by_extension": {
+    ".png": 2993,
+    ".svg": 1398,
+    ".gif": 268,
+    ".md": 7,
+    ".json": 5,
+    ".csv": 5,
+    ".txt": 2,
+    ".html": 1
+  },
+  "by_folder": {
+    "02_fontawesome_47": 2025,
+    "03_adwaita_supplement": 1599,
+    "01_curated": 333,
+    "09_animated_expanded": 254,
+    "05_country_flags": 249,
+    "11_currency_collectibles": 80,
+    "10_background_expanded": 58,
+    "07_previews": 31,
+    "06_backgrounds": 20,
+    "04_animated": 11,
+    "05_country_data": 4,
+    "08_licenses": 4,
+    "ANIMATED_ASSET_GUIDE.md": 1,
+    "BACKGROUND_LIBRARY_GUIDE.md": 1,
+    "BUILD_REPORT.json": 1,
+    "DISCORD_UPLOAD_GUIDE.md": 1,
+    "EXPANSION_REPORT.json": 1,
+    "FINAL_VALIDATION.json": 1,
+    "ORIGINAL_ZIP_AUDIT_REFERENCE.md": 1,
+    "README.md": 1
+  },
+  "manifests_in_original": [
+    "Nylia_Professional_Asset_Library/asset_file_index.csv",
+    "Nylia_Professional_Asset_Library/asset_manifest.csv",
+    "Nylia_Professional_Asset_Library/asset_manifest.json"
+  ],
+  "icon_package_entries": 190,
+  "basename_overlap": 22,
+  "complete_library_zip": "C:\\Users\\USER\\omnirush.ai\\ZyroX-CV2-AIO-With-Dashboard-PRO-UPDATED\\ZyroX-CV2-AIO-With-Dashboard-LOW-DISK-FIXED\\releases\\nylia-complete-emoji-library.zip",
+  "complete_library_bytes": 121771173
+}
