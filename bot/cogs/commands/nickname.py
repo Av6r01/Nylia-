@@ -105,7 +105,7 @@ class NicknameConfigView(View):
     def get_embed(self, guild: discord.Guild) -> discord.Embed:
         ch = guild.get_channel(self.channel_id) if self.channel_id else None
         embed = discord.Embed(
-            title="<:tag:1584642302595305784> Nickname Channel Configuration",
+            title="<:tag:1586635893324648540> Nickname Channel Configuration",
             description="Manage interactive nickname requests and approval settings.",
             color=0xFF0000
         )
@@ -147,24 +147,24 @@ class Nickname(commands.Cog):
     @app_commands.describe(member="The member whose nickname to set", name="The new nickname")
     async def nick_set(self, ctx: commands.Context, member: discord.Member, *, name: str):
         if member == ctx.guild.owner:
-            return await ctx.reply("<:cross:1584642130377310228> | Cannot change the nickname of the server owner.")
+            return await ctx.reply("<:cross:1586635597894914220> | Cannot change the nickname of the server owner.")
         if member.top_role >= ctx.guild.me.top_role:
-            return await ctx.reply("<:cross:1584642130377310228> | I cannot change the nickname of a member with an equal or higher role than mine.")
+            return await ctx.reply("<:cross:1586635597894914220> | I cannot change the nickname of a member with an equal or higher role than mine.")
         if ctx.author != ctx.guild.owner and ctx.author.top_role <= member.top_role:
-            return await ctx.reply("<:cross:1584642130377310228> | You cannot change the nickname of a member with an equal or higher role than yours.")
+            return await ctx.reply("<:cross:1586635597894914220> | You cannot change the nickname of a member with an equal or higher role than yours.")
 
         # Check restrictions
         valid, reason = await self.check_restrictions(ctx.guild.id, name)
         if not valid:
-            return await ctx.reply(f"<:cross:1584642130377310228> | {reason}")
+            return await ctx.reply(f"<:cross:1586635597894914220> | {reason}")
 
         try:
             await member.edit(nick=name, reason=f"Nickname set by {ctx.author} ({ctx.author.id})")
-            await ctx.reply(f"<:tick:1584642316575047690> | Successfully changed {member.mention}'s nickname to **{name}**.")
+            await ctx.reply(f"<:tick:1586635911519543377> | Successfully changed {member.mention}'s nickname to **{name}**.")
         except discord.Forbidden:
-            await ctx.reply("<:cross:1584642130377310228> | I don't have permission to modify this member's nickname.")
+            await ctx.reply("<:cross:1586635597894914220> | I don't have permission to modify this member's nickname.")
         except Exception as e:
-            await ctx.reply(f"<:cross:1584642130377310228> | Failed to change nickname: {e}")
+            await ctx.reply(f"<:cross:1586635597894914220> | Failed to change nickname: {e}")
 
     # ── Subcommand: clear ─────────────────────────────────────────────────────
 
@@ -176,19 +176,19 @@ class Nickname(commands.Cog):
     @app_commands.describe(member="The member whose nickname to clear")
     async def nick_clear(self, ctx: commands.Context, member: discord.Member):
         if member == ctx.guild.owner:
-            return await ctx.reply("<:cross:1584642130377310228> | Cannot clear the nickname of the server owner.")
+            return await ctx.reply("<:cross:1586635597894914220> | Cannot clear the nickname of the server owner.")
         if member.top_role >= ctx.guild.me.top_role:
-            return await ctx.reply("<:cross:1584642130377310228> | Member has an equal or higher role than mine.")
+            return await ctx.reply("<:cross:1586635597894914220> | Member has an equal or higher role than mine.")
         if ctx.author != ctx.guild.owner and ctx.author.top_role <= member.top_role:
-            return await ctx.reply("<:cross:1584642130377310228> | Member has an equal or higher role than yours.")
+            return await ctx.reply("<:cross:1586635597894914220> | Member has an equal or higher role than yours.")
 
         try:
             await member.edit(nick=None, reason=f"Nickname cleared by {ctx.author} ({ctx.author.id})")
-            await ctx.reply(f"<:tick:1584642316575047690> | Successfully cleared {member.mention}'s nickname.")
+            await ctx.reply(f"<:tick:1586635911519543377> | Successfully cleared {member.mention}'s nickname.")
         except discord.Forbidden:
-            await ctx.reply("<:cross:1584642130377310228> | I don't have permission to modify this member's nickname.")
+            await ctx.reply("<:cross:1586635597894914220> | I don't have permission to modify this member's nickname.")
         except Exception as e:
-            await ctx.reply(f"<:cross:1584642130377310228> | Failed to clear nickname: {e}")
+            await ctx.reply(f"<:cross:1586635597894914220> | Failed to clear nickname: {e}")
 
     # ── Subcommand: lock ──────────────────────────────────────────────────────
 
@@ -200,20 +200,20 @@ class Nickname(commands.Cog):
     @app_commands.describe(member="The member to lock", name="Optional nickname to set and lock")
     async def nick_lock(self, ctx: commands.Context, member: discord.Member, *, name: Optional[str] = None):
         if member == ctx.guild.owner:
-            return await ctx.reply("<:cross:1584642130377310228> | Cannot lock the nickname of the server owner.")
+            return await ctx.reply("<:cross:1586635597894914220> | Cannot lock the nickname of the server owner.")
         if member.top_role >= ctx.guild.me.top_role:
-            return await ctx.reply("<:cross:1584642130377310228> | Member has an equal or higher role than mine.")
+            return await ctx.reply("<:cross:1586635597894914220> | Member has an equal or higher role than mine.")
 
         target_nick = name if name is not None else (member.nick or member.name)
 
         if name is not None:
             valid, reason = await self.check_restrictions(ctx.guild.id, target_nick)
             if not valid:
-                return await ctx.reply(f"<:cross:1584642130377310228> | {reason}")
+                return await ctx.reply(f"<:cross:1586635597894914220> | {reason}")
             try:
                 await member.edit(nick=target_nick, reason=f"Nickname locked by {ctx.author}")
             except Exception as e:
-                return await ctx.reply(f"<:cross:1584642130377310228> | Could not apply nickname: {e}")
+                return await ctx.reply(f"<:cross:1586635597894914220> | Could not apply nickname: {e}")
 
         async with aiosqlite.connect(NICK_DB) as db:
             await db.execute("""
@@ -222,7 +222,7 @@ class Nickname(commands.Cog):
             """, (ctx.guild.id, member.id, target_nick, ctx.author.id, int(discord.utils.utcnow().timestamp())))
             await db.commit()
 
-        await ctx.reply(f"<:lock:1584642207174885447> | Successfully locked {member.mention}'s nickname to **{target_nick}**.")
+        await ctx.reply(f"<:lock:1586635723422048369> | Successfully locked {member.mention}'s nickname to **{target_nick}**.")
 
     # ── Subcommand: unlock ────────────────────────────────────────────────────
 
@@ -235,11 +235,11 @@ class Nickname(commands.Cog):
         async with aiosqlite.connect(NICK_DB) as db:
             async with db.execute("SELECT 1 FROM nickname_locks WHERE guild_id = ? AND user_id = ?", (ctx.guild.id, member.id)) as cursor:
                 if not await cursor.fetchone():
-                    return await ctx.reply(f"<:cross:1584642130377310228> | {member.mention}'s nickname is not locked.")
+                    return await ctx.reply(f"<:cross:1586635597894914220> | {member.mention}'s nickname is not locked.")
             await db.execute("DELETE FROM nickname_locks WHERE guild_id = ? AND user_id = ?", (ctx.guild.id, member.id))
             await db.commit()
 
-        await ctx.reply(f"<:unlock:1584642337416413198> | Successfully unlocked {member.mention}'s nickname.")
+        await ctx.reply(f"<:unlock:1586635947498278912> | Successfully unlocked {member.mention}'s nickname.")
 
     # ── Subcommand: view ──────────────────────────────────────────────────────
 
@@ -261,14 +261,14 @@ class Nickname(commands.Cog):
                     locked_nick, locked_by, created_at = row
 
         embed = discord.Embed(
-            title=f"<:tag:1584642302595305784> Nickname Info • {target.display_name}",
+            title=f"<:tag:1586635893324648540> Nickname Info • {target.display_name}",
             color=self.color,
             timestamp=discord.utils.utcnow()
         )
         embed.set_thumbnail(url=target.display_avatar.url)
         embed.add_field(name="Username", value=f"`{target.name}`", inline=True)
         embed.add_field(name="Current Nickname", value=f"`{target.nick}`" if target.nick else "*None*", inline=True)
-        embed.add_field(name="Lock Status", value="<:lock:1584642207174885447> **Locked**" if locked_nick else "<:unlock:1584642337416413198> **Unlocked**", inline=True)
+        embed.add_field(name="Lock Status", value="<:lock:1586635723422048369> **Locked**" if locked_nick else "<:unlock:1586635947498278912> **Unlocked**", inline=True)
 
         if locked_nick:
             embed.add_field(name="Enforced Nickname", value=f"`{locked_nick}`", inline=True)
@@ -298,7 +298,7 @@ class Nickname(commands.Cog):
             """, (ctx.guild.id, channel.id, ctx.guild.id))
             await db.commit()
 
-        await ctx.reply(f"<:tick:1584642316575047690> | Nickname request channel set to {channel.mention}.")
+        await ctx.reply(f"<:tick:1586635911519543377> | Nickname request channel set to {channel.mention}.")
 
     @nick_channel.command(name="disable", help="Disable the nickname request channel.")
     @blacklist_check()
@@ -309,7 +309,7 @@ class Nickname(commands.Cog):
             await db.execute("DELETE FROM nickname_channels WHERE guild_id = ?", (ctx.guild.id,))
             await db.commit()
 
-        await ctx.reply("<:tick:1584642316575047690> | Nickname request channel has been disabled.")
+        await ctx.reply("<:tick:1586635911519543377> | Nickname request channel has been disabled.")
 
     @nick_channel.command(name="config", help="Open the interactive nickname channel dashboard.")
     @blacklist_check()
@@ -351,7 +351,7 @@ class Nickname(commands.Cog):
             """, (ctx.guild.id, pattern.lower()))
             await db.commit()
 
-        await ctx.reply(f"<:tick:1584642316575047690> | Added `{pattern}` to restricted nickname words.")
+        await ctx.reply(f"<:tick:1586635911519543377> | Added `{pattern}` to restricted nickname words.")
 
     @nick_restriction.command(name="remove", help="Remove a nickname restriction.")
     @blacklist_check()
@@ -365,7 +365,7 @@ class Nickname(commands.Cog):
             """, (ctx.guild.id, pattern))
             await db.commit()
 
-        await ctx.reply(f"<:tick:1584642316575047690> | Removed `{pattern}` from nickname restrictions.")
+        await ctx.reply(f"<:tick:1586635911519543377> | Removed `{pattern}` from nickname restrictions.")
 
     @nick_restriction.command(name="length", help="Set the min and max nickname length.")
     @blacklist_check()
@@ -373,7 +373,7 @@ class Nickname(commands.Cog):
     @commands.has_permissions(manage_guild=True)
     async def restriction_length(self, ctx: commands.Context, min_len: int, max_len: int):
         if min_len < 1 or max_len > 32 or min_len > max_len:
-            return await ctx.reply("<:cross:1584642130377310228> | Invalid lengths: min must be >= 1 and max <= 32.")
+            return await ctx.reply("<:cross:1586635597894914220> | Invalid lengths: min must be >= 1 and max <= 32.")
 
         async with aiosqlite.connect(NICK_DB) as db:
             await db.execute("DELETE FROM nickname_restrictions WHERE guild_id = ? AND restriction_type IN ('min_len', 'max_len')", (ctx.guild.id,))
@@ -381,7 +381,7 @@ class Nickname(commands.Cog):
             await db.execute("INSERT INTO nickname_restrictions (guild_id, restriction_type, value) VALUES (?, 'max_len', ?)", (ctx.guild.id, str(max_len)))
             await db.commit()
 
-        await ctx.reply(f"<:tick:1584642316575047690> | Nickname length restricted to between `{min_len}` and `{max_len}` characters.")
+        await ctx.reply(f"<:tick:1586635911519543377> | Nickname length restricted to between `{min_len}` and `{max_len}` characters.")
 
     @nick_restriction.command(name="view", help="View current nickname restrictions.")
     @blacklist_check()
@@ -403,7 +403,7 @@ class Nickname(commands.Cog):
                         max_len = int(val)
 
         embed = discord.Embed(
-            title="<:guard:1584642166683074683> Nickname Restrictions",
+            title="<:guard:1586635661035704355> Nickname Restrictions",
             color=self.color
         )
         embed.add_field(name="Length Bounds", value=f"Min: `{min_len}` • Max: `{max_len}`", inline=False)

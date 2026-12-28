@@ -195,7 +195,7 @@ CONVERSATION STYLE:
 - Maintain context across multiple interactions
 
 MY CAPABILITIES:
-<:guard:1584642166683074683> SECURITY & MODERATION: Advanced antinuke, automod, member management
+<:guard:1586635661035704355> SECURITY & MODERATION: Advanced antinuke, automod, member management
 🎵 ENTERTAINMENT: Music, games (Chess, Battleship, 2048, etc.), fun commands
 💰 ECONOMY: Virtual currency, trading, casino games, daily rewards
 📊 COMMUNITY: Leveling, leaderboards, welcome systems, tickets
@@ -253,7 +253,7 @@ Ready to have meaningful conversations and help with anything you need! 💖"""
 
         except Exception as e :
             logger .error (f"Error saving personality: {e}")
-            view = CV2View("<:cross:1584642130377310228> Error", f"Failed to save personality: {e}")
+            view = CV2View("<:cross:1586635597894914220> Error", f"Failed to save personality: {e}")
             await interaction .followup .send (view=view, ephemeral =True )
 
 class TriviaAnswerView (discord .ui .View ):
@@ -1046,7 +1046,7 @@ Support server: https://discord.gg/TWtY6JDnVr"""
 
         except Exception as e :
             logger .error (f"Error clearing user AI data: {e}")
-            view = CV2View("<:cross:1584642130377310228> Error", f"Failed to clear your data: {e}")
+            view = CV2View("<:cross:1586635597894914220> Error", f"Failed to clear your data: {e}")
             await ctx .send (view=view, ephemeral =True )
 
     async def _get_conversation_stats (self ,user_id :int ,guild_id :int )->dict :

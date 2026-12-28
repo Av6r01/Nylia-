@@ -183,7 +183,7 @@ class TimeSelect(Select):
 
             return await interaction.response.send_message(
 
-                "<:block:1584642084885893224> You do not have permission to grant this duration. Your team tier limit was exceeded.",
+                "<:block:1586635532740337684> You do not have permission to grant this duration. Your team tier limit was exceeded.",
 
                 ephemeral=True
 

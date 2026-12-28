@@ -224,7 +224,7 @@ class AiStuffCog(commands.Cog):
                         await msg.delete()
                         return await ctx.send(embed=embed, file=file)
         except Exception as e:
-            await msg.edit(content=f"<:cross:1584642130377310228> Failed to generate image: {e}")
+            await msg.edit(content=f"<:cross:1586635597894914220> Failed to generate image: {e}")
 
 
 async def setup(bot):

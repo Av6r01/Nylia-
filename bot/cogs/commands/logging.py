@@ -3300,11 +3300,11 @@ class Logging(commands.Cog):
 
             
 
-            ch_list = "\n".join([f"<:lock:1584642207174885447> {ch.mention} (`{name}`)" for name, ch in channels.items()])
+            ch_list = "\n".join([f"<:lock:1586635723422048369> {ch.mention} (`{name}`)" for name, ch in channels.items()])
 
             embed = discord.Embed(
 
-                title=f"<:guard:1584642166683074683> {BRAND_NAME} Logs Created & Configured",
+                title=f"<:guard:1586635661035704355> {BRAND_NAME} Logs Created & Configured",
 
                 description=f"Created Category **{category.name}** with 7 locked channels:\n\n{ch_list}\n\nAll logs for **{ctx.guild.name}** are now active!",
 
@@ -3320,7 +3320,7 @@ class Logging(commands.Cog):
 
             logger.error(f"Error creating log channels: {e}")
 
-            await status_msg.edit(content=f"<:cross:1584642130377310228> Failed to create channels: {e}")
+            await status_msg.edit(content=f"<:cross:1586635597894914220> Failed to create channels: {e}")
 
 
 

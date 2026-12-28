@@ -1442,7 +1442,7 @@ class Voice(commands.Cog):
 
         await ctx.reply(
             view=_vc_guard_box(
-                "<:guard:1584642166683074683> VC Guard Session Info",
+                "<:guard:1586635661035704355> VC Guard Session Info",
                 (
                     f"**Guarded Channel:** {ch_str} (`{inside_count}` inside)\n"
                     f"**Session Owner:** {owner_str}\n"
@@ -1519,7 +1519,7 @@ class Voice(commands.Cog):
             owner_id = int(guard["ownerId"])
             owner = guild.get_member(owner_id)
             alert_view = _vc_guard_box(
-                "<:guard:1584642166683074683> VC Guard • Unauthorized Join Blocked",
+                "<:guard:1586635661035704355> VC Guard • Unauthorized Join Blocked",
                 (
                     f"**Server:** {guild.name}\n"
                     f"**User:** {member.mention} (`{member.id}`)\n"
@@ -1540,7 +1540,7 @@ class Voice(commands.Cog):
                 client=self.bot,
                 guild_id=guild.id,
                 category="security",
-                title="<:guard:1584642166683074683> VC Guard • Unauthorized Join",
+                title="<:guard:1586635661035704355> VC Guard • Unauthorized Join",
                 fields=[
                     {"name": "Member", "value": f"{member.mention} • `{member_id}`", "inline": True},
                     {"name": "Channel", "value": f"{channel.mention} • `{channel.id}`", "inline": True},

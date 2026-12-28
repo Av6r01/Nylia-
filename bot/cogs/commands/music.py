@@ -15,7 +15,7 @@
 import os
 import random
 import discord
-from utils.emoji import FORWARD, ICONLOAD, ICONS_MUSIC, ICONS_PAUSE, ICONS_WARNING_ALT1, MUSICSTOP_ICONS, MUSIC_ALT1, MUTE, REWIND, REWIND_ALT1, SHUFFLE, SKIP, TICK, WARNING, ZMUSICPAUSE, ZPLUS, ZUNMUTE
+from utils.emoji import FORWARD, ICONS_PAUSE, ICONS_WARNING_ALT1, MUSICSTOP_ICONS, MUSIC_ALT1, MUSIC_AUTOPLAY, MUSIC_LOOP, MUSIC_REPLAY, MUSIC_REWIND, MUTE, REWIND, SHUFFLE, SKIP, TICK, WARNING, ZMUSICPAUSE, ZPLUS
 from discord.ext import commands, tasks
 import datetime
 from discord.ui import Button, View, LayoutView, TextDisplay, Separator, Container, ActionRow
@@ -230,15 +230,15 @@ class MusicControlView(LayoutView):
         btn_pause = Button(emoji=ICONS_PAUSE, label="Pause", style=discord.ButtonStyle.primary)
         btn_skip = Button(emoji=SKIP, label="Skip", style=discord.ButtonStyle.secondary)
         btn_stop = Button(emoji=MUSICSTOP_ICONS, label="Stop", style=discord.ButtonStyle.danger)
-        btn_loop = Button(emoji=ICONLOAD, label="Loop", style=discord.ButtonStyle.secondary)
-        btn_autoplay = Button(emoji=ZUNMUTE, label="Autoplay", style=discord.ButtonStyle.secondary)
+        btn_loop = Button(emoji=MUSIC_LOOP, label="Loop", style=discord.ButtonStyle.secondary)
+        btn_autoplay = Button(emoji=MUSIC_AUTOPLAY, label="Autoplay", style=discord.ButtonStyle.secondary)
 
         # Row 2 buttons (Remaining controls)
         btn_prev = Button(emoji=REWIND, style=discord.ButtonStyle.secondary)
         btn_shuffle = Button(emoji=SHUFFLE, style=discord.ButtonStyle.secondary)
-        btn_rewind = Button(emoji=REWIND_ALT1, style=discord.ButtonStyle.secondary)
+        btn_rewind = Button(emoji=MUSIC_REWIND, style=discord.ButtonStyle.secondary)
         btn_forward = Button(emoji=FORWARD, style=discord.ButtonStyle.secondary)
-        btn_replay = Button(emoji=ICONS_MUSIC, style=discord.ButtonStyle.secondary)
+        btn_replay = Button(emoji=MUSIC_REPLAY, style=discord.ButtonStyle.secondary)
 
         btn_pause.callback = self._cb_pause
         btn_skip.callback = self._cb_skip
@@ -582,7 +582,7 @@ class Music(commands.Cog):
                     if track_results:
                         await vc.queue.put_wait(track_results[0])
                         c += 1
-                        await ctx.message.add_reaction("<:tick:1584642316575047690>")
+                        await ctx.message.add_reaction("<:tick:1586635911519543377>")
 
                 await ctx.send(view=CV2(f"{ZPLUS} Added **{c}** of **{playlist_length}** tracks from **playlist** **[{playlist_info['name']}](https://discord.gg/TWtY6JDnVr)** to the queue."))
                 await lmao.delete()

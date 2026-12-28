@@ -44,7 +44,7 @@ class FastGreet(commands.Cog):
                 INSERT OR IGNORE INTO greet_channels (guild_id, channel_id)
                 VALUES (?, ?)
             """, (ctx.guild.id, channel.id))
-        await ctx.send(f"<:tick:1584642316575047690> {channel.mention} added as a greet channel.")
+        await ctx.send(f"<:tick:1586635911519543377> {channel.mention} added as a greet channel.")
 
     @commands.command(name="fastgreet_remove")
     @commands.has_permissions(administrator=True)
@@ -53,7 +53,7 @@ class FastGreet(commands.Cog):
             conn.execute("""
                 DELETE FROM greet_channels WHERE guild_id = ? AND channel_id = ?
             """, (ctx.guild.id, channel.id))
-        await ctx.send(f"<:cross:1584642130377310228> {channel.mention} removed from greet channels.")
+        await ctx.send(f"<:cross:1586635597894914220> {channel.mention} removed from greet channels.")
 
     @commands.command(name="fastgreet_list")
     async def list_greet_channels(self, ctx):
@@ -64,7 +64,7 @@ class FastGreet(commands.Cog):
             rows = cursor.fetchall()
 
         if not rows:
-            await ctx.send("<:warning:1584642360158195892> No greet channels configured.")
+            await ctx.send("<:warning:1586635983565103134> No greet channels configured.")
             return
 
         channels = [f"<#{cid[0]}>" for cid in rows]

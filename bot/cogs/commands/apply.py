@@ -10,6 +10,7 @@ from discord import ui
 from discord.ext import commands
 
 from utils.config import BRAND_NAME, OWNER_IDS
+from utils.emoji import SUCCESS, ERROR, ICON_THREAD, ICON_NICK, CELEBRATE
 
 DB_PATH = Path(__file__).resolve().parents[2] / "db" / "apply.db"
 
@@ -20,7 +21,7 @@ class ApplyReviewView(ui.View):
         self.applicant_id = applicant_id
         self.role_id = role_id
 
-    @ui.button(label="Approve", style=discord.ButtonStyle.success, emoji="✅")
+    @ui.button(label="Approve", style=discord.ButtonStyle.success, emoji=SUCCESS)
     async def approve(self, interaction: discord.Interaction, button: ui.Button):
         if not (interaction.user.id in OWNER_IDS or interaction.user.guild_permissions.manage_roles):
             return await interaction.response.send_message("Only staff can review applications.", ephemeral=True)
@@ -36,14 +37,14 @@ class ApplyReviewView(ui.View):
                     note = "\n*(Could not assign role — check hierarchy.)*"
         if member:
             try:
-                await member.send(f"🎉 Your application in **{interaction.guild.name}** was **approved**!{note}")
+                await member.send(f"{CELEBRATE} Your application in **{interaction.guild.name}** was **approved**!{note}")
             except discord.HTTPException:
                 pass
         for item in self.children:
             item.disabled = True
-        await interaction.response.edit_message(content=f"✅ **Approved** by {interaction.user.mention}{note}", view=self)
+        await interaction.response.edit_message(content=f"{SUCCESS} **Approved** by {interaction.user.mention}{note}", view=self)
 
-    @ui.button(label="Deny", style=discord.ButtonStyle.danger, emoji="❌")
+    @ui.button(label="Deny", style=discord.ButtonStyle.danger, emoji=ERROR)
     async def deny(self, interaction: discord.Interaction, button: ui.Button):
         if not (interaction.user.id in OWNER_IDS or interaction.user.guild_permissions.manage_roles):
             return await interaction.response.send_message("Only staff can review applications.", ephemeral=True)
@@ -55,7 +56,7 @@ class ApplyReviewView(ui.View):
                 pass
         for item in self.children:
             item.disabled = True
-        await interaction.response.edit_message(content=f"❌ **Denied** by {interaction.user.mention}", view=self)
+        await interaction.response.edit_message(content=f"{ERROR} **Denied** by {interaction.user.mention}", view=self)
 
 
 class ApplyModal(ui.Modal, title="Application Form"):
@@ -75,7 +76,7 @@ class ApplyModal(ui.Modal, title="Application Form"):
         if not isinstance(ch, discord.TextChannel):
             return await interaction.response.send_message("Review channel is not configured properly.", ephemeral=True)
         embed = discord.Embed(
-            title=f"📋 New Application — {interaction.user.display_name}",
+            title=f"{ICON_THREAD} New Application — {interaction.user.display_name}",
             description=f"**Applicant:** {interaction.user.mention} (`{interaction.user.id}`)",
             color=0x5865F2,
         )
@@ -83,14 +84,14 @@ class ApplyModal(ui.Modal, title="Application Form"):
             embed.add_field(name=q[:256], value=ti.value[:1024], inline=False)
         embed.set_thumbnail(url=interaction.user.display_avatar.url)
         await ch.send(embed=embed, view=ApplyReviewView(interaction.user.id, self.role_id))
-        await interaction.response.send_message("✅ Your application has been submitted for review!", ephemeral=True)
+        await interaction.response.send_message(f"{SUCCESS} Your application has been submitted for review!", ephemeral=True)
 
 
 class ApplyButtonView(ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @ui.button(label="Apply Now", style=discord.ButtonStyle.primary, emoji="📝", custom_id="nylia:apply:open")
+    @ui.button(label="Apply Now", style=discord.ButtonStyle.primary, emoji=ICON_NICK, custom_id="nylia:apply:open")
     async def open_form(self, interaction: discord.Interaction, button: ui.Button):
         if not interaction.guild:
             return
@@ -147,7 +148,7 @@ class Apply(commands.Cog):
                 (ctx.guild.id, channel.id),
             )
             await db.commit()
-        await ctx.reply(f"✅ Application review channel set to {channel.mention}.", mention_author=False)
+        await ctx.reply(f"{SUCCESS} Application review channel set to {channel.mention}.", mention_author=False)
 
     @apply_setup.command(name="role", help="Set the role assigned on approval.")
     @commands.guild_only()
@@ -161,7 +162,7 @@ class Apply(commands.Cog):
                 (ctx.guild.id, role.id),
             )
             await db.commit()
-        await ctx.reply(f"✅ Approval role set to {role.mention}.", mention_author=False)
+        await ctx.reply(f"{SUCCESS} Approval role set to {role.mention}.", mention_author=False)
 
     @apply_setup.command(name="questions", help="Set questions separated by | (max 5).")
     @commands.guild_only()
@@ -178,7 +179,7 @@ class Apply(commands.Cog):
                 (ctx.guild.id, json.dumps(qs)),
             )
             await db.commit()
-        await ctx.reply(f"✅ Saved **{len(qs)}** question(s).", mention_author=False)
+        await ctx.reply(f"{SUCCESS} Saved **{len(qs)}** question(s).", mention_author=False)
 
     @apply_setup.command(name="title", help="Set embed title and description separated by |.")
     @commands.guild_only()
@@ -195,7 +196,7 @@ class Apply(commands.Cog):
                 (ctx.guild.id, title, desc),
             )
             await db.commit()
-        await ctx.reply(f"✅ Updated application panel title to **{title}**.", mention_author=False)
+        await ctx.reply(f"{SUCCESS} Updated application panel title to **{title}**.", mention_author=False)
 
     @apply.command(name="status", help="View current application setup.")
     @commands.guild_only()
@@ -210,7 +211,7 @@ class Apply(commands.Cog):
             return await ctx.reply("Apply system not configured yet. Start with `>apply setup review #channel`.", mention_author=False)
         rev, role_id, title, desc, qs_raw = row
         qs = json.loads(qs_raw or "[]")
-        embed = discord.Embed(title=f"📋 {BRAND_NAME} Apply Config", color=0x5865F2)
+        embed = discord.Embed(title=f"{ICON_THREAD} {BRAND_NAME} Apply Config", color=0x5865F2)
         embed.add_field(name="Review Channel", value=f"<#{rev}>" if rev else "Not set", inline=True)
         embed.add_field(name="Approve Role", value=f"<@&{role_id}>" if role_id else "None", inline=True)
         embed.add_field(name="Title", value=title or "Staff Applications", inline=False)
@@ -237,7 +238,7 @@ class Apply(commands.Cog):
         embed = discord.Embed(title=title, description=desc, color=0x5865F2)
         embed.set_footer(text=f"{BRAND_NAME} Applications")
         await channel.send(embed=embed, view=ApplyButtonView())
-        await ctx.reply(f"✅ Application panel sent to {channel.mention}.", mention_author=False)
+        await ctx.reply(f"{SUCCESS} Application panel sent to {channel.mention}.", mention_author=False)
 
 
 async def setup(bot: commands.Bot):

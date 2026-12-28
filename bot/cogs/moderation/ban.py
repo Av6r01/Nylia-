@@ -48,7 +48,7 @@ class Ban(commands.Cog):
             except discord.NotFound:
                 # User not found container
                 container = ui.Container()
-                container.add_item(ui.TextDisplay(f"<:cross:1584642130377310228> **User Not Found**\nUser with ID {user.id} not found."))
+                container.add_item(ui.TextDisplay(f"<:cross:1586635597894914220> **User Not Found**\nUser with ID {user.id} not found."))
                 view = ui.LayoutView()
                 view.add_item(container)
                 await ctx.send(view=view)
@@ -58,7 +58,7 @@ class Ban(commands.Cog):
         if any(ban_entry.user.id == user.id for ban_entry in bans):
             # Already banned container
             container = ui.Container()
-            container.add_item(ui.TextDisplay(f"<:warning:1584642360158195892> **{user.name} is Already Banned!**"))
+            container.add_item(ui.TextDisplay(f"<:warning:1586635983565103134> **{user.name} is Already Banned!**"))
             container.add_item(ui.TextDisplay("**Requested User is already banned in this server.**"))
             container.add_item(ui.TextDisplay(f"*Requested by {ctx.author}*"))
             view = ui.LayoutView()
@@ -69,7 +69,7 @@ class Ban(commands.Cog):
         if member == ctx.guild.owner:
             # Server owner error container
             container = ui.Container()
-            container.add_item(ui.TextDisplay("<:cross:1584642130377310228> **Error Banning User**"))
+            container.add_item(ui.TextDisplay("<:cross:1586635597894914220> **Error Banning User**"))
             container.add_item(ui.TextDisplay("I can't ban the Server Owner!"))
             container.add_item(ui.TextDisplay(f"*Requested by {ctx.author}*"))
             view = ui.LayoutView()
@@ -79,7 +79,7 @@ class Ban(commands.Cog):
         if isinstance(member, discord.Member) and member.top_role >= ctx.guild.me.top_role:
             # Role hierarchy error container
             container = ui.Container()
-            container.add_item(ui.TextDisplay("<:cross:1584642130377310228> **Error Banning User**"))
+            container.add_item(ui.TextDisplay("<:cross:1586635597894914220> **Error Banning User**"))
             container.add_item(ui.TextDisplay("I can't ban a user with a higher or equal role!"))
             container.add_item(ui.TextDisplay(f"*Requested by {ctx.author}*"))
             view = ui.LayoutView()
@@ -91,7 +91,7 @@ class Ban(commands.Cog):
                 if member.top_role >= ctx.author.top_role:
                     # Author role hierarchy error container
                     container = ui.Container()
-                    container.add_item(ui.TextDisplay("<:cross:1584642130377310228> **Error Banning User**"))
+                    container.add_item(ui.TextDisplay("<:cross:1586635597894914220> **Error Banning User**"))
                     container.add_item(ui.TextDisplay("You can't ban a user with a higher or equal role!"))
                     container.add_item(ui.TextDisplay(f"*Requested by {ctx.author}*"))
                     view = ui.LayoutView()
@@ -112,7 +112,7 @@ class Ban(commands.Cog):
 
         # Success container with Components V2
         container = ui.Container()
-        container.add_item(ui.TextDisplay(f"<:tick:1584642316575047690> **Successfully Banned {user.name}**"))
+        container.add_item(ui.TextDisplay(f"<:tick:1586635911519543377> **Successfully Banned {user.name}**"))
         container.add_item(ui.Separator())
         container.add_item(ui.TextDisplay(
             f"**{TICK} | [{user}](https://discord.com/users/{user.id}) Has Been Banned Successfully**"

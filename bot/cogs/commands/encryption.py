@@ -50,7 +50,7 @@ class DecodeErrorView(LayoutView):
 
         self.add_item(
             build_container(
-                TextDisplay(f"<:cross:1584642130377310228> **Invalid {codec_name}**"),
+                TextDisplay(f"<:cross:1586635597894914220> **Invalid {codec_name}**"),
                 Separator(visible=True),
                 TextDisplay(f"The provided string is not valid {codec_name} encoding."),
             )
@@ -216,7 +216,7 @@ class encryption(commands.Cog):
             await ctx.author.send(view=PasswordDMView(password))
         except discord.Forbidden:
             await ctx.send(
-                f"<:cross:1584642130377310228> Could not send DM. Here is your password: **{password}**"
+                f"<:cross:1586635597894914220> Could not send DM. Here is your password: **{password}**"
             )
 
 

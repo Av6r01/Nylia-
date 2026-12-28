@@ -182,32 +182,32 @@ class Giveaway(commands.Cog):
         re = await self.cursor.fetchall()
 
         if winners >=  15:
-            message = await ctx.send(view=CV2("<:warning:1584642360158195892> Access Denied", "Cannot exceed more than 15 winners."))
+            message = await ctx.send(view=CV2("<:warning:1586635983565103134> Access Denied", "Cannot exceed more than 15 winners."))
             await asyncio.sleep(5)
             await message.delete()
             return
 
         g_list = [i[0] for i in re]
         if len(g_list) >= 5:
-            message = await ctx.send(view=CV2("<:warning:1584642360158195892> Access Denied", "You can only host upto 5 giveaways in this Guild."))
+            message = await ctx.send(view=CV2("<:warning:1586635983565103134> Access Denied", "You can only host upto 5 giveaways in this Guild."))
             await asyncio.sleep(5)
             await message.delete()
             return
 
         converted = self.convert(time)
         if converted / 60 >= 50400:
-            message = await ctx.send(view=CV2("<:warning:1584642360158195892> Access Denied", "Time cannot exceed 31 days!"))
+            message = await ctx.send(view=CV2("<:warning:1586635983565103134> Access Denied", "Time cannot exceed 31 days!"))
             await asyncio.sleep(5)
             await message.delete()
             return
 
         if converted == -1:
-            message = await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "Invalid time format"))
+            message = await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "Invalid time format"))
             await asyncio.sleep(5)
             await message.delete()
             return
         if converted == -2:
-            message = await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "Invalid time format. Please provide the time in numbers."))
+            message = await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "Invalid time format. Please provide the time in numbers."))
             await asyncio.sleep(5)
             await message.delete()
             return
@@ -262,7 +262,7 @@ class Giveaway(commands.Cog):
             try:
                 int(message_id)
             except ValueError:
-                message = await ctx.send(view=CV2("<:warning:1584642360158195892> Access Denied", "Invalid message ID provided."))
+                message = await ctx.send(view=CV2("<:warning:1586635983565103134> Access Denied", "Invalid message ID provided."))
                 await asyncio.sleep(5)
                 await message.delete()
                 return
@@ -273,7 +273,7 @@ class Giveaway(commands.Cog):
             re = await self.cursor.fetchone()
 
             if re is None:
-                message = await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "The giveaway was not found."))
+                message = await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "The giveaway was not found."))
                 await asyncio.sleep(5)
                 await message.delete()
                 return
@@ -355,7 +355,7 @@ class Giveaway(commands.Cog):
         message = await ctx.fetch_message(message_id)
 
         if ctx.message.reference.resolved.author.id != self.bot.user.id :
-            msg = await ctx.send(view=CV2("<:warning:1584642360158195892> Access Denied", "The giveaway was not found."))
+            msg = await ctx.send(view=CV2("<:warning:1586635983565103134> Access Denied", "The giveaway was not found."))
             await asyncio.sleep(5)
             await msg.delete()
             return
@@ -365,7 +365,7 @@ class Giveaway(commands.Cog):
         re = await self.cursor.fetchone()
 
         if re is not None:
-            msg = await ctx.send(view=CV2("<:warning:1584642360158195892> Access Denied", "The giveaway is currently running. Please use the `gend` command instead to end the giveaway."))
+            msg = await ctx.send(view=CV2("<:warning:1586635983565103134> Access Denied", "The giveaway is currently running. Please use the `gend` command instead to end the giveaway."))
             await asyncio.sleep(5)
             await msg.delete()
             return

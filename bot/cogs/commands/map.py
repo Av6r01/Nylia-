@@ -139,7 +139,7 @@ class MapView(LayoutView):
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user != self.ctx.author:
             await interaction.response.send_message(
-                view=CV2("<:warning:1584642360158195892> Access Denied", "Sorry only the requested author can control this"),
+                view=CV2("<:warning:1586635983565103134> Access Denied", "Sorry only the requested author can control this"),
                 ephemeral=True
             )
             return False
@@ -150,14 +150,14 @@ class MapView(LayoutView):
             self.longitude -= 0.01
             self.update_map()
             await self.update_embed(interaction)
-            await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Moved left."), ephemeral=True)
+            await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Moved left."), ephemeral=True)
     
     async def move_up(self, interaction: discord.Interaction):
         if self.latitude is not None:
             self.latitude += 0.01
             self.update_map()
             await self.update_embed(interaction)
-            await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Moved up."), ephemeral=True)
+            await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Moved up."), ephemeral=True)
 
     async def delete_embed(self, interaction: discord.Interaction):
         try:
@@ -170,28 +170,28 @@ class MapView(LayoutView):
             self.latitude -= 0.01
             self.update_map()
             await self.update_embed(interaction)
-            await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Moved down."), ephemeral=True)
+            await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Moved down."), ephemeral=True)
 
     async def move_right(self, interaction: discord.Interaction):
         if self.longitude is not None:
             self.longitude += 0.01
             self.update_map()
             await self.update_embed(interaction)
-            await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Moved right."), ephemeral=True)
+            await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Moved right."), ephemeral=True)
     
     async def zoom_in(self, interaction: discord.Interaction):
         print("Zooming in")
         self.zoom_level = min(self.zoom_level + 1, 18)
         self.update_map()
         await self.update_embed(interaction)
-        await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Zoomed in."), ephemeral=True)
+        await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Zoomed in."), ephemeral=True)
 
     async def zoom_out(self, interaction: discord.Interaction):
         print("Zooming out")
         self.zoom_level = max(self.zoom_level - 1, 0)
         self.update_map()
         await self.update_embed(interaction)
-        await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Zoomed Out."), ephemeral=True)
+        await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Zoomed Out."), ephemeral=True)
 
     async def enter_coordinates(self, interaction: discord.Interaction):
         await interaction.response.send_message("Please enter the coordinates (latitude, longitude):", ephemeral=True)
@@ -206,7 +206,7 @@ class MapView(LayoutView):
                 self.latitude, self.longitude = float(coords[0].strip()), float(coords[1].strip())
                 self.update_map()
                 await self.update_embed(interaction)
-                await interaction.followup.send(view=CV2("<:tick:1584642316575047690> Map Updated", "Coordinates updated."), ephemeral=True)
+                await interaction.followup.send(view=CV2("<:tick:1586635911519543377> Map Updated", "Coordinates updated."), ephemeral=True)
             else:
                 await interaction.followup.send("Invalid coordinates format. Please enter in the format 'latitude, longitude'.", ephemeral=True)
         except asyncio.TimeoutError:
@@ -229,7 +229,7 @@ class MapView(LayoutView):
                 self.location = address
                 self.update_map()
                 await self.update_embed(interaction)
-                await interaction.followup.send(view=CV2("<:tick:1584642316575047690> Map Updated", "Address updated."), ephemeral=True)
+                await interaction.followup.send(view=CV2("<:tick:1586635911519543377> Map Updated", "Address updated."), ephemeral=True)
         except asyncio.TimeoutError:
             await interaction.followup.send("You took too long to respond. Please try again.", ephemeral=True)
 
@@ -252,7 +252,7 @@ class MapStyleSelect(ui.Select):
         self.map_view.map_style = self.values[0]
         self.map_view.update_map()
         await self.map_view.update_embed(interaction)
-        await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Map style updated successfully."), ephemeral=True)
+        await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Map style updated successfully."), ephemeral=True)
 
 class MapSizeSelect(ui.Select):
     def __init__(self, map_view):
@@ -270,7 +270,7 @@ class MapSizeSelect(ui.Select):
         self.map_view.map_size = self.values[0]
         self.map_view.update_map()
         await self.map_view.update_embed(interaction)
-        await interaction.response.send_message(view=CV2("<:tick:1584642316575047690> Map Updated", "Map size updated successfully."), ephemeral=True)
+        await interaction.response.send_message(view=CV2("<:tick:1586635911519543377> Map Updated", "Map size updated successfully."), ephemeral=True)
 
 
 class Map(commands.Cog):
@@ -293,7 +293,7 @@ class Map(commands.Cog):
     async def map(self, ctx, *, location: str):
         coordinates = await _get_coordinates(self.geocoding_session, location)
         if coordinates == (None, None):
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "Failed to retrieve coordinates for the location. Please try again."))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "Failed to retrieve coordinates for the location. Please try again."))
             return
         view = MapView(self.bot, location, ctx, self.geocoding_session, coordinates)
         await ctx.send(view=view)

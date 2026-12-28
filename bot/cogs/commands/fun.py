@@ -120,7 +120,7 @@ class Fun(commands.Cog):
 
     async def send_action(self, ctx, user: discord.Member, action: str, verb: str):
         if user == ctx.author:
-            return await ctx.send(f"You cannot {action} yourself, silly! <:cross:1584642130377310228>")
+            return await ctx.send(f"You cannot {action} yourself, silly! <:cross:1586635597894914220>")
 
         gif_url = await self.fetch_action_gif(action)
         embed = discord.Embed(
@@ -231,7 +231,7 @@ class Fun(commands.Cog):
                         return await ctx.send(embed=embed)
         except Exception:
             pass
-        await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "Could not fetch a dog image right now. Try again later!"))
+        await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "Could not fetch a dog image right now. Try again later!"))
 
     @commands.command(name="gif", aliases=["searchgif"])
     @blacklist_check()
@@ -274,7 +274,7 @@ class Fun(commands.Cog):
                         return await ctx.send(txt[:2000])
         except Exception as e:
             pass
-        await ctx.send(view=CV2("<:cross:1584642130377310228> AI Unavailable", "AI is currently thinking. Please try again in a few moments."))
+        await ctx.send(view=CV2("<:cross:1586635597894914220> AI Unavailable", "AI is currently thinking. Please try again in a few moments."))
 
     # ── Utility Lookups ───────────────────────────────────────────────────────────
     @commands.command(name="iplookup", aliases=["ipinfo", "whoisip"])
@@ -298,10 +298,10 @@ class Fun(commands.Cog):
                                 f"**Organization:** {data.get('org')}\n"
                                 f"**Timezone:** {data.get('timezone')}"
                             )
-                            return await ctx.send(view=CV2("<:channel:1584642090724495400> IP Lookup Result", desc))
+                            return await ctx.send(view=CV2("<:channel:1586635541762543788> IP Lookup Result", desc))
         except Exception:
             pass
-        await ctx.send(view=CV2("<:cross:1584642130377310228> Lookup Failed", f"Could not fetch public details for IP `{ip}`."))
+        await ctx.send(view=CV2("<:cross:1586635597894914220> Lookup Failed", f"Could not fetch public details for IP `{ip}`."))
 
     @commands.command(name="weather")
     @blacklist_check()
@@ -334,7 +334,7 @@ class Fun(commands.Cog):
                         return await ctx.send(view=CV2(f"🌤️ Weather • {city.title()}", content))
         except Exception:
             pass
-        await ctx.send(view=CV2("<:cross:1584642130377310228> Weather Error", f"Could not find weather reports for `{city}`."))
+        await ctx.send(view=CV2("<:cross:1586635597894914220> Weather Error", f"Could not find weather reports for `{city}`."))
 
     # ── Meters & Fun Rates ────────────────────────────────────────────────────────
     @commands.command(name="howgay", aliases=["gayrate"])

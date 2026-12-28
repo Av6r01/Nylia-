@@ -42,9 +42,9 @@ class Games(Cog):
     @commands.guild_only()
     async def _chess(self, ctx: Context, player: discord.Member):
         if player == ctx.author:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "You Cannot play game with yourself!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "You Cannot play game with yourself!"))
         elif player.bot:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "You cannot play with bots!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "You cannot play with bots!"))
         else:
             game = btn.BetaChess(white=ctx.author, black=player)
             await game.start(ctx)
@@ -74,9 +74,9 @@ class Games(Cog):
     @commands.guild_only()
     async def _ttt(self, ctx: Context, player: discord.Member):
         if player == ctx.author:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "You cannot play game with yourself!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "You cannot play game with yourself!"))
         elif player.bot:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "You cannot play with bots!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "You cannot play with bots!"))
         else:
             game = btn.BetaTictactoe(cross=ctx.author, circle=player)
             await game.start(ctx, timeout=30)
@@ -176,9 +176,9 @@ class Games(Cog):
     @commands.guild_only()
     async def _connectfour(self, ctx: Context, player: discord.Member):
         if player == ctx.author:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "You cannot play against yourself!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "You cannot play against yourself!"))
         elif player.bot:
-            await ctx.send(view=CV2("<:cross:1584642130377310228> Error", "You cannot play with bots!"))
+            await ctx.send(view=CV2("<:cross:1586635597894914220> Error", "You cannot play with bots!"))
         else:
             game = games.ConnectFour(red=ctx.author, blue=player)  
             await game.start(ctx, timeout=300)

@@ -558,10 +558,10 @@ class Global(commands.Cog):
             self.client.frozen_nicknames = {}
 
         if user.id not in self.client.frozen_nicknames:
-            return await ctx.send(f"<:cross:1584642130377310228> | {user.name}'s nickname is not being frozen.")
+            return await ctx.send(f"<:cross:1586635597894914220> | {user.name}'s nickname is not being frozen.")
 
         del self.client.frozen_nicknames[user.id]
-        await ctx.send(f"<:tick:1584642316575047690> | Nickname freezing stopped for {user.name}.")
+        await ctx.send(f"<:tick:1586635911519543377> | Nickname freezing stopped for {user.name}.")
 
 
 
