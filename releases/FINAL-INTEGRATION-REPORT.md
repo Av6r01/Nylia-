@@ -74,6 +74,40 @@
 - ZIPs regenerated & verified: `bot-hosting.zip`, `website-dashboard.zip`,
   `altare-code-update.zip`, `nylia-icon-assets.zip` (no `.env`/caches).
 
+## Emoji migration + contextual placement (2026-12-27/28)
+- Supplied library `Nylia_Complete_Asset_Library_v3_Expanded.zip` inventoried in full
+  (4,679 entries, 3,261 decodable images, 268 animated GIFs). Of 179 live Discord
+  application emojis, **162 were replaced** with supplied-library artwork (same emoji
+  name, new ID; old ID deleted only after the replacement upload succeeded) and
+  **17 retained** (official Discord badges + fun names with no confident equivalent).
+  Live inventory re-verified after migration: 162 new + 17 retained = 179, 0 missing.
+- Contextual (not filename-only) placement pass over all 232 bot Python files:
+  ticket action buttons/embeds/panel defaults, SecurityPlus score/checklist, Apply
+  review buttons, and J2C select options/control-panel buttons now use central
+  registry emojis chosen by UI semantics (see
+  `releases/emoji-assets/EMOJI-PLACEMENT-MAP.json` — 188 placements + 26-entry
+  contextual supplement, `.csv`, `EMOJI-ANIMATION-DECISIONS.md`, `COVERAGE-AUDIT.md`).
+  Remaining Unicode (548 chars / 66 files) is intentional content (game boards,
+  economy/fun content, arrows, modal input hints) — documented in the coverage audit.
+- **SWORD bug fixed:** `MODERATION_EMOJIS` ban/kick pointed at the sword emoji and the
+  moderation help icon used it too. Now ban→ZBAN artwork, kick→ICON_KICK,
+  moderation help→ICON_MOD; SWORD retained only as an unused compatibility constant.
+- Fallbacks: `get_*_emoji` helpers return Unicode fallbacks instead of `None`;
+  `validate_emoji_registry()` added + `bot/tests/test_emoji_registry.py` (3 tests pass).
+- Deployed to Altare (33 ID-patched files + ticket/securityplus/apply/j2c/moderation/
+  emoji registry), bot restarted healthy (164 cogs, API :27422). Live Discord-tested in
+  ZEINX !! DEV `#emoji-pngs`: `>help`, `>securityscore` (new shield/warning/success
+  customs render in title + checklist), `/ping` — all correct, no broken markup.
+  Old registry kept on server as `bot/utils/emoji.py` → renamed to `emoji_old.py.bak`
+  during the swap (rollback copy, not loaded).
+- Archives (git-ignored, on disk): `releases/nylia-emoji-assets.zip` (7.5 MB, 355
+  entries: 162 Discord-ready uploads + manifests + 182 original bot icons) and
+  `releases/nylia-complete-emoji-library.zip` (68.9 MB, 5,036 entries: full supplied
+  library + migration assets). Both CRC-verified (`testzip` clean).
+- Git: `emoji-placement` branch `9ff5bf8` merged to `main` (`27f58d7`), pushed.
+  Note: a parallel `fork/emoji-audit-complete` branch carries a duplicate restoration;
+  `main` is canonical.
+
 ## Not implemented / limitations (honest)
 - Guided multi-step wizards inside each individual module page: existing module pages
   are full forms (tickets panel/categories/staff roles, leveling, welcome,
@@ -88,6 +122,13 @@
   them; existing pages show real leaderboard/config data only.
 - Turnstile step-up for individual sensitive actions (role delete etc.) beyond the
   session gate: not implemented; gate + Discord OAuth + server authorization apply.
-- Global slash commands: still pending Discord daily-create quota reset
-  (guild commands live in all 4 guilds, fetch-verified each restart).
+- Global slash commands: daily-create quota has reset — restart log 2026-12-28 shows
+  remote global = 100 (in sync, nothing missing/extra) and all 4 guilds in sync.
+  Known issue: the local app-command tree now exceeds Discord's 100 top-level limit,
+  so the Snipe cog fails to load at startup (`CommandLimitReached`); prefix command
+  still works. Fix requires consolidating top-level slash commands under fewer
+  parents or guild-only registration for the overflow — not emoji-related.
+- Turnstile: envs are set in Vercel Production (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+  `TURNSTILE_ENABLED`, `TURNSTILE_ALLOWED_HOSTNAMES`, `TURNSTILE_SECRET_KEY`);
+  `GET /api/auth/turnstile` → `{enabled:true, verified:false}` unauthenticated.
 - Client-secret rotation after chat sharing remains recommended (owner action).
