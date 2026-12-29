@@ -1,0 +1,86 @@
+{
+  "generated": "2026-12-29",
+  "branch": "logging-infra",
+  "base_main": "21332fd",
+  "merged_main": "a155ee2",
+  "root_causes": [
+    "CWD-relative jsondb/logging_config.json: Altare CWD has no jsondb/ dir, every config save failed FileNotFoundError; channels created but routing never persisted (lost on restart) and dashboard PATCH returned 500",
+    "Re-running log create wiped ignore lists",
+    "Delivery failures only logged to console: no record, no retry, no dashboard visibility"
+  ],
+  "files_changed": [
+    "bot/cogs/commands/logging.py",
+    "bot/utils/main_logger.py",
+    "bot/api/routes/guilds.py",
+    "bot/api/schemas.py",
+    "bot/tests/test_logging_delivery.py",
+    "dashboard/app/dashboard/guild/[guildId]/logging/page.tsx",
+    "dashboard/components/dashboard/logging-form.tsx",
+    "dashboard/lib/api-core.ts",
+    "dashboard/types/api.ts"
+  ],
+  "categories": {
+    "message_events": {"channel": "message-logs", "events": ["message_edit", "message_delete", "bulk_message_delete"]},
+    "join_leave_events": {"channel": "member-logs", "events": ["member_join", "member_remove", "boost_started", "boost_lost", "avatar_changed", "username_changed"]},
+    "member_moderation": {"channel": "mod-logs", "events": ["member_ban", "member_unban", "member_role_changes", "nickname_changed", "timeout_changed"]},
+    "voice_events": {"channel": "voice-logs", "events": ["voice_join", "voice_leave", "voice_move", "server_mute", "server_deafen", "streaming", "camera"]},
+    "channel_events": {"channel": "channel-logs", "events": ["channel_create", "channel_delete", "channel_update", "thread_create", "thread_delete", "thread_update"]},
+    "role_events": {"channel": "role-logs", "events": ["role_create", "role_delete", "role_update"]},
+    "emoji_events": {"channel": "server-logs", "events": ["emoji_create", "emoji_update", "emoji_delete", "sticker_update"]},
+    "reaction_events": {"channel": "message-logs", "events": ["reaction_add", "reaction_remove"]},
+    "system_events": {"channel": "server-logs", "events": ["guild_update", "invite_create", "invite_delete", "scheduled_event_create", "scheduled_event_update", "scheduled_event_delete"]}
+  },
+  "delivery": {
+    "queue": "asyncio.Queue(maxsize=500), single worker, listeners enqueue only",
+    "dedupe": "event_key set, bounded 2000 keys",
+    "retry": "max 3 attempts, HTTP 429/5xx only, backoff capped 10s; 403/404 recorded once",
+    "records": "per-guild/category/day JSON files under bot/logs, capped 1000 entries, fields include status/error_category/retry_count/message_id/test",
+    "privacy": "message_content_mode full|metadata per guild"
+  },
+  "api_endpoints": [
+    "GET /guilds/{id}/logging",
+    "PATCH /guilds/{id}/logging",
+    "GET /guilds/{id}/logging/status",
+    "POST /guilds/{id}/logging/test",
+    "POST /guilds/{id}/logging/create-channels"
+  ],
+  "dashboard_controls": ["per-category enable/channel/test", "create/repair channels", "test all categories", "refresh status", "content privacy mode", "problems banner"],
+  "tests": {
+    "command": "python -m unittest discover -s tests",
+    "result": "Ran 17 tests, OK (9 new logging delivery tests)",
+    "dashboard_build": "pnpm build success",
+    "py_compile": "changed bot files OK"
+  },
+  "live_evidence": {
+    "guild": "1548953392192167984 (ZEINX !! DEV)",
+    "log_create": "success; /bot/jsondb/logging_config.json 1.6 KiB modified 2026-12-29 11:52:11, all 9 categories enabled",
+    "message_edited": "delivered to #message-logs with before/after/channel/user/jump link",
+    "message_deleted": "delivered to #message-logs with content/channel/user/IDs",
+    "channel_created": "delivered to #channel-logs (test channel #nylia-log-test, removed after test)",
+    "channel_deleted": "delivered to #channel-logs with actor @CHERRY",
+    "voice_joined_left": "delivered to #voice-logs (Joined voice / Left voice, Join to Create)",
+    "not_live_triggered": ["ban/unban", "timeout", "nickname/avatar/username changes", "role create/delete", "bulk delete", "invite create/delete", "stickers", "threads", "scheduled events", "boost", "reactions", "guild update", "emoji events"]
+  },
+  "portal": {
+    "terms_of_service_url": "https://nylia-eta.vercel.app/terms",
+    "privacy_policy_url": "https://nylia-eta.vercel.app/privacy",
+    "previous_values": ["https://longcat.ai/", "https://longcat.ai/chat/"],
+    "verified": "saved in Developer Portal and re-read 2026-12-29"
+  },
+  "deployment": {
+    "altare": "deployed logging.py, main_logger.py, api/routes/guilds.py, api/schemas.py; restarted; Loaded & Online, 4 guilds, 912 commands",
+    "vercel": "deploys from main after merge (see git section)"
+  },
+  "git": {
+    "logging_commit": "449d21e feat(logging): fix config persistence ...",
+    "merge_main": "a155ee2 merged into logging-infra (clean ort merge)",
+    "branch": "logging-infra"
+  },
+  "remaining_items": [
+    "Snipe cog fails to load: local slash tree exceeds Discord 100 top-level limit (pre-existing, prefix works)",
+    "Live-trigger tests pending config: honeypot, role guard, nickname protection, bump reminder",
+    "Altare stray files manual cleanup: root __init__.py, altare-code-update-20f63cc.zip, codefix.zip",
+    "Rotate Discord client secret in Developer Portal (owner action)",
+    "Dashboard logging page live click-through after Vercel deploy of this branch"
+  ]
+}
