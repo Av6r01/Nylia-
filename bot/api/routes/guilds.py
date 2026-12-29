@@ -1185,6 +1185,17 @@ async def patch_guild_customroles(guild_id: int, data: CustomRoleUpdate):
         await db.commit()
     return {"status": "success"}
 
+def _logging_config_path():
+    """Absolute path to the logging cog's JSON config (bot/jsondb/...).
+
+    The cog previously used a CWD-relative path that never resolved on
+    Altare; both sides must anchor at the bot/ directory.
+    """
+    from pathlib import Path as _P
+
+    return str(_P(__file__).resolve().parents[2] / "jsondb" / "logging_config.json")
+
+
 @router.get("/{guild_id}/logging", response_model=LoggingConfig, summary="Get Logging config", description="Retrieves the event logging configuration and designated log channels.")
 async def get_guild_logging(guild_id: int, bot: "nylia" = Depends(get_bot)):
     """
@@ -1199,7 +1210,7 @@ async def get_guild_logging(guild_id: int, bot: "nylia" = Depends(get_bot)):
         # Try reading from file as fallback
         import json
         import os
-        config_file = "jsondb/logging_config.json"
+        config_file = _logging_config_path()
         if os.path.exists(config_file):
             try:
                 with open(config_file, "r") as f:
@@ -1216,7 +1227,8 @@ async def get_guild_logging(guild_id: int, bot: "nylia" = Depends(get_bot)):
             ignore_channels=[],
             ignore_roles=[],
             ignore_users=[],
-            auto_delete_duration=None
+            auto_delete_duration=None,
+            message_content_mode="full",
         )
 
     return LoggingConfig(
@@ -1226,7 +1238,8 @@ async def get_guild_logging(guild_id: int, bot: "nylia" = Depends(get_bot)):
         ignore_channels=config.get("ignore_channels", []),
         ignore_roles=config.get("ignore_roles", []),
         ignore_users=config.get("ignore_users", []),
-        auto_delete_duration=config.get("auto_delete_duration")
+        auto_delete_duration=config.get("auto_delete_duration"),
+        message_content_mode=config.get("message_content_mode", "full"),
     )
 
 @router.patch("/{guild_id}/logging", summary="Update Logging config", description="Updates which Discord events are logged and where they are posted.")
@@ -1256,10 +1269,113 @@ async def patch_guild_logging(guild_id: int, data: LoggingUpdate, bot: "nylia" =
         current_config.get("ignore_channels", []),
         current_config.get("ignore_roles", []),
         current_config.get("ignore_users", []),
-        current_config.get("auto_delete_duration")
+        current_config.get("auto_delete_duration"),
+        data.message_content_mode or current_config.get("message_content_mode", "full"),
     )
-    
+
     return {"status": "success", "guild_id": guild_id}
+
+
+class LoggingTestRequest(BaseModel):
+    category: Optional[str] = None
+
+
+@router.get("/{guild_id}/logging/status", summary="Logging delivery health (real channel/permission/delivery state)")
+async def get_guild_logging_status(guild_id: int, bot: "nylia" = Depends(get_bot)):
+    """Per-category health derived from live bot state — never fabricated."""
+    cog = bot.get_cog("Logging")
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found or bot has no access.")
+    config = {}
+    if cog:
+        config = cog.config_cache.get(guild_id, {}) or {}
+    categories = {}
+    problems = []
+    log_channels = config.get("log_channels", {}) or {}
+    log_enabled = config.get("log_enabled", {}) or {}
+    last_delivery = getattr(cog, "_last_delivery", {}) if cog else {}
+    stats_map = getattr(cog, "_delivery_stats", {}) if cog else {}
+    for category in sorted(set(list(log_channels) + list(log_enabled))):
+        channel_id = log_channels.get(category)
+        channel = guild.get_channel(channel_id) if channel_id else None
+        perms = channel.permissions_for(guild.me) if channel else None
+        entry = {
+            "enabled": bool(log_enabled.get(category, False)),
+            "channel_id": channel_id,
+            "channel_name": getattr(channel, "name", None),
+            "channel_exists": channel is not None,
+            "bot_can_send": bool(perms and perms.send_messages),
+            "bot_can_embed": bool(perms and perms.embed_links),
+            "bot_can_view": bool(perms and perms.view_channel),
+            "last_delivery": last_delivery.get((guild_id, category)),
+            "stats": stats_map.get((guild_id, category), {"delivered": 0, "failed": 0, "skipped": 0, "retries": 0}),
+        }
+        categories[category] = entry
+        if entry["enabled"] and not channel_id:
+            problems.append(f"{category}: enabled but no channel configured")
+        elif entry["enabled"] and not channel:
+            problems.append(f"{category}: configured channel {channel_id} not found")
+        elif entry["enabled"] and channel and not entry["bot_can_send"]:
+            problems.append(f"{category}: bot cannot send messages in #{channel.name}")
+    return {
+        "guild_id": guild_id,
+        "logging_available": cog is not None,
+        "message_content_mode": config.get("message_content_mode", "full"),
+        "categories": categories,
+        "problems": problems,
+        "active_categories": sum(1 for c in categories.values() if c["enabled"]),
+        "configured_channels": sum(1 for c in categories.values() if c["channel_id"]),
+        "problem_count": len(problems),
+    }
+
+
+@router.post("/{guild_id}/logging/test", summary="Send a real identifiable test log (delivery-verified)")
+async def post_guild_logging_test(guild_id: int, data: LoggingTestRequest, bot: "nylia" = Depends(get_bot)):
+    cog = bot.get_cog("Logging")
+    if not cog:
+        raise HTTPException(status_code=503, detail="Logging service is currently unavailable.")
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found or bot has no access.")
+    from cogs.commands.logging import LOG_CATEGORIES
+
+    targets = [data.category] if data.category else list(LOG_CATEGORIES)
+    results = []
+    for category in targets:
+        if category not in LOG_CATEGORIES:
+            results.append({"category": category, "status": "failed", "error_category": "unknown_category", "message_id": None})
+            continue
+        result = await cog.send_test_log(guild, category)
+        results.append({
+            "category": category,
+            "status": result.get("status"),
+            "error_category": result.get("error_category"),
+            "error": result.get("error"),
+            "message_id": result.get("message_id"),
+            "destination_channel_id": result.get("destination_channel_id"),
+        })
+    return {"guild_id": guild_id, "results": results}
+
+
+@router.post("/{guild_id}/logging/create-channels", summary="Create or repair the canonical log channels and persist routing")
+async def post_guild_logging_create_channels(guild_id: int, bot: "nylia" = Depends(get_bot)):
+    cog = bot.get_cog("Logging")
+    if not cog:
+        raise HTTPException(status_code=503, detail="Logging service is currently unavailable.")
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found or bot has no access.")
+    if not guild.me.guild_permissions.manage_channels:
+        raise HTTPException(status_code=403, detail="Bot lacks Manage Channels permission in this guild.")
+    category_obj, channels, _saved = await cog.ensure_log_channels(guild)
+    return {
+        "status": "success",
+        "guild_id": guild_id,
+        "category_id": category_obj.id,
+        "category_name": category_obj.name,
+        "channels": {name: ch.id for name, ch in channels.items()},
+    }
 
 @router.get("/{guild_id}/leveling/leaderboard", response_model=List[LeaderboardEntry], summary="Get leveling leaderboard", description="Returns top users by XP for a specific guild.")
 async def get_leveling_leaderboard(guild_id: int, bot: "nylia" = Depends(get_bot)):
@@ -1797,7 +1913,7 @@ async def get_guild_security(guild_id: int):
     # --- Logging (stored as JSON config, same source as the logging endpoints) ---
     logging_events: List[str] = []
     try:
-        config_file = "jsondb/logging_config.json"
+        config_file = _logging_config_path()
         if os.path.exists(config_file):
             with open(config_file, "r") as f:
                 data = json.load(f)

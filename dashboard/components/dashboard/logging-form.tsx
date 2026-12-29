@@ -16,7 +16,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react"; 
 import { 
   MessageSquare,
   UserPlus,
@@ -26,7 +26,13 @@ import {
   Hash,
   ChevronRight,
   BellRing,
-  Info
+  Info,
+  Smile,
+  Heart,
+  Globe,
+  FlaskConical,
+  FolderPlus,
+  RefreshCw
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
@@ -42,7 +48,10 @@ const LOG_CATEGORIES = [
   { id: "member_moderation", name: "Moderation Events", icon: ShieldAlert, description: "Log kicks, bans, and timeout updates." },
   { id: "voice_events", name: "Voice Events", icon: Mic, description: "Track members joining, leaving, or moving voice channels." },
   { id: "role_events", name: "Role Changes", icon: Settings, description: "Log role creation, deletion, and permission updates." },
-  { id: "channel_events", name: "Channel Changes", icon: Hash, description: "Track channel creation, deletion, and settings updates." },
+  { id: "channel_events", name: "Channel Changes", icon: Hash, description: "Track channel creation, deletion, threads, and scheduled events." },
+  { id: "emoji_events", name: "Emoji & Sticker Events", icon: Smile, description: "Track custom emoji and sticker creation, renames, and deletions." },
+  { id: "reaction_events", name: "Reaction Events", icon: Heart, description: "Log reaction additions and removals with jump links." },
+  { id: "system_events", name: "Server & Invite Events", icon: Globe, description: "Server settings changes, invites, boosts, and scheduled events." },
 ];
 
 interface LoggingFormProps {
@@ -54,6 +63,80 @@ interface LoggingFormProps {
 export function LoggingForm({ initialConfig, channels, guildId }: LoggingFormProps) {
   const [config, setConfig] = useState<LoggingConfig>(initialConfig);
   const [saving, setSaving] = useState(false);
+  const [statusData, setStatusData] = useState<any>(null);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  const refreshStatus = async () => {
+    try {
+      const s = await api.getLoggingStatus(guildId);
+      setStatusData(s);
+      return s;
+    } catch {
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    refreshStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guildId]);
+
+  const refreshConfigs = async () => {
+    try {
+      const fresh = await api.getLogging(guildId);
+      if (fresh) setConfig(fresh);
+    } catch {}
+    await refreshStatus();
+  };
+
+  const handleCreateChannels = async () => {
+    setBusyAction("create");
+    const promise = api.createLoggingChannels(guildId);
+    toast.promise(promise, {
+      loading: "Creating / repairing log channels...",
+      success: "Log channels ready — routing saved",
+      error: "Could not create log channels (check bot Manage Channels permission)",
+    });
+    try {
+      await promise;
+      await refreshConfigs();
+    } catch {} finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleTest = async (category?: string) => {
+    setBusyAction(category || "all");
+    try {
+      const res = await api.testLogging(guildId, category);
+      const results: any[] = res?.results || [];
+      const delivered = results.filter((r) => r.status === "delivered").length;
+      const failed = results.length - delivered;
+      if (failed === 0 && delivered > 0) {
+        toast.success(`Test log delivered to ${delivered} channel${delivered === 1 ? "" : "s"}`);
+      } else if (delivered > 0) {
+        toast.warning(`${delivered} delivered, ${failed} failed — see problems below`);
+      } else {
+        toast.error("Test log not delivered — see problems below");
+      }
+    } catch (err: any) {
+      toast.error("Test failed — logging service unavailable");
+    } finally {
+      setBusyAction(null);
+      await refreshStatus();
+    }
+  };
+
+  const handleContentMode = async (mode: string) => {
+    setConfig({ ...config, message_content_mode: mode });
+    try {
+      await api.updateLogging(guildId, { message_content_mode: mode });
+      toast.success(mode === "metadata" ? "Metadata-only mode on — message content is never stored" : "Full-content logging on (truncated)");
+    } catch {
+      toast.error("Failed to update privacy mode");
+      refreshConfigs();
+    }
+  };
 
   const handleToggle = async (categoryId: string, enabled: boolean) => {
     // Optimistic update
@@ -101,7 +184,26 @@ export function LoggingForm({ initialConfig, channels, guildId }: LoggingFormPro
     label: `#${c.name}`
   }));
 
+  const problems: string[] = statusData?.problems || [];
+
   return (
+    <div className="space-y-6">
+      {problems.length > 0 && (
+        <div className="bg-red-500/10 border border-red-500/30 rounded-[28px] p-6">
+          <h3 className="text-sm font-black text-red-300 uppercase tracking-widest mb-2">Delivery problems</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            {problems.map((p) => (
+              <li key={p} className="text-xs text-red-200/90 font-medium">{p}</li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-red-200/60 mt-3">Use “Create / Repair Channels” below, fix the channel, then run a test log.</p>
+        </div>
+      )}
+      {statusData && problems.length === 0 && (
+        <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-[28px] px-6 py-4 text-xs text-emerald-200 font-medium">
+          {statusData.active_categories} active categories · {statusData.configured_channels} channels configured · no delivery problems detected
+        </div>
+      )}
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
       <div className="lg:col-span-3 space-y-4">
          {LOG_CATEGORIES.map((cat) => (
@@ -144,6 +246,9 @@ export function LoggingForm({ initialConfig, channels, guildId }: LoggingFormPro
                           checked={!!config.log_enabled[cat.id]} 
                           onCheckedChange={(val) => handleToggle(cat.id, val)}
                         />
+                        <Button variant="ghost" size="sm" onClick={() => handleTest(cat.id)} disabled={busyAction !== null} className="gap-1 text-[10px] font-black uppercase text-slate-400 hover:text-primary px-2">
+                           <FlaskConical className="h-3 w-3" /> Test
+                        </Button>
                      </div>
                   </div>
                </div>
@@ -165,13 +270,28 @@ export function LoggingForm({ initialConfig, channels, guildId }: LoggingFormPro
                   <p className="text-[10px] uppercase font-bold text-slate-500">Intelligent Routing</p>
                   <p className="text-xs text-slate-300 leading-relaxed font-medium">Assign specific channels to different event types for better organization.</p>
                </div>
-               <div className="p-4 bg-black/20 rounded-2xl border border-white/5 space-y-2">
-                  <p className="text-[10px] uppercase font-bold text-slate-500">Webhooks</p>
-                  <p className="text-xs text-slate-300 leading-relaxed font-medium">Coming soon: Export audit logs to external webhooks and elastic systems.</p>
+               <div className="p-4 bg-black/20 rounded-2xl border border-white/5 space-y-3">
+                  <p className="text-[10px] uppercase font-bold text-slate-500">Message Content Privacy</p>
+                  <Select
+                    value={config.message_content_mode || "full"}
+                    onValueChange={(val) => handleContentMode(val)}
+                    options={[
+                      { value: "full", label: "Full content (truncated)" },
+                      { value: "metadata", label: "Metadata only — hide content" },
+                    ]}
+                    className="bg-black/20 border-slate-800 rounded-xl"
+                  />
+                  <p className="text-[11px] text-slate-400 font-medium">Metadata-only never stores or displays message text in logs.</p>
                </div>
             </div>
-            <Button variant="secondary" className="w-full mt-8 py-6 rounded-[24px] font-black uppercase tracking-tighter text-xs">
-               Save Global Config
+            <Button variant="secondary" onClick={handleCreateChannels} disabled={busyAction !== null} className="w-full mt-8 py-6 rounded-[24px] font-black uppercase tracking-tighter text-xs gap-2">
+               <FolderPlus className="h-4 w-4" /> Create / Repair Channels
+            </Button>
+            <Button variant="outline" onClick={() => handleTest()} disabled={busyAction !== null} className="w-full mt-3 py-6 rounded-[24px] font-black uppercase tracking-tighter text-xs gap-2 border-slate-700">
+               <FlaskConical className="h-4 w-4" /> Test All Categories
+            </Button>
+            <Button variant="ghost" onClick={refreshConfigs} className="w-full mt-2 py-4 rounded-[24px] font-black uppercase tracking-tighter text-[11px] gap-2 text-slate-400">
+               <RefreshCw className="h-3.5 w-3.5" /> Refresh Status
             </Button>
          </section>
 
@@ -195,6 +315,7 @@ export function LoggingForm({ initialConfig, channels, guildId }: LoggingFormPro
            </p>
          </div>
       </div>
+    </div>
     </div>
   );
 }

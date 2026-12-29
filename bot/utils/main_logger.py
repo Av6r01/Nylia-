@@ -124,22 +124,44 @@ async def setup_log_channels_in_guild(
 
     created_channels: Dict[str, discord.TextChannel] = {}
 
+    desired_overwrites = {
+        guild.default_role: discord.PermissionOverwrite(view_channel=False),
+        guild.me: discord.PermissionOverwrite(
+            view_channel=True,
+            send_messages=True,
+            embed_links=True,
+            attach_files=True,
+        ),
+    }
+
     for ch_name, topic in CANONICAL_LOG_CHANNELS:
-        ch = discord.utils.get(category.text_channels, name=ch_name)
+        # Reuse by name anywhere in the guild (not only inside the
+        # category) so a moved/renamed-category channel is repaired
+        # instead of duplicated on every "create/repair" run.
+        ch = discord.utils.get(guild.text_channels, name=ch_name)
         if not ch:
             ch = await category.create_text_channel(
                 name=ch_name,
                 topic=topic,
-                overwrites={
-                    guild.default_role: discord.PermissionOverwrite(view_channel=False),
-                    guild.me: discord.PermissionOverwrite(
-                        view_channel=True,
-                        send_messages=True,
-                        embed_links=True,
-                        attach_files=True,
-                    ),
-                },
+                overwrites=desired_overwrites,
             )
+        else:
+            # Repair: move into the log category and restore bot access
+            # overwrites if permissions were changed since creation.
+            try:
+                if ch.category_id != category.id:
+                    await ch.edit(category=category)
+            except Exception as e:
+                logger.warning(f"Could not move log channel {ch_name} into category: {e}")
+            try:
+                perms = ch.permissions_for(guild.me)
+                if not (perms.view_channel and perms.send_messages and perms.embed_links):
+                    overwrites = dict(ch.overwrites)
+                    overwrites[guild.me] = desired_overwrites[guild.me]
+                    overwrites[guild.default_role] = desired_overwrites[guild.default_role]
+                    await ch.edit(overwrites=overwrites)
+            except Exception as e:
+                logger.warning(f"Could not repair overwrites on log channel {ch_name}: {e}")
         created_channels[ch_name] = ch
 
     return category, created_channels

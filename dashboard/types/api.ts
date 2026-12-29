@@ -231,6 +231,7 @@ export interface LoggingConfig {
   ignore_roles: number[];
   ignore_users: number[];
   auto_delete_duration: number | null;
+  message_content_mode?: string;
 }
 
 // Update Request Types

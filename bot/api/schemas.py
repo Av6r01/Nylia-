@@ -129,6 +129,7 @@ class LoggingConfig(BaseModel):
     ignore_roles: List[int]
     ignore_users: List[int]
     auto_delete_duration: Optional[int]
+    message_content_mode: str = "full"
 
 class WelcomeEmbedData(BaseModel):
     message: Optional[str] = None
@@ -491,6 +492,7 @@ class LevelingUpdate(BaseModel):
 class LoggingUpdate(BaseModel):
     log_enabled: Optional[Dict[str, bool]] = None
     log_channels: Optional[Dict[str, int]] = None
+    message_content_mode: Optional[str] = None
 
 class LeaderboardEntry(BaseModel):
     user_id: str

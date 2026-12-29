@@ -88,9 +88,15 @@ LOG_CATEGORIES = [
 
 
 
-CONFIG_FILE = "jsondb/logging_config.json"
+# Absolute paths anchored at the bot/ directory. The previous CWD-relative
+# "jsondb/logging_config.json" silently failed on Altare (process CWD is the
+# container root, where no jsondb/ directory exists) — channels were created
+# but the config was never persisted, so no logs were ever delivered after
+# restart (and dashboard PATCHes returned 500).
+_BOT_DIR = Path(__file__).resolve().parents[2]
+CONFIG_FILE = str(_BOT_DIR / "jsondb" / "logging_config.json")
 
-LOGS_DIR = "logs"
+LOGS_DIR = str(_BOT_DIR / "logs")
 
 MAX_AUDIT_CACHE_SIZE = 1000
 
@@ -394,7 +400,8 @@ class CV2EmbedAdapter(CV2):
 
     def add_field(self, name, value, inline=False, **kwargs):
 
-        self._fields.append((name, value))
+        # Truncate to stay safely inside Discord Components-V2 text limits.
+        self._fields.append((str(name)[:200], str(value)[:1800]))
 
         self._rebuild()
 
@@ -2260,7 +2267,14 @@ class Logging(commands.Cog):
 
         self.log_queue: Dict[int, List[Dict]] = {}
 
-
+        # Bounded async delivery pipeline (Phase 6): listeners enqueue,
+        # a single worker delivers so bursts cannot block event handlers
+        # or grow memory without bound. Dedupe by event_key when provided.
+        self._delivery_queue: "asyncio.Queue[Dict[str, Any]]" = asyncio.Queue(maxsize=500)
+        self._delivery_worker_task = None
+        self._seen_event_keys: Dict[str, float] = {}
+        self._last_delivery: Dict[Tuple[int, str], Dict[str, Any]] = {}
+        self._delivery_stats: Dict[Tuple[int, str], Dict[str, int]] = {}
 
         asyncio.create_task(self._load_config())
 
@@ -2424,6 +2438,10 @@ class Logging(commands.Cog):
 
                 temp_file = f"{CONFIG_FILE}.tmp"
 
+                await asyncio.to_thread(
+                    lambda: Path(CONFIG_FILE).parent.mkdir(parents=True, exist_ok=True)
+                )
+
                 async with aiofiles.open(temp_file, "w", encoding="utf-8") as f:
 
                     await f.write(content)
@@ -2461,6 +2479,10 @@ class Logging(commands.Cog):
         try:
 
             date_str = datetime.utcnow().strftime("%Y-%m-%d")
+
+            await asyncio.to_thread(
+                lambda: Path(LOGS_DIR).mkdir(parents=True, exist_ok=True)
+            )
 
             log_file = Path(LOGS_DIR) / f"{guild_id}_{category}_{date_str}.json"
 
@@ -2586,6 +2608,8 @@ class Logging(commands.Cog):
 
         auto_delete_duration: Optional[int] = None,
 
+        message_content_mode: Optional[str] = None,
+
     ):
 
         """Save logging configuration with validation and error handling."""
@@ -2685,6 +2709,14 @@ class Logging(commands.Cog):
                 if isinstance(auto_delete_duration, int)
 
                 else None,
+
+                # "full" = truncated content in logs (previous behaviour);
+                # "metadata" = never store/display message content.
+                "message_content_mode": (
+                    message_content_mode
+                    if message_content_mode in ("full", "metadata")
+                    else "full"
+                ),
 
                 "last_updated": datetime.utcnow().isoformat(),
 
@@ -2788,189 +2820,306 @@ class Logging(commands.Cog):
 
 
 
-    async def _send_log(
+    async def _message_content(self, guild_id: int, content) -> str:
+        """Message content honoring the guild privacy mode (full|metadata)."""
+        if not content:
+            return "No content"
+        try:
+            config = await self._get_log_config(guild_id)
+            if config and config.get("message_content_mode") == "metadata":
+                return "[Message content hidden \u2014 metadata only]"
+        except Exception:
+            pass
+        return str(content)[:1000]
 
+    def _record_delivery(self, guild_id, category, result):
+        key = (guild_id, category)
+        self._last_delivery[key] = result
+        stats = self._delivery_stats.setdefault(
+            key, {"delivered": 0, "failed": 0, "skipped": 0, "retries": 0}
+        )
+        status = result.get("status", "failed")
+        if status in stats:
+            stats[status] += 1
+        stats["retries"] += int(result.get("retry_count") or 0)
+        # Bounded dedupe memory.
+        if len(self._seen_event_keys) > 2000:
+            for old in list(self._seen_event_keys)[:500]:
+                del self._seen_event_keys[old]
+
+    async def _record_failed_delivery(self, guild, category, channel_id, author_id, error_class, error, retry_count=0, is_test=False):
+        result = {
+            "timestamp": datetime.utcnow().isoformat(),
+            "category": category,
+            "guild_id": guild.id if guild else None,
+            "channel_id": channel_id,
+            "author_id": author_id,
+            "status": "failed",
+            "delivery_status": "failed",
+            "destination_channel_id": channel_id,
+            "error_category": error_class,
+            "error": str(error)[:300],
+            "retry_count": retry_count,
+            "message_id": None,
+            "test": bool(is_test),
+            "embed_data": {"title": "Log delivery failed", "description": str(error)[:300]},
+        }
+        self._record_delivery(guild.id if guild else 0, category, result)
+        try:
+            await self._save_log_entry(guild.id, category, result)
+        except Exception as rec_err:
+            logger.error(f"Failed to record failed delivery for guild {getattr(guild, 'id', None)}: {rec_err}")
+        return result
+
+    async def _deliver_log(
         self,
-
         guild: discord.Guild,
-
         category: str,
-
-        embed: discord.Embed,
-
+        embed,
         channel_id: Optional[int] = None,
-
         author_id: Optional[int] = None,
+        *,
+        event_key: Optional[str] = None,
+        is_test: bool = False,
+    ) -> Dict[str, Any]:
+        """Deliver one log embed now (used by the queue worker and tests).
 
-    ):
-
-        """Send log embed with comprehensive filtering and error handling."""
-
-        # Forward to Global Main Server if configured by Bot Owner
-
+        Returns a result dict and never raises for Discord/API failures.
+        """
+        log_channel_id = None
         try:
+            try:
+                from utils.main_logger import forward_to_main_server
 
-            from utils.main_logger import forward_to_main_server
-
-            await forward_to_main_server(self.bot, guild, category, embed)
-
-        except Exception as _fwd_err:
-
-            logger.debug(f"Main server forward pass: {_fwd_err}")
-
-
-
-        try:
+                await forward_to_main_server(self.bot, guild, category, embed)
+            except Exception as _fwd_err:
+                logger.debug(f"Main server forward pass: {_fwd_err}")
 
             config = await self._get_log_config(guild.id)
-
             if not config or not config.get("log_enabled", {}).get(category, False):
-
-                return
-
-
+                result = {
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "category": category,
+                    "guild_id": guild.id,
+                    "channel_id": channel_id,
+                    "author_id": author_id,
+                    "status": "skipped",
+                    "delivery_status": "skipped",
+                    "destination_channel_id": (config or {}).get("log_channels", {}).get(category),
+                    "error_category": "category_disabled" if config else "no_config",
+                    "error": None,
+                    "retry_count": 0,
+                    "message_id": None,
+                    "test": bool(is_test),
+                }
+                self._record_delivery(guild.id, category, result)
+                return result
 
             log_channel_id = config.get("log_channels", {}).get(category)
-
             if not log_channel_id:
+                return await self._record_failed_delivery(
+                    guild, category, None, author_id, "channel_not_configured",
+                    f"No log channel configured for category {category}", is_test=is_test)
 
-                return
-
-
-
-            channel = guild.get_channel(log_channel_id)
-
+            channel = guild.get_channel(log_channel_id) or self.bot.get_channel(log_channel_id)
             if not channel:
+                return await self._record_failed_delivery(
+                    guild, category, log_channel_id, author_id, "channel_missing",
+                    f"Log channel {log_channel_id} not found in guild {guild.id}", is_test=is_test)
 
-                logger.warning(
-
-                    f"Log channel {log_channel_id} not found in guild {guild.id}"
-
-                )
-
-                return
-
-
-
-            if not channel.permissions_for(guild.me).send_messages:
-
-                logger.warning(
-
-                    f"No permission to send messages in log channel {log_channel_id}"
-
-                )
-
-                return
-
-
+            perms = channel.permissions_for(guild.me)
+            if not perms.send_messages:
+                return await self._record_failed_delivery(
+                    guild, category, log_channel_id, author_id, "missing_send_messages",
+                    f"No permission to send messages in log channel {log_channel_id}", is_test=is_test)
 
             ignore_channels = config.get("ignore_channels", [])
-
             ignore_roles = config.get("ignore_roles", [])
-
             ignore_users = config.get("ignore_users", [])
-
             auto_delete_duration = config.get("auto_delete_duration")
 
-
-
             if author_id and author_id in ignore_users:
-
-                return
-
-
-
+                result = {"timestamp": datetime.utcnow().isoformat(), "category": category, "guild_id": guild.id,
+                          "channel_id": channel_id, "author_id": author_id, "status": "skipped",
+                          "delivery_status": "skipped", "destination_channel_id": log_channel_id,
+                          "error_category": "ignored_user", "error": None, "retry_count": 0, "message_id": None, "test": bool(is_test)}
+                self._record_delivery(guild.id, category, result)
+                return result
             if author_id:
-
                 member = guild.get_member(author_id)
-
                 if member and any(role.id in ignore_roles for role in member.roles):
-
-                    return
-
-
-
+                    result = {"timestamp": datetime.utcnow().isoformat(), "category": category, "guild_id": guild.id,
+                              "channel_id": channel_id, "author_id": author_id, "status": "skipped",
+                              "delivery_status": "skipped", "destination_channel_id": log_channel_id,
+                              "error_category": "ignored_role", "error": None, "retry_count": 0, "message_id": None, "test": bool(is_test)}
+                    self._record_delivery(guild.id, category, result)
+                    return result
             if channel_id and channel_id in ignore_channels:
+                result = {"timestamp": datetime.utcnow().isoformat(), "category": category, "guild_id": guild.id,
+                          "channel_id": channel_id, "author_id": author_id, "status": "skipped",
+                          "delivery_status": "skipped", "destination_channel_id": log_channel_id,
+                          "error_category": "ignored_channel", "error": None, "retry_count": 0, "message_id": None, "test": bool(is_test)}
+                self._record_delivery(guild.id, category, result)
+                return result
 
-                return
+            try:
+                embed.color = 0xFF0000
+            except Exception:
+                pass
 
+            delete_after = auto_delete_duration if auto_delete_duration and auto_delete_duration > 0 else None
 
-
-            embed.color = 0xFF0000
-
-
-
-            delete_after = (
-
-                auto_delete_duration
-
-                if auto_delete_duration and auto_delete_duration > 0
-
-                else None
-
-            )
-
-            message = await channel.send(
-
-                view=embed, delete_after=delete_after, allowed_mentions=None
-
-            )
-
-
+            attempts = 0
+            while True:
+                attempts += 1
+                try:
+                    message = await channel.send(view=embed, delete_after=delete_after, allowed_mentions=None)
+                    break
+                except discord.Forbidden as e:
+                    return await self._record_failed_delivery(
+                        guild, category, log_channel_id, author_id, "forbidden", e, retry_count=attempts - 1, is_test=is_test)
+                except discord.NotFound as e:
+                    return await self._record_failed_delivery(
+                        guild, category, log_channel_id, author_id, "channel_missing", e, retry_count=attempts - 1, is_test=is_test)
+                except discord.HTTPException as e:
+                    status = getattr(e, "status", 0) or 0
+                    retryable = status == 429 or status >= 500
+                    if retryable and attempts < 3:
+                        wait = min(float(getattr(e, "retry_after", 0) or 0), 10.0) or float(attempts)
+                        await asyncio.sleep(wait)
+                        continue
+                    return await self._record_failed_delivery(
+                        guild, category, log_channel_id, author_id, f"http_{status or 'error'}", e, retry_count=attempts - 1, is_test=is_test)
 
             log_data = {
-
                 "timestamp": datetime.utcnow().isoformat(),
-
                 "category": category,
-
                 "guild_id": guild.id,
-
                 "channel_id": channel_id,
-
                 "author_id": author_id,
-
-                "embed_data": getattr(
-
-                    embed,
-
-                    "to_dict",
-
-                    lambda: {"title": "Log", "description": "CV2 Container"},
-
-                )(),
-
+                "status": "delivered",
+                "delivery_status": "delivered",
+                "destination_channel_id": log_channel_id,
+                "event_type": category,
+                "event_key": event_key,
+                "error_category": None,
+                "error": None,
+                "retry_count": attempts - 1,
+                "test": bool(is_test),
+                "embed_data": getattr(embed, "to_dict", lambda: {"title": "Log", "description": "CV2 Container"})(),
                 "message_id": message.id,
-
             }
-
-            await self._save_log_entry(guild.id, category, log_data)
-
-
-
-            logger.debug(
-
-                f"Sent {category} log to channel {log_channel_id} in guild {guild.id}"
-
-            )
-
-        except discord.Forbidden:
-
-            logger.error(f"Missing permissions to send log to channel {log_channel_id}")
-
-        except discord.HTTPException as e:
-
-            logger.error(f"HTTP error sending log: {e}")
-
+            self._record_delivery(guild.id, category, log_data)
+            try:
+                await self._save_log_entry(guild.id, category, log_data)
+            except Exception as rec_err:
+                logger.error(f"Delivered log but failed to persist record: {rec_err}")
+            logger.debug(f"Sent {category} log to channel {log_channel_id} in guild {guild.id}")
+            return log_data
         except Exception as e:
+            logger.error(f"Failed to send {category} log to channel {log_channel_id}: {e}")
+            try:
+                return await self._record_failed_delivery(
+                    guild, category, log_channel_id, author_id, "unexpected", e, is_test=is_test)
+            except Exception:
+                return {"status": "failed", "error_category": "unexpected", "error": str(e)[:300], "message_id": None}
 
-            logger.error(
+    def _ensure_delivery_worker(self):
+        if self._delivery_worker_task is None or self._delivery_worker_task.done():
+            self._delivery_worker_task = asyncio.create_task(self._delivery_worker())
 
-                f"Failed to send {category} log to channel {log_channel_id}: {e}"
+    async def _delivery_worker(self):
+        while True:
+            try:
+                job = await self._delivery_queue.get()
+                try:
+                    await self._deliver_log(
+                        job["guild"], job["category"], job["embed"],
+                        job.get("channel_id"), job.get("author_id"),
+                        event_key=job.get("event_key"), is_test=job.get("is_test", False))
+                finally:
+                    self._delivery_queue.task_done()
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                logger.error(f"Logging delivery worker error: {e}")
 
-            )
+    async def _send_log(
+        self,
+        guild: discord.Guild,
+        category: str,
+        embed,
+        channel_id: Optional[int] = None,
+        author_id: Optional[int] = None,
+        *,
+        event_key: Optional[str] = None,
+        is_test: bool = False,
+    ):
+        """Enqueue a log for delivery (bounded, deduped by event_key)."""
+        if event_key:
+            if event_key in self._seen_event_keys:
+                return {"status": "skipped", "error_category": "duplicate", "message_id": None}
+            self._seen_event_keys[event_key] = time.time()
+        self._ensure_delivery_worker()
+        job = {"guild": guild, "category": category, "embed": embed,
+               "channel_id": channel_id, "author_id": author_id,
+               "event_key": event_key, "is_test": is_test}
+        try:
+            self._delivery_queue.put_nowait(job)
+            return {"status": "queued", "message_id": None}
+        except asyncio.QueueFull:
+            logger.warning(f"Logging queue full; dropping {category} log for guild {guild.id}")
+            result = await self._record_failed_delivery(
+                guild, category, channel_id, author_id, "queue_full", "Delivery queue full (500)", is_test=is_test)
+            return result
 
+    async def send_test_log(self, guild: discord.Guild, category: str) -> Dict[str, Any]:
+        """Send an identifiable test log immediately (bypasses the queue)."""
+        embed = self._create_modern_embed(f"[TEST] Logging delivery test — {category}")
+        embed.add_field(name="Guild", value=f"{guild.name} (`{guild.id}`)", inline=True)
+        embed.add_field(name="Category", value=category, inline=True)
+        embed.add_field(name="Note", value="This is a Nylia logging test message. It is not a real server event.", inline=False)
+        embed.set_footer(text=f"Guild ID: {guild.id}")
+        return await self._deliver_log(guild, category, embed, None, None, event_key=f"test:{guild.id}:{category}:{time.time()}", is_test=True)
 
+    async def ensure_log_channels(self, guild: discord.Guild):
+        """Create/reuse the canonical log channels and persist the mapping.
+
+        Existing ignore lists and content-privacy mode are preserved.
+        Returns (category, channels_by_name, saved_config).
+        """
+        from utils.main_logger import setup_log_channels_in_guild
+        from utils.config import BRAND_NAME
+
+        category_obj, channels = await setup_log_channels_in_guild(guild, f"{BRAND_NAME} Logs")
+        log_channels = {
+            "join_leave_events": channels["member-logs"].id,
+            "member_moderation": channels["mod-logs"].id,
+            "message_events": channels["message-logs"].id,
+            "reaction_events": channels["message-logs"].id,
+            "voice_events": channels["voice-logs"].id,
+            "channel_events": channels["channel-logs"].id,
+            "role_events": channels["role-logs"].id,
+            "system_events": channels["server-logs"].id,
+            "emoji_events": channels["server-logs"].id,
+        }
+        existing = await self._get_log_config(guild.id) or {}
+        await self._save_log_config(
+            guild_id=guild.id,
+            log_channels=log_channels,
+            log_enabled={cat: True for cat in LOG_CATEGORIES},
+            ignore_channels=existing.get("ignore_channels", []),
+            ignore_roles=existing.get("ignore_roles", []),
+            ignore_users=existing.get("ignore_users", []),
+            auto_delete_duration=existing.get("auto_delete_duration"),
+            message_content_mode=existing.get("message_content_mode", "full"),
+        )
+        return category_obj, channels, self.config_cache.get(guild.id, {})
+
+    async def cog_unload(self):
+        for task in (getattr(self, "_delivery_worker_task", None),):
+            if task and not task.done():
+                task.cancel()
 
     def _create_modern_embed(
 
@@ -3246,57 +3395,12 @@ class Logging(commands.Cog):
 
         try:
 
-            from utils.main_logger import setup_log_channels_in_guild, CATEGORY_TO_CHANNEL
-
             from utils.config import BRAND_NAME
 
-            
-
-            category, channels = await setup_log_channels_in_guild(ctx.guild, f"{BRAND_NAME} Logs")
-
-            
-
-            log_channels = {
-
-                "join_leave_events": channels["member-logs"].id,
-
-                "member_moderation": channels["mod-logs"].id,
-
-                "message_events": channels["message-logs"].id,
-
-                "reaction_events": channels["message-logs"].id,
-
-                "voice_events": channels["voice-logs"].id,
-
-                "channel_events": channels["channel-logs"].id,
-
-                "role_events": channels["role-logs"].id,
-
-                "system_events": channels["server-logs"].id,
-
-                "emoji_events": channels["server-logs"].id,
-
-            }
-
-            log_enabled = {cat: True for cat in LOG_CATEGORIES}
-
-            
-
-            await self._save_log_config(
-
-                guild_id=ctx.guild.id,
-
-                log_channels=log_channels,
-
-                log_enabled=log_enabled,
-
-                ignore_channels=[],
-
-                ignore_roles=[],
-
-                ignore_users=[]
-
-            )
+            # Shared with the dashboard API (POST /logging/create-channels):
+            # creates or reuses channels and persists the mapping without
+            # wiping existing ignore lists / privacy mode.
+            category, channels, _saved = await self.ensure_log_channels(ctx.guild)
 
             
 
@@ -4824,9 +4928,9 @@ class Logging(commands.Cog):
 
 
 
-            before_content = before.content[:1000] if before.content else "No content"
+            before_content = await self._message_content(before.guild.id, before.content)
 
-            after_content = after.content[:1000] if after.content else "No content"
+            after_content = await self._message_content(after.guild.id, after.content)
 
 
 
@@ -4872,6 +4976,8 @@ class Logging(commands.Cog):
 
                 before.author.id,
 
+                event_key=f"msg-edit:{before.id}:{after.edited_at}",
+
             )
 
         except Exception as e:
@@ -4906,7 +5012,7 @@ class Logging(commands.Cog):
 
 
 
-            content = message.content[:1000] if message.content else "No content"
+            content = await self._message_content(message.guild.id, message.content)
 
             embed.add_field(name="Content", value=f"```{content}```", inline=False)
 
@@ -4947,6 +5053,8 @@ class Logging(commands.Cog):
                 message.channel.id,
 
                 message.author.id,
+
+                event_key=f"msg-del:{message.id}",
 
             )
 
@@ -5184,6 +5292,57 @@ class Logging(commands.Cog):
 
                 )
 
+            # --- Timeout changes (member_moderation) ---
+            if before.communication_disabled_until != after.communication_disabled_until:
+                embed = self._create_modern_embed("Member Timeout Updated")
+                embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
+                embed.add_field(name="User", value=after.mention, inline=True)
+                if after.communication_disabled_until is None:
+                    embed.add_field(name="Action", value="Timeout removed", inline=True)
+                else:
+                    embed.add_field(
+                        name="Timed out until",
+                        value=discord.utils.format_dt(after.communication_disabled_until, "R"),
+                        inline=True,
+                    )
+                # Actor only if reliably correlatable via audit log.
+                actor = None
+                try:
+                    entry = await self._get_audit_log(after.guild, discord.AuditLogAction.member_update, after.id)
+                    actor = entry.user if entry else None
+                except Exception:
+                    actor = None
+                embed.add_field(name="Actor", value=actor.mention if actor else "Unknown / Not verified", inline=True)
+                embed.set_footer(text=f"User ID: {after.id}")
+                await self._send_log(after.guild, "member_moderation", embed, None, after.id)
+
+            # --- Boost changes (join_leave_events lifecycle) ---
+            if (before.premium_since is None) != (after.premium_since is None):
+                embed = self._create_modern_embed(
+                    "Server Boost Started" if after.premium_since else "Server Boost Lost"
+                )
+                embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
+                embed.add_field(name="User", value=after.mention, inline=True)
+                embed.set_footer(text=f"User ID: {after.id}")
+                await self._send_log(after.guild, "join_leave_events", embed, None, after.id)
+
+            # --- Avatar / username changes (join_leave_events) ---
+            if before.avatar != after.avatar:
+                embed = self._create_modern_embed("Avatar Changed")
+                embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
+                embed.add_field(name="User", value=after.mention, inline=True)
+                embed.set_footer(text=f"User ID: {after.id}")
+                await self._send_log(after.guild, "join_leave_events", embed, None, after.id)
+
+            if before.name != after.name:
+                embed = self._create_modern_embed("Username Changed")
+                embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
+                embed.add_field(name="User", value=after.mention, inline=True)
+                embed.add_field(name="Before", value=str(before.name), inline=True)
+                embed.add_field(name="After", value=str(after.name), inline=True)
+                embed.set_footer(text=f"User ID: {after.id}")
+                await self._send_log(after.guild, "join_leave_events", embed, None, after.id)
+
         except Exception as e:
 
             logger.error(f"Error in on_member_update: {e}")
@@ -5326,6 +5485,32 @@ class Logging(commands.Cog):
 
             if before.channel == after.channel:
 
+                # Same channel: only log meaningful state changes (no spam
+                # for ordinary voice-state refreshes).
+                changes = []
+                if before.mute != after.mute:
+                    changes.append(f"Server {'muted' if after.mute else 'unmuted'}")
+                if before.deaf != after.deaf:
+                    changes.append(f"Server {'deafened' if after.deaf else 'undeafened'}")
+                if getattr(before, "streaming", None) != getattr(after, "streaming", None):
+                    changes.append("Started streaming" if getattr(after, "streaming", False) else "Stopped streaming")
+                if before.self_video != after.self_video:
+                    changes.append("Camera on" if after.self_video else "Camera off")
+                if before.self_mute != after.self_mute and not changes:
+                    changes.append(f"Self-mute {'on' if after.self_mute else 'off'}")
+                if before.self_deaf != after.self_deaf and not changes:
+                    changes.append(f"Self-deafen {'on' if after.self_deaf else 'off'}")
+
+                if not changes:
+                    return
+
+                embed = self._create_modern_embed("Voice State Changed")
+                embed.set_author(name=member.display_name, icon_url=member.display_avatar.url)
+                embed.add_field(name="User", value=member.mention, inline=True)
+                embed.add_field(name="Change", value=", ".join(changes), inline=False)
+                embed.add_field(name="Channel", value=after.channel.mention if after.channel else "None", inline=True)
+                embed.set_footer(text=f"User ID: {member.id}")
+                await self._send_log(member.guild, "voice_events", embed, None, member.id)
                 return
 
 
@@ -6096,6 +6281,169 @@ class Logging(commands.Cog):
 
 
 
+
+
+    # ------------------------------------------------------------------
+    # Additional event coverage (2026-12-28): bulk deletes, invites,
+    # stickers, threads and scheduled events. All routed through the
+    # same bounded delivery pipeline as the listeners above.
+    # ------------------------------------------------------------------
+
+    @commands.Cog.listener()
+    async def on_raw_bulk_message_delete(self, payload):
+        """Bulk deletions: Discord does not expose contents here (metadata only)."""
+        try:
+            guild = self.bot.get_guild(payload.guild_id) if payload.guild_id else None
+            if not guild:
+                return
+            channel = guild.get_channel(payload.channel_id)
+            embed = self._create_modern_embed("Bulk Messages Deleted")
+            embed.add_field(name="Count", value=str(len(payload.message_ids or [])), inline=True)
+            embed.add_field(name="Channel", value=channel.mention if channel else f"`{payload.channel_id}`", inline=True)
+            embed.add_field(
+                name="Message IDs",
+                value=", ".join(str(m) for m in (payload.message_ids or [])[:20]) or "None",
+                inline=False,
+            )
+            await self._send_log(
+                guild, "message_events", embed, payload.channel_id, None,
+                event_key=f"bulk-del:{payload.channel_id}:{(payload.message_ids or [0])[0]}",
+            )
+        except Exception as e:
+            logger.error(f"Error in on_raw_bulk_message_delete: {e}")
+
+    @commands.Cog.listener()
+    async def on_invite_create(self, invite):
+        try:
+            embed = self._create_modern_embed("Invite Created")
+            embed.add_field(name="Code", value=f"`{invite.code}`", inline=True)
+            embed.add_field(name="Channel", value=invite.channel.mention if getattr(invite, "channel", None) else "Unknown", inline=True)
+            embed.add_field(name="Creator", value=invite.inviter.mention if getattr(invite, "inviter", None) else "Unknown", inline=True)
+            embed.add_field(name="Max Uses", value=str(invite.max_uses or "No limit"), inline=True)
+            embed.add_field(name="Temporary", value="Yes" if invite.temporary else "No", inline=True)
+            embed.add_field(name="URL", value=invite.url, inline=False)
+            await self._send_log(
+                invite.guild, "system_events", embed, None,
+                invite.inviter.id if getattr(invite, "inviter", None) else None,
+                event_key=f"invite-create:{invite.code}:{invite.created_at}",
+            )
+        except Exception as e:
+            logger.error(f"Error in on_invite_create: {e}")
+
+    @commands.Cog.listener()
+    async def on_invite_delete(self, invite):
+        try:
+            actor = None
+            try:
+                entry = await self._get_audit_log(invite.guild, discord.AuditLogAction.invite_delete)
+                if entry and getattr(entry.target, "code", None) == invite.code:
+                    actor = entry.user
+            except Exception:
+                actor = None
+            embed = self._create_modern_embed("Invite Deleted")
+            embed.add_field(name="Code", value=f"`{invite.code}`", inline=True)
+            embed.add_field(name="Channel", value=f"`{invite.channel_id}`", inline=True)
+            embed.add_field(name="Actor", value=actor.mention if actor else "Unknown / Not verified", inline=True)
+            await self._send_log(invite.guild, "system_events", embed, None, None)
+        except Exception as e:
+            logger.error(f"Error in on_invite_delete: {e}")
+
+    @commands.Cog.listener()
+    async def on_guild_stickers_update(self, guild, before, after):
+        try:
+            before_by_id = {s.id: s for s in before}
+            after_by_id = {s.id: s for s in after}
+            created = [s for s in after if s.id not in before_by_id]
+            deleted = [s for s in before if s.id not in after_by_id]
+            changed = [s for s in after if s.id in before_by_id and s.name != before_by_id[s.id].name]
+            if not (created or deleted or changed):
+                return
+            embed = self._create_modern_embed("Stickers Updated")
+            if created:
+                embed.add_field(name="Created", value=", ".join(s.name for s in created[:10]), inline=False)
+            if deleted:
+                embed.add_field(name="Deleted", value=", ".join(s.name for s in deleted[:10]), inline=False)
+            if changed:
+                embed.add_field(name="Renamed", value=", ".join(s.name for s in changed[:10]), inline=False)
+            await self._send_log(guild, "emoji_events", embed, None, None)
+        except Exception as e:
+            logger.error(f"Error in on_guild_stickers_update: {e}")
+
+    @commands.Cog.listener()
+    async def on_thread_create(self, thread):
+        try:
+            if not thread.guild:
+                return
+            embed = self._create_modern_embed("Thread Created")
+            embed.add_field(name="Thread", value=f"{thread.mention} (`{thread.id}`)", inline=True)
+            parent = getattr(thread, "parent", None)
+            embed.add_field(name="Parent", value=parent.mention if parent else "Unknown", inline=True)
+            owner = getattr(thread, "owner", None)
+            embed.add_field(name="Owner", value=owner.mention if owner else "Unknown", inline=True)
+            await self._send_log(thread.guild, "channel_events", embed, thread.id, None)
+        except Exception as e:
+            logger.error(f"Error in on_thread_create: {e}")
+
+    @commands.Cog.listener()
+    async def on_thread_delete(self, thread):
+        try:
+            if not thread.guild:
+                return
+            embed = self._create_modern_embed("Thread Deleted")
+            embed.add_field(name="Thread", value=f"`{thread.name}` (`{thread.id}`)", inline=True)
+            await self._send_log(thread.guild, "channel_events", embed, thread.id, None)
+        except Exception as e:
+            logger.error(f"Error in on_thread_delete: {e}")
+
+    @commands.Cog.listener()
+    async def on_thread_update(self, before, after):
+        try:
+            if before.name == after.name and before.archived == after.archived and before.locked == after.locked:
+                return
+            embed = self._create_modern_embed("Thread Updated")
+            embed.add_field(name="Thread", value=f"`{after.name}` (`{after.id}`)", inline=True)
+            if before.name != after.name:
+                embed.add_field(name="Name", value=f"{before.name} \\u2192 {after.name}", inline=True)
+            if before.archived != after.archived:
+                embed.add_field(name="Archived", value="Yes" if after.archived else "No", inline=True)
+            if before.locked != after.locked:
+                embed.add_field(name="Locked", value="Yes" if after.locked else "No", inline=True)
+            await self._send_log(after.guild, "channel_events", embed, after.id, None)
+        except Exception as e:
+            logger.error(f"Error in on_thread_update: {e}")
+
+    @commands.Cog.listener()
+    async def on_scheduled_event_create(self, event):
+        try:
+            embed = self._create_modern_embed("Scheduled Event Created")
+            embed.add_field(name="Event", value=f"{event.name} (`{event.id}`)", inline=True)
+            embed.add_field(name="Starts", value=discord.utils.format_dt(event.start_time, "R") if event.start_time else "Unknown", inline=True)
+            await self._send_log(event.guild, "system_events", embed, None, None)
+        except Exception as e:
+            logger.error(f"Error in on_scheduled_event_create: {e}")
+
+    @commands.Cog.listener()
+    async def on_scheduled_event_delete(self, event):
+        try:
+            embed = self._create_modern_embed("Scheduled Event Deleted")
+            embed.add_field(name="Event", value=f"{event.name} (`{event.id}`)", inline=True)
+            await self._send_log(event.guild, "system_events", embed, None, None)
+        except Exception as e:
+            logger.error(f"Error in on_scheduled_event_delete: {e}")
+
+    @commands.Cog.listener()
+    async def on_scheduled_event_update(self, before, after):
+        try:
+            if before.name == after.name and before.status == after.status:
+                return
+            embed = self._create_modern_embed("Scheduled Event Updated")
+            embed.add_field(name="Event", value=f"{after.name} (`{after.id}`)", inline=True)
+            if before.name != after.name:
+                embed.add_field(name="Name", value=f"{before.name} \\u2192 {after.name}", inline=True)
+            embed.add_field(name="Status", value=str(after.status), inline=True)
+            await self._send_log(after.guild, "system_events", embed, None, None)
+        except Exception as e:
+            logger.error(f"Error in on_scheduled_event_update: {e}")
 
 
 async def setup(bot):

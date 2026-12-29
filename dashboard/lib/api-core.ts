@@ -159,6 +159,14 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
         method: "PATCH",
         body: JSON.stringify(data),
       }),
+    getLoggingStatus: (guildId: string) => request<any>(`/guilds/${guildId}/logging/status`),
+    testLogging: (guildId: string, category?: string) =>
+      request<any>(`/guilds/${guildId}/logging/test`, {
+        method: "POST",
+        body: JSON.stringify(category ? { category } : {}),
+      }),
+    createLoggingChannels: (guildId: string) =>
+      request<any>(`/guilds/${guildId}/logging/create-channels`, { method: "POST" }),
 
     getLeaderboard: (guildId: string) => request<LeaderboardEntry[]>(`/guilds/${guildId}/leveling/leaderboard`),
 
