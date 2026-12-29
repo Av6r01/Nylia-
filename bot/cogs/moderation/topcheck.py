@@ -70,7 +70,7 @@ class TopCheck(commands.Cog):
         "- ROLE DELETE\n"
         "- ROLE CREATE\n"
         "- MEMBER UPDATE\n\n"
-        "__**Subcommands:**__\n"
+        "**Subcommands:**\n"
         f"• `{ctx.prefix}topcheck enable` - Enables top check for the server.\n"
         f"• `{ctx.prefix}topcheck disable` - Disables top check for the server."
     ),

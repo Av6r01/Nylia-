@@ -147,7 +147,7 @@ class Whitelist(commands.Cog):
 
         if not member:
             view = CV2(
-                "__Whitelist Commands__",
+                "Whitelist Commands",
                 "**Adding a user to the whitelist means that no actions will be taken against them if they trigger the Anti-Nuke Module.**",
                 f"**Usage**\n{ARROWRED} `{prefix}whitelist @user/id`\n{ARROWRED} `{prefix}wl @user`"
             )
@@ -218,7 +218,7 @@ class Whitelist(commands.Cog):
         roles_str = " ".join(f"<@&{rid[0]}>" for rid in roles) or "None"
 
         view = CV2(
-            f"__Whitelisted for {ctx.guild.name}__",
+            f"Whitelisted for {ctx.guild.name}",
             f"**Users:** {users_str}\n**Roles:** {roles_str}"
         )
         await ctx.send(view=view)
@@ -284,7 +284,7 @@ class Whitelist(commands.Cog):
 
         if not role:
             view = CV2(
-                "__Whitelist Role Commands__",
+                "Whitelist Role Commands",
                 f"**Usage**\n{ARROWRED} `{ctx.prefix}wlrole add @role`",
             )
             return await ctx.send(view=view)
@@ -341,7 +341,7 @@ class Whitelist(commands.Cog):
             return await ctx.send(view=error)
 
         if not role:
-            view = CV2("__Whitelist Role Commands__", f"**Usage**\n{ARROWRED} `{ctx.prefix}wlrole remove @role`")
+            view = CV2("Whitelist Role Commands", f"**Usage**\n{ARROWRED} `{ctx.prefix}wlrole remove @role`")
             return await ctx.send(view=view)
 
         async with self.db.execute(
@@ -384,7 +384,7 @@ class Whitelist(commands.Cog):
             return await ctx.send(view=view)
 
         roles_str = " ".join(f"<@&{rid[0]}>" for rid in data)
-        view = CV2(f"__Whitelisted Roles for {ctx.guild.name}__", roles_str)
+        view = CV2(f"Whitelisted Roles for {ctx.guild.name}", roles_str)
         await ctx.send(view=view)
 
     @wlrole.command(name="reset", help="Removes all whitelisted roles.")

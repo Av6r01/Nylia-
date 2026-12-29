@@ -217,9 +217,9 @@ class General(commands.Cog):
         dnd = sum(1 for m in ctx.guild.members if m.status == discord.Status.do_not_disturb)
 
         stats_text = (
-            f"**__Count Stats:__**\n"
+            f"**Count Stats:**\n"
             f"Total Members: {total_members}\nTotal Humans: {total_humans}\nTotal Bots: {total_bots}\n\n"
-            f"**__Presence Stats:__**\n"
+            f"**Presence Stats:**\n"
             f"Online: {online} | DND: {dnd} | Idle: {idle} | Offline: {offline}"
         )
         await ctx.send(view=CV2("Member Statistics", stats_text))
@@ -281,7 +281,7 @@ class General(commands.Cog):
     async def users(self, ctx: commands.Context):
         total_users = sum(g.member_count for g in self.bot.guilds if g.member_count is not None)
         guilds = len(self.bot.guilds)
-        await ctx.send(view=CV2(f"{BotName} Users", f"❯ Total of __**{total_users}**__ Users in **{guilds}** Guilds"))
+        await ctx.send(view=CV2(f"{BotName} Users", f"❯ Total of **{total_users}** Users in **{guilds}** Guilds"))
 
     @commands.command(name="wizz", usage="Wizz")
     @blacklist_check()
@@ -351,10 +351,10 @@ class General(commands.Cog):
         written_on = entry.get('written_on', 'Unknown').replace('[', '').replace(']', '')
 
         urban_text = (
-            f"**__Definition:__**\n{definition}\n\n"
-            f"**__Example:__**\n{example}\n\n"
-            f"**__Author:__** {author}\n"
-            f"**__Written On:__** {written_on}"
+            f"**Definition:**\n{definition}\n\n"
+            f"**Example:**\n{example}\n\n"
+            f"**Author:** {author}\n"
+            f"**Written On:** {written_on}"
         )
         temp = await ctx.reply(view=CV2(f"Meaning of \"{phrase}\"", urban_text), mention_author=True)
         await asyncio.sleep(45)

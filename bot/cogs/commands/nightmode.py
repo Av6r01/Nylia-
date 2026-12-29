@@ -69,7 +69,7 @@ class Nightmode(commands.Cog):
     @commands.guild_only()
     async def nightmode(self, ctx):
         view = CV2(
-            "__**Nightmode**__",
+            "**Nightmode**",
             "Nightmode swiftly disables dangerous permissions for roles, like stripping `ADMINISTRATION` rights, while preserving original settings for seamless restoration.\n\n**Make sure to keep my ROLE above all roles you want to protect.**",
             "**Usage**\n `nightmode enable`\n `nightmode disable`",
         )

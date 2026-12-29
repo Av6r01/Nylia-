@@ -71,7 +71,7 @@ class EmergencyMainView(LayoutView):
         self.prefix = prefix
         self.add_item(
             build_container(
-                TextDisplay("__Emergency Situation__"),
+                TextDisplay("Emergency Situation"),
                 Separator(visible=True),
                 TextDisplay(
                     f"The `emergency` command group is designed to protect your server from malicious activity or accidental damage.\n\n"

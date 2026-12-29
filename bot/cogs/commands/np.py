@@ -1459,7 +1459,7 @@ class NoPrefix(commands.Cog):
 
             title=f"{ICONS_WARNING} Global No Prefix Expired",
 
-            description=f"Hey {user.mention}, your global no prefix has expired!\n\n__**Reason:**__ Unboosting our partnered Server.\nIf you think this is a mistake then please reach out [Support Server](https://discord.gg/TWtY6JDnVr).",
+            description=f"Hey {user.mention}, your global no prefix has expired!\n\n**Reason:** Unboosting our partnered Server.\nIf you think this is a mistake then please reach out [Support Server](https://discord.gg/TWtY6JDnVr).",
 
             color=0xFF0000,
 

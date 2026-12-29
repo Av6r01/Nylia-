@@ -121,7 +121,7 @@ class Extraowner(commands.Cog):
                 f"**Extraowner Reset** — `{pre}extraowner reset`\n"
                 f"**Extraowner View** — `{pre}extraowner view`"
             )
-            return await ctx.reply(view=CV2("__Extra Owner__", info_text))
+            return await ctx.reply(view=CV2("Extra Owner", info_text))
 
         if option.lower() == 'set':
             if user is None or user.bot:

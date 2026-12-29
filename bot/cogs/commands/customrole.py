@@ -181,7 +181,7 @@ class Customrole(commands.Cog):
     async def staff(self, context: Context, role: discord.Role) -> None:
         if context.author == context.guild.owner or context.author.top_role.position > context.guild.me.top_role.position:
             await self.update_role_data(context.guild.id, 'staff', role.id)
-            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Staff` Role\n\n__**How to Use?**__\nUse `staff <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
+            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Staff` Role\n\n**How to Use?**\nUse `staff <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
         else:
             await context.reply(view=CV2(f"{ZWARNING} Access Denied", "Your role should be above my top role."))
 
@@ -196,7 +196,7 @@ class Customrole(commands.Cog):
     async def girl(self, context: Context, role: discord.Role) -> None:
         if context.author == context.guild.owner or context.author.top_role.position > context.guild.me.top_role.position:
             await self.update_role_data(context.guild.id, 'girl', role.id)
-            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Girl` Role\n\n__**How to Use?**__\nUse `girl <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
+            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Girl` Role\n\n**How to Use?**\nUse `girl <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
         else:
             await context.reply(view=CV2(f"{ZWARNING} Access Denied", "Your role should be above my top role."))
 
@@ -211,7 +211,7 @@ class Customrole(commands.Cog):
     async def vip(self, context: Context, role: discord.Role) -> None:
         if context.author == context.guild.owner or context.author.top_role.position > context.guild.me.top_role.position:
             await self.update_role_data(context.guild.id, 'vip', role.id)
-            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `VIP` Role\n\n__**How to Use?**__\nUse `vip <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
+            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `VIP` Role\n\n**How to Use?**\nUse `vip <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
         else:
             await context.reply(view=CV2(f"{ZWARNING} Access Denied", "Your role should be above my top role."))
 
@@ -226,7 +226,7 @@ class Customrole(commands.Cog):
     async def guest(self, context: Context, role: discord.Role) -> None:
         if context.author == context.guild.owner or context.author.top_role.position > context.guild.me.top_role.position:
             await self.update_role_data(context.guild.id, 'guest', role.id)
-            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Guest` Role\n\n__**How to Use?**__\nUse `guest <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
+            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Guest` Role\n\n**How to Use?**\nUse `guest <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
         else:
             await context.reply(view=CV2(f"{ZWARNING} Access Denied", "Your role should be above my top role."))
 
@@ -241,7 +241,7 @@ class Customrole(commands.Cog):
     async def friend(self, context: Context, role: discord.Role) -> None:
         if context.author == context.guild.owner or context.author.top_role.position > context.guild.me.top_role.position:
             await self.update_role_data(context.guild.id, 'frnd', role.id)
-            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Friend` Role\n\n__**How to Use?**__\nUse `friend <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
+            await context.reply(view=CV2(f"{TICK} Success", f"Added {role.mention} to `Friend` Role\n\n**How to Use?**\nUse `friend <user>` Command to **Add {role.mention}** role to User & use again to the same user to **Remove role**."))
         else:
             await context.reply(view=CV2(f"{ZWARNING} Access Denied", "Your role should be above my top role."))
 
@@ -322,7 +322,7 @@ class Customrole(commands.Cog):
                              (context.guild.id, name, role.id))
             await db.commit()
 
-        await context.reply(view=CV2(f"{TICK} Success", f"Custom role command `{name}` created to assign the role {role.mention}.\n\n__**How to Use?**__\nUse `{name} <user>` Command to Assign/Remove {role.mention} role to User.\n> This will work for the users having `Manage Roles` permissions."))
+        await context.reply(view=CV2(f"{TICK} Success", f"Custom role command `{name}` created to assign the role {role.mention}.\n\n**How to Use?**\nUse `{name} <user>` Command to Assign/Remove {role.mention} role to User.\n> This will work for the users having `Manage Roles` permissions."))
         
 
     @set.command(name="delete", aliases=["remove"],

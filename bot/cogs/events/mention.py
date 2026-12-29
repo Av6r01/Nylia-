@@ -68,7 +68,7 @@ class MentionSelectView(LayoutView):
                 TextDisplay(
                     f"> {HEART3} **Hey {message.author.mention}**\n"
                     f"> {ARROWRED} **Prefix For This Server: `{prefix}`**\n\n"
-                    f"___Type `{prefix}help` for more information.___"
+                    f"Type `{prefix}help` for more information."
                 ),
                 ActionRow(self.select),
             )
@@ -87,7 +87,7 @@ class MentionSelectView(LayoutView):
             content = (
                 f"> {HEART3} **Hey {interaction.user.mention}**\n"
                 f"> {ARROWRED} **Prefix For This Server: `{self.prefix}`**\n\n"
-                f"___Type `{self.prefix}help` for more information.___"
+                f"Type `{self.prefix}help` for more information."
             )
         elif selected == "Developer Info":
             owners_text = get_owners_display(self.bot)

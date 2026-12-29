@@ -16,6 +16,6 @@ class _nickname(commands.Cog):
     @commands.group()
     async def __Nicknames__(self, ctx: commands.Context):
         """
-        `nick set` , `nick clear` , `nick lock` , `nick unlock` , `nick view`\n\n**__Nickname Channel__**\n`nick channel set` , `nick channel disable` , `nick channel config`\n\n**__Nickname Restrictions__**\n`nick restriction add` , `nick restriction remove` , `nick restriction length` , `nick restriction view`
+        `nick set` , `nick clear` , `nick lock` , `nick unlock` , `nick view`\n\n**Nickname Channel**\n`nick channel set` , `nick channel disable` , `nick channel config`\n\n**Nickname Restrictions**\n`nick restriction add` , `nick restriction remove` , `nick restriction length` , `nick restriction view`
         """
 

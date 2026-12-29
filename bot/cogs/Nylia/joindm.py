@@ -19,7 +19,7 @@ from discord.ext import commands
 class _joindm(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-    """__Join Dm__"""
+    """Join Dm"""
     def help_custom(self):
               emoji = MESSAGE
               label = "Joindm"

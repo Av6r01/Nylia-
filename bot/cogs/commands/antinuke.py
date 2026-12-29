@@ -99,7 +99,7 @@ class Antinuke(commands.Cog):
       if is_activated:
         view = CV2(
           f"Security Settings For {ctx.guild.name}",
-          f"Your server __**already has Antinuke enabled.**__\n\nCurrent Status: {TICK} Enabled\nTo Disable use `antinuke disable`"
+          f"Your server **already has Antinuke enabled.**\n\nCurrent Status: {TICK} Enabled\nTo Disable use `antinuke disable`"
         )
         await ctx.send(view=view)
       else:

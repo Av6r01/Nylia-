@@ -72,7 +72,7 @@ class Unwhitelist(commands.Cog):
 
         if not member:
             view = CV2(
-                "__Unwhitelist Commands__",
+                "Unwhitelist Commands",
                 "**Removes user from whitelisted users which means that the antinuke module will now take actions on them if they trigger it.**",
                 f"**Usage**\n{REDDOT} `unwhitelist @user/id`\n{REDDOT} `unwl @user`"
             )

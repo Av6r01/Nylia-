@@ -190,7 +190,7 @@ class Welcomer(commands.Cog):
 
         first.add_item(VariableButton(ctx.author))
 
-        preview_message = await ctx.send("__**Simple Message Setup**__ \nEnter your welcome message here:", view=first)
+        preview_message = await ctx.send("**Simple Message Setup** \nEnter your welcome message here:", view=first)
 
         async def submit_callback(interaction):
             if interaction.user != ctx.author:

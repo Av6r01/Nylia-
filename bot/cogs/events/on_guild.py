@@ -89,7 +89,7 @@ Threads : {len(guild.threads)}
                 inline=False,
             )
             embed.add_field(
-                name="__Bot Stats:__",
+                name="Bot Stats:",
                 value=f"Servers: `{len(self.client.guilds)}`\nUsers: `{len(self.client.users)}`\nChannels: `{channels}`",
                 inline=False,
             )
@@ -208,7 +208,7 @@ Threads : {len(guild.threads)}
                 inline=False,
             )
             embed.add_field(
-                name="__Bot Stats:__",
+                name="Bot Stats:",
                 value=f"Servers: `{len(self.client.guilds)}`\nUsers: `{len(self.client.users)}`\nChannels: `{channels}`",
                 inline=False,
             )

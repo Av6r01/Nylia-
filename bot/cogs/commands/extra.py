@@ -212,7 +212,7 @@ class Extra(commands.Cog):
 
       uptime_text = (
           f"**__UTC__**\n{ZWARNING} {uptime_string}\n\n"
-          f"**__Online Duration__**\n{UPTIME} {uptime_duration_string}"
+          f"**Online Duration**\n{UPTIME} {uptime_duration_string}"
       )
       await ctx.send(view=CV2(f"{BRAND_NAME} Manager Uptime", uptime_text))
 
@@ -254,11 +254,11 @@ class Extra(commands.Cog):
             roles_display += f"\n...and {len(roles) - 10} more"
         full_text = (
             f"**__About__**\n{about}{desc_section}\n\n"
-            f"**__General Stats__**\n{stats}{features_text}\n\n"
+            f"**General Stats**\n{stats}{features_text}\n\n"
             f"**__Channels__**\n**Total:** {len(ctx.guild.channels)} — {len(ctx.guild.text_channels)} text, {len(ctx.guild.voice_channels)} voice\n\n"
-            f"**__Emoji Info__**\n{emoji_info}\n\n"
-            f"**__Boost Status__**\nLevel: {ctx.guild.premium_tier} [{BOOST}{ctx.guild.premium_subscription_count} boosts]\n\n"
-            f"**__Server Roles__ [{len(roles)}]**\n{roles_display}"
+            f"**Emoji Info**\n{emoji_info}\n\n"
+            f"**Boost Status**\nLevel: {ctx.guild.premium_tier} [{BOOST}{ctx.guild.premium_subscription_count} boosts]\n\n"
+            f"**Server Roles [{len(roles)}]**\n{roles_display}"
         )
         icon_url = ctx.guild.icon.url if ctx.guild.icon else None
         view = LayoutView(timeout=None)
@@ -376,7 +376,7 @@ class Extra(commands.Cog):
                      if member.avatar else member.default_avatar.url)
     embed.set_thumbnail(
       url=member.avatar.url if member.avatar else member.default_avatar.url)
-    embed.add_field(name="__General Information__",
+    embed.add_field(name="General Information",
                     value=f"""
 **Name:** {member}
 **ID:** {member.id}
@@ -390,7 +390,7 @@ class Extra(commands.Cog):
     if member in ctx.guild.members:
       r = (', '.join(role.mention for role in member.roles[1:][::-1])
            if len(member.roles) > 1 else 'None.')
-      embed.add_field(name="__Role Info__",
+      embed.add_field(name="Role Info",
                       value=f"""
 **Highest Role:** {member.top_role.mention if len(member.roles) > 1 else 'None'}
 **Roles [{f'{len(member.roles) - 1}' if member.roles else '0'}]:** {r if len(r) <= 1024 else r[0:1006] + ' and more...'}
@@ -404,7 +404,7 @@ class Extra(commands.Cog):
         f"**Boosting:** {f'<t:{round(member.premium_since.timestamp())}:R>' if member in ctx.guild.premium_subscribers else 'None'}\n**Voice :** {'None' if not member.voice else member.voice.channel.mention}",
         inline=False)
     if member in ctx.guild.members:
-      embed.add_field(name="__Key Permissions__",
+      embed.add_field(name="Key Permissions",
                       value=", ".join([kp]),
                       inline=False)
     if member in ctx.guild.members:
@@ -434,7 +434,7 @@ class Extra(commands.Cog):
     total_roles = len(ctx.guild.roles)
     role_position = total_roles - role.position
     role_text = (
-        f"**__General Information__**\n"
+        f"**General Information**\n"
         f"**ID:** {role.id}\n**Name:** {role.name}\n**Mention:** <@&{role.id}>\n"
         f"**Color:** {str(role.color)}\n**Total Members:** {len(role.members)}\n\n"
         f"**Position:** {role_position}\n**Mentionable:** {role.mentionable}\n"
@@ -965,7 +965,7 @@ class Extra(commands.Cog):
 
     permissions_list = ", ".join(key_permissions) if key_permissions else "None"
 
-    await ctx.reply(view=CV2(f"Key Permissions of {member}", f"__**Key Permissions**__\n{permissions_list}"))
+    await ctx.reply(view=CV2(f"Key Permissions of {member}", f"**Key Permissions**\n{permissions_list}"))
 
   
 

@@ -55,13 +55,13 @@ class ShowRules(LayoutView):
             return
 
         rules = {
-            "Anti NSFW link": "__**Anti NSFW Link**__:\n• Takes action if the message contains a NSFW link.\n• Default punishment: Block message (unchangeable)",
-            "Anti caps": "__**Anti Caps**__:\n• Takes action if the message contains >70% caps.\n• Messages under 45 characters are bypassed\n• Default punishment: Mute (1 minutes)",
-            "Anti link": "__**Anti Link**__:\n• Takes action if the message contains a link.\n• Server invites, Spotify Music and GIF links are bypassed\n• Default punishment: Mute (7 minutes)",
-            "Anti invites": "__**Anti Invites**__:\n• Takes action if the message contains a Discord server invite.\n• Invites from the current server are bypassed\n• Default punishment: Mute (12 minutes)",
-            "Anti emoji spam": "__**Anti Emoji Spam**__:\n• Takes action if a message contains more than 5 emojis.\n• Default punishment: Mute (1 minute)",
-            "Anti mass mention": "__**Anti Mass Mention**__:\n• Takes action if a message contains more than 4 mentions.\n• Default punishment: Mute (3 minutes)",
-            "Anti spam": "__**Anti Spam**__:\n• Takes action if more than 5 messages are sent rapidly in a short time.\n• Default punishment: Mute (12 minutes)",
+            "Anti NSFW link": "**Anti NSFW Link**:\n• Takes action if the message contains a NSFW link.\n• Default punishment: Block message (unchangeable)",
+            "Anti caps": "**Anti Caps**:\n• Takes action if the message contains >70% caps.\n• Messages under 45 characters are bypassed\n• Default punishment: Mute (1 minutes)",
+            "Anti link": "**Anti Link**:\n• Takes action if the message contains a link.\n• Server invites, Spotify Music and GIF links are bypassed\n• Default punishment: Mute (7 minutes)",
+            "Anti invites": "**Anti Invites**:\n• Takes action if the message contains a Discord server invite.\n• Invites from the current server are bypassed\n• Default punishment: Mute (12 minutes)",
+            "Anti emoji spam": "**Anti Emoji Spam**:\n• Takes action if a message contains more than 5 emojis.\n• Default punishment: Mute (1 minute)",
+            "Anti mass mention": "**Anti Mass Mention**:\n• Takes action if a message contains more than 4 mentions.\n• Default punishment: Mute (3 minutes)",
+            "Anti spam": "**Anti Spam**:\n• Takes action if more than 5 messages are sent rapidly in a short time.\n• Default punishment: Mute (12 minutes)",
         }
 
         enabled_rules = "\n\n".join([rules[event] for event in self.selected_events if event in rules])
@@ -444,7 +444,7 @@ class Automod(commands.Cog):
         async with aiosqlite.connect("db/automod.db") as db:
             cursor = await db.execute("SELECT 1 FROM automod_ignored WHERE guild_id = ? AND type = 'channel' AND id = ?", (guild_id, channel.id))
             if await cursor.fetchone() is not None:
-                await ctx.send(view=CV2("__Channel Already Whitelisted!__", f"{CROSS} The channel {channel.mention} is already in the ignore list.\n\n➜ Use **{ctx.prefix}automod unignore channel {channel.mention}** to remove it."))
+                await ctx.send(view=CV2("Channel Already Whitelisted!", f"{CROSS} The channel {channel.mention} is already in the ignore list.\n\n➜ Use **{ctx.prefix}automod unignore channel {channel.mention}** to remove it."))
                 return
                 
             count_cursor = await db.execute("SELECT COUNT(*) FROM automod_ignored WHERE guild_id = ? AND type = 'channel'", (guild_id,))
@@ -496,7 +496,7 @@ class Automod(commands.Cog):
             cursor = await db.execute("SELECT 1 FROM automod_ignored WHERE guild_id = ? AND type = 'role' AND id = ?", (guild_id, role.id))
             
             if await cursor.fetchone() is not None:
-                await ctx.send(view=CV2("__Role Already Whitelisted!__", f"{CROSS} The role {role.mention} is already in the ignore list.\n\n➜ Use **{ctx.prefix}automod unignore role {role.mention}** to remove it."))
+                await ctx.send(view=CV2("Role Already Whitelisted!", f"{CROSS} The role {role.mention} is already in the ignore list.\n\n➜ Use **{ctx.prefix}automod unignore role {role.mention}** to remove it."))
                 return
                 
             count_cursor = await db.execute("SELECT COUNT(*) FROM automod_ignored WHERE guild_id = ? AND type = 'role'", (guild_id,))
@@ -573,7 +573,7 @@ class Automod(commands.Cog):
 
         ch_str = "\n".join(ignored_channels) if ignored_channels else "None"
         rl_str = "\n".join(ignored_roles) if ignored_roles else "None"
-        await ctx.send(view=CV2("Ignored Channels & Roles for Automod", f"__Ignored Channels:__\n{ch_str}", f"__Ignored Roles:__\n{rl_str}"))
+        await ctx.send(view=CV2("Ignored Channels & Roles for Automod", f"Ignored Channels:\n{ch_str}", f"Ignored Roles:\n{rl_str}"))
 
 
     @ignore.command(name="reset", help="Reset the whitelist.")
