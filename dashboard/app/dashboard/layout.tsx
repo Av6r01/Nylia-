@@ -14,7 +14,7 @@ import {
   LifeBuoy, ChevronDown, Bot, Shield, Lock, Headphones, Activity,
   Gavel, ScrollText, RefreshCcw, ArrowLeft, LayoutGrid,
    UserCog, MessageSquareText, Hash, Terminal,
-  Zap, Users, Wrench, CircleDot, Eye, BellRing, Gift
+  Zap, Users, Wrench, CircleDot, Eye, BellRing, Gift, PartyPopper, HeartHandshake
 } from "lucide-react";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { Turnstile } from "@/components/turnstile";
@@ -72,7 +72,7 @@ function moduleGroups(g: string): NavGroup[] {
     {
       title: "Automation",
       items: [
-        item("Welcomer", "/welcome", UserCog, "amber"),
+        item("Welcomer", "/welcome", PartyPopper, "amber"),
         item("Verification", "/verification", ShieldCheck, "green"),
         item("Autorole", "/autorole", Users, "amber"),
         item("Logging", "/logging", FileText, "amber"),
@@ -86,6 +86,7 @@ function moduleGroups(g: string): NavGroup[] {
     {
       title: "Community",
       items: [
+        item("Social Interactions", "/social", HeartHandshake, "pink"),
         item("Tickets", "/tickets", Ticket, "indigo"),
         item("Leveling", "/leveling", BarChart4, "purple"),
         item("Custom Role", "/customroles", UserCog, "pink"),

@@ -52,7 +52,13 @@ export function LevelingForm({ initialConfig, guildId }: LevelingFormProps) {
       xp_per_message: config.xp_per_message,
       cooldown: config.cooldown,
       level_up_channel: config.level_up_channel,
-      embed_color: config.embed_style.color
+      embed_color: config.embed_style.color,
+      level_message: config.level_message || null,
+      thumbnail_enabled: config.embed_style.thumbnail,
+      dm_level_up: config.dm_level_up || false,
+      ignored_channels: config.ignored_channels || [],
+      ignored_roles: config.ignored_roles || [],
+      level_role_rewards: (config.level_role_rewards || []).filter((r) => r.level > 0 && r.role_id > 0)
     });
 
     toast.promise(promise, {
@@ -130,6 +136,72 @@ export function LevelingForm({ initialConfig, guildId }: LevelingFormProps) {
                 disabled={!config.enabled}
                 className="py-6 font-mono"
               />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
+                <Hash className="h-3 w-3" />
+                Level-Up Message
+              </label>
+              <Input
+                value={config.level_message || ""}
+                onChange={(e) => setConfig({...config, level_message: e.target.value})}
+                placeholder="Congratulations {user}! You have reached level {level}!"
+                disabled={!config.enabled}
+                className="py-6 font-mono"
+              />
+              <p className="text-[11px] text-slate-500">Supports {"{user}"} and {"{level}"} placeholders.</p>
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-slate-900/40 rounded-2xl border border-slate-800">
+              <span className="text-sm font-bold text-slate-300">Also DM member on level-up</span>
+              <Switch
+                checked={!!config.dm_level_up}
+                onCheckedChange={(val) => setConfig({...config, dm_level_up: val})}
+                disabled={!config.enabled}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-2">
+                <label className="text-xs font-black uppercase text-slate-500 tracking-widest">Ignored Channels (IDs, comma-separated)</label>
+                <Input
+                  value={(config.ignored_channels || []).join(", ")}
+                  onChange={(e) => setConfig({...config, ignored_channels: e.target.value.split(/[,\s]+/).filter(Boolean).map((v) => parseInt(v.replace(/\D/g, ""))).filter((n) => !isNaN(n))})}
+                  placeholder="123456789012345678, 234567890123456789"
+                  disabled={!config.enabled}
+                  className="py-6 font-mono"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-black uppercase text-slate-500 tracking-widest">Ignored Roles (IDs, comma-separated)</label>
+                <Input
+                  value={(config.ignored_roles || []).join(", ")}
+                  onChange={(e) => setConfig({...config, ignored_roles: e.target.value.split(/[,\s]+/).filter(Boolean).map((v) => parseInt(v.replace(/\D/g, ""))).filter((n) => !isNaN(n))})}
+                  placeholder="123456789012345678"
+                  disabled={!config.enabled}
+                  className="py-6 font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <label className="text-xs font-black uppercase text-slate-500 tracking-widest">Role Rewards by Level</label>
+              {(config.level_role_rewards || []).map((r, idx) => (
+                <div key={idx} className="flex items-center gap-3">
+                  <Input type="number" value={r.level} placeholder="Level" className="w-24 font-bold"
+                    onChange={(e) => { const rows=[...(config.level_role_rewards||[])]; rows[idx]={...rows[idx], level: parseInt(e.target.value)||0}; setConfig({...config, level_role_rewards: rows}); }} />
+                  <Input value={r.role_id} placeholder="Role ID" className="flex-1 font-mono"
+                    onChange={(e) => { const rows=[...(config.level_role_rewards||[])]; rows[idx]={...rows[idx], role_id: parseInt(e.target.value.replace(/\D/g,""))||0}; setConfig({...config, level_role_rewards: rows}); }} />
+                  <Button type="button" variant="ghost" size="sm" disabled={!config.enabled}
+                    onClick={() => setConfig({...config, level_role_rewards: (config.level_role_rewards||[]).filter((_,i)=>i!==idx)})}>✕</Button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" size="sm" disabled={!config.enabled}
+                onClick={() => setConfig({...config, level_role_rewards: [...(config.level_role_rewards||[]), {level: 5, role_id: 0}]})}>
+                + Add role reward
+              </Button>
+              <p className="text-[11px] text-slate-500">Members receive the role when they reach that level.</p>
             </div>
 
             <Button 

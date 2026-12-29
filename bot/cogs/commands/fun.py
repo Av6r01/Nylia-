@@ -57,7 +57,16 @@ FALLBACK_GIFS = {
     "spank": [
         "https://media.tenor.com/spank-anime.gif",
         "https://media.tenor.com/d_spank.gif"
-    ]
+    ],
+    "poke": ["https://nekos.best/api/v2/poke/85c835dc-d895-4dc6-bed4-d2f6153d986a.gif"],
+    "punch": ["https://nekos.best/api/v2/punch/1b82d44d-9005-4aa8-abe3-e0f83e09102b.gif"],
+    "bite": ["https://nekos.best/api/v2/bite/d8cecef7-fa9e-404f-8349-15275c616699.gif"],
+    "lick": ["https://cdn.otakugifs.xyz/gifs/lick/e7796447a4db880"],
+    "cry": ["https://nekos.best/api/v2/cry/abd14c45-b660-43c9-9c57-6a19421b9e88.gif"],
+    "dance": ["https://nekos.best/api/v2/dance/4b43019f-b9e4-4478-97d9-5db62dd05578.gif"],
+    "laugh": ["https://nekos.best/api/v2/laugh/4d0a90e2-94e9-4fa5-a746-c81426b0d849.gif"],
+    "wave": ["https://nekos.best/api/v2/wave/f67ffe5d-ef7b-48c5-a0f3-f967f9971b9f.gif"],
+    "handhold": ["https://nekos.best/api/v2/handhold/20da2917-32f6-4399-b387-0e16f920cb92.gif"],
 }
 
 TRUTH_QUESTIONS = [
@@ -123,6 +132,8 @@ class Fun(commands.Cog):
             return await ctx.send(f"You cannot {action} yourself, silly! <:cross:1586635597894914220>")
 
         gif_url = await self.fetch_action_gif(action)
+        if not gif_url and FALLBACK_GIFS.get(action):
+            gif_url = random.choice(FALLBACK_GIFS[action])
         embed = discord.Embed(
             description=f"**{ctx.author.mention}** {verb} **{user.mention}**! ✨",
             color=0xFF0000
@@ -130,6 +141,34 @@ class Fun(commands.Cog):
         if gif_url:
             embed.set_image(url=gif_url)
         embed.set_footer(text=f"Requested by {ctx.author.display_name}")
+        await ctx.send(embed=embed)
+
+    async def send_self_action(self, ctx, action: str, verb: str, member=None):
+        """Self (or optional-target) actions: cry/dance/laugh/wave."""
+        gif_url = await self.fetch_action_gif(action)
+        if not gif_url and FALLBACK_GIFS.get(action):
+            gif_url = random.choice(FALLBACK_GIFS[action])
+        if member is not None and member != ctx.author:
+            desc = f"**{ctx.author.mention}** {verb} **{member.mention}**! ✨"
+        elif member is not None:
+            desc = f"**{ctx.author.mention}** {verb} themselves! ✨"
+        else:
+            desc = f"**{ctx.author.mention}** {verb}! ✨"
+        embed = discord.Embed(description=desc, color=0xFF0000)
+        if gif_url:
+            embed.set_image(url=gif_url)
+        embed.set_footer(text=f"Requested by {ctx.author.display_name}")
+        await ctx.send(embed=embed)
+
+    async def send_fictional_action(self, ctx, user: discord.Member, verb: str):
+        """Playful, non-graphic fictional interactions (kill/stab/bully)."""
+        if user == ctx.author:
+            return await ctx.send(f"You cannot do that to yourself, silly! <:cross:1586635597894914220>")
+        embed = discord.Embed(
+            description=f"**{ctx.author.mention}** {verb} **{user.mention}**! 💥",
+            color=0xFF0000,
+        )
+        embed.set_footer(text="Playful fictional interaction • Requested by " + ctx.author.display_name)
         await ctx.send(embed=embed)
 
     # ── Matchmaking / Ship ──────────────────────────────────────────────────────────
@@ -213,6 +252,83 @@ class Fun(commands.Cog):
     async def spank(self, ctx, user: discord.Member):
         """Spank someone!"""
         await self.send_action(ctx, user, "spank", "spanks")
+
+    @commands.command(name="poke")
+    @blacklist_check()
+    @ignore_check()
+    async def poke(self, ctx, user: discord.Member):
+        """Poke someone!"""
+        await self.send_action(ctx, user, "poke", "pokes")
+
+    @commands.command(name="punch")
+    @blacklist_check()
+    @ignore_check()
+    async def punch(self, ctx, user: discord.Member):
+        """Playfully punch someone!"""
+        await self.send_action(ctx, user, "punch", "playfully punches")
+
+    @commands.command(name="bite")
+    @blacklist_check()
+    @ignore_check()
+    async def bite(self, ctx, user: discord.Member):
+        """Bite someone (playfully)!"""
+        await self.send_action(ctx, user, "bite", "bites")
+
+    @commands.command(name="lick")
+    @blacklist_check()
+    @ignore_check()
+    async def lick(self, ctx, user: discord.Member):
+        """Lick someone!"""
+        await self.send_action(ctx, user, "lick", "licks")
+
+    @commands.command(name="hold", aliases=["holdhands"])
+    @blacklist_check()
+    @ignore_check()
+    async def hold(self, ctx, user: discord.Member):
+        """Hold hands with someone!"""
+        await self.send_action(ctx, user, "handhold", "holds hands with")
+
+    @commands.command(name="cry")
+    @blacklist_check()
+    @ignore_check()
+    async def cry(self, ctx, member: Optional[discord.Member] = None):
+        """Cry your heart out!"""
+        await self.send_self_action(ctx, "cry", "is crying", member)
+
+    @commands.command(name="dance")
+    @blacklist_check()
+    @ignore_check()
+    async def dance(self, ctx, member: Optional[discord.Member] = None):
+        """Dance!"""
+        await self.send_self_action(ctx, "dance", "is dancing with", member)
+
+    @commands.command(name="laugh", aliases=["lol"])
+    @blacklist_check()
+    @ignore_check()
+    async def laugh(self, ctx, member: Optional[discord.Member] = None):
+        """Laugh out loud!"""
+        await self.send_self_action(ctx, "laugh", "laughs with", member)
+
+    @commands.command(name="kill")
+    @blacklist_check()
+    @ignore_check()
+    async def kill(self, ctx, user: discord.Member):
+        """Playfully defeat someone in a cartoon duel (fictional)!"""
+        await self.send_fictional_action(ctx, user, "playfully defeats in a cartoon duel")
+
+    @commands.command(name="stab")
+    @blacklist_check()
+    @ignore_check()
+    async def stab(self, ctx, user: discord.Member):
+        """Playfully bonk someone with a foam sword (fictional)!"""
+        await self.send_fictional_action(ctx, user, "playfully bonks with a foam sword")
+
+    @commands.command(name="bully")
+    @blacklist_check()
+    @ignore_check()
+    async def bully(self, ctx, user: discord.Member):
+        """Playfully tease someone (fictional, friendly)!"""
+        await self.send_fictional_action(ctx, user, "playfully teases")
 
     # ── Animals & Media ───────────────────────────────────────────────────────────
     @commands.command(name="mydog", aliases=["dog", "doggo", "puppy"])

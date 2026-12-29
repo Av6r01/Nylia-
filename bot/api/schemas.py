@@ -113,6 +113,10 @@ class LevelingEmbedStyle(BaseModel):
     thumbnail: bool = False
     image: Optional[str] = None
 
+class LevelRoleReward(BaseModel):
+    level: int
+    role_id: int
+
 class LevelingConfig(BaseModel):
     guild_id: int
     enabled: bool
@@ -120,6 +124,11 @@ class LevelingConfig(BaseModel):
     cooldown: int
     level_up_channel: Optional[int]
     embed_style: LevelingEmbedStyle
+    level_message: Optional[str] = None
+    dm_level_up: bool = False
+    ignored_channels: List[int] = []
+    ignored_roles: List[int] = []
+    level_role_rewards: List[LevelRoleReward] = []
 
 class LoggingConfig(BaseModel):
     guild_id: int
@@ -488,6 +497,12 @@ class LevelingUpdate(BaseModel):
     cooldown: Optional[int] = None
     level_up_channel: Optional[int] = None
     embed_color: Optional[str] = None
+    level_message: Optional[str] = None
+    thumbnail_enabled: Optional[bool] = None
+    dm_level_up: Optional[bool] = None
+    ignored_channels: Optional[List[int]] = None
+    ignored_roles: Optional[List[int]] = None
+    level_role_rewards: Optional[List[LevelRoleReward]] = None
 
 class LoggingUpdate(BaseModel):
     log_enabled: Optional[Dict[str, bool]] = None

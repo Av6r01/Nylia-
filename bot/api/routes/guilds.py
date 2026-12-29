@@ -21,7 +21,7 @@ from api.dependencies import get_bot, limiter, is_owner
 from api.db_manager import db_manager
 from api.schemas import (
     GuildSummary, GuildDetails, PrefixConfig, AutomodConfig, 
-    TicketConfig, LevelingConfig, LoggingConfig, TicketEmbed, 
+    TicketConfig, LevelingConfig, LevelRoleReward, LoggingConfig, TicketEmbed, 
     TicketCategory, LevelingEmbedStyle, PrefixUpdate, 
     AutomodUpdate, LevelingUpdate, LoggingUpdate, TicketUpdate,
     LeaderboardEntry, DiscordChannel, DiscordRole, WelcomeConfig, WelcomeEmbedData, WelcomeUpdate,
@@ -355,6 +355,19 @@ async def get_guild_leveling(guild_id: int):
     embed_color = row["embed_color"] if row["embed_color"] is not None else 0
     color_hex = f"#{embed_color:06x}"
 
+    ignored_channels, ignored_roles, rewards = [], [], []
+    try:
+        cur = await db.execute("SELECT target_id, target_type FROM leveling_blacklist WHERE guild_id = ?", (guild_id,))
+        for tid, ttype in await cur.fetchall():
+            if ttype == "channel":
+                ignored_channels.append(int(tid))
+            elif ttype == "role":
+                ignored_roles.append(int(tid))
+        cur = await db.execute("SELECT level, role_id FROM level_rewards WHERE guild_id = ? ORDER BY level", (guild_id,))
+        rewards = [LevelRoleReward(level=int(lv), role_id=int(rid)) for lv, rid in await cur.fetchall()]
+    except Exception:
+        pass
+
     return LevelingConfig(
         guild_id=guild_id,
         enabled=bool(row["enabled"]),
@@ -365,7 +378,12 @@ async def get_guild_leveling(guild_id: int):
             color=color_hex,
             thumbnail=bool(row["thumbnail_enabled"]),
             image=row["level_image"]
-        )
+        ),
+        level_message=row["level_message"] if "level_message" in row.keys() else None,
+        dm_level_up=bool(row["dm_level_up"]) if "dm_level_up" in row.keys() and row["dm_level_up"] is not None else False,
+        ignored_channels=ignored_channels,
+        ignored_roles=ignored_roles,
+        level_role_rewards=rewards,
     )
 
 @router.patch("/{guild_id}/leveling", summary="Update Leveling config", description="Modifies the leveling system settings including XP rates and channel notifications.")
@@ -405,6 +423,32 @@ async def patch_guild_leveling(guild_id: int, data: LevelingUpdate):
             await db.execute("UPDATE leveling_settings SET embed_color = ? WHERE guild_id = ?", (color_int, guild_id))
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid hex color format.")
+
+    if data.level_message is not None:
+        await db.execute("UPDATE leveling_settings SET level_message = ? WHERE guild_id = ?", (data.level_message[:500], guild_id))
+
+    if data.thumbnail_enabled is not None:
+        await db.execute("UPDATE leveling_settings SET thumbnail_enabled = ? WHERE guild_id = ?", (1 if data.thumbnail_enabled else 0, guild_id))
+
+    if data.dm_level_up is not None:
+        await db.execute("UPDATE leveling_settings SET dm_level_up = ? WHERE guild_id = ?", (1 if data.dm_level_up else 0, guild_id))
+
+    if data.ignored_channels is not None:
+        await db.execute("DELETE FROM leveling_blacklist WHERE guild_id = ? AND target_type = 'channel'", (guild_id,))
+        for cid in data.ignored_channels:
+            await db.execute("INSERT OR IGNORE INTO leveling_blacklist (guild_id, target_id, target_type) VALUES (?, ?, 'channel')", (guild_id, int(cid)))
+
+    if data.ignored_roles is not None:
+        await db.execute("DELETE FROM leveling_blacklist WHERE guild_id = ? AND target_type = 'role'", (guild_id,))
+        for rid in data.ignored_roles:
+            await db.execute("INSERT OR IGNORE INTO leveling_blacklist (guild_id, target_id, target_type) VALUES (?, ?, 'role')", (guild_id, int(rid)))
+
+    if data.level_role_rewards is not None:
+        await db.execute("DELETE FROM level_rewards WHERE guild_id = ?", (guild_id,))
+        await db.execute("DELETE FROM level_roles WHERE guild_id = ?", (guild_id,))
+        for r in data.level_role_rewards:
+            await db.execute("INSERT OR REPLACE INTO level_rewards (guild_id, level, role_id, remove_previous) VALUES (?, ?, ?, 0)", (guild_id, int(r.level), int(r.role_id)))
+            await db.execute("INSERT OR REPLACE INTO level_roles (guild_id, level, role_id) VALUES (?, ?, ?)", (guild_id, int(r.level), int(r.role_id)))
 
     await db.commit()
     

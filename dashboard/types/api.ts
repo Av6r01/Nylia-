@@ -214,6 +214,11 @@ export interface LevelingEmbedStyle {
   image: string | null;
 }
 
+export interface LevelRoleReward {
+  level: number;
+  role_id: number;
+}
+
 export interface LevelingConfig {
   guild_id: number;
   enabled: boolean;
@@ -221,6 +226,11 @@ export interface LevelingConfig {
   cooldown: number;
   level_up_channel: number | null;
   embed_style: LevelingEmbedStyle;
+  level_message?: string | null;
+  dm_level_up?: boolean;
+  ignored_channels?: number[];
+  ignored_roles?: number[];
+  level_role_rewards?: LevelRoleReward[];
 }
 
 export interface LoggingConfig {
