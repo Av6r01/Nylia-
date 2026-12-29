@@ -266,6 +266,12 @@ async def run_slash_sync(client, bot_dir: Path) -> dict:
                         if e.status == 429 and attempt < 2:
                             await asyncio.sleep(min(float(getattr(e, "retry_after", 1) or 1), 30.0))
                             continue
+                        if e.status == 404 or getattr(e, "code", None) == 10063:
+                            # Already gone (deleted by a prior run / the legacy
+                            # sync path raced us): that is the desired end state.
+                            deleted += 1
+                            summary["deleted_guild_ids"].append(cmd_id)
+                            break
                         print(f"[SlashSync] Delete guild command {cmd_id} in {guild.id} failed: HTTP {e.status} ({e})")
                         summary["errors"].append(f"delete {cmd_id} guild {guild.id}: HTTP {e.status}")
                         break

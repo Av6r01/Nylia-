@@ -5559,8 +5559,18 @@ class Logging(commands.Cog):
                 )
 
             # --- Timeout changes (member_moderation) ---
-            _before_timeout = getattr(before, "timed_out_until", None) or getattr(before, "communication_disabled_until", None)
-            _after_timeout = getattr(after, "timed_out_until", None) or getattr(after, "communication_disabled_until", None)
+            def _timeout_of(_m):
+                # getattr-with-default is not enough on every discord.py build:
+                # partial/uncached Member objects can raise AttributeError from
+                # property getters despite the default. Never let timeout
+                # detection kill the rest of member-update logging.
+                try:
+                    return getattr(_m, "timed_out_until", None) or getattr(_m, "communication_disabled_until", None)
+                except Exception:
+                    return None
+
+            _before_timeout = _timeout_of(before)
+            _after_timeout = _timeout_of(after)
             if _before_timeout != _after_timeout:
                 embed = self._create_modern_embed("Member Timeout Updated")
                 embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
