@@ -1,0 +1,26 @@
+{
+  "generated": "2026-12-29",
+  "commit": "a155ee2",
+  "registry": {"unique_commands": 801, "slash_available": 214, "slash_top_level": 100, "subcommands": 418, "aliases": 338, "cogs_loaded": 164, "cogs_failed": ["Snipe (global top-level slash limit 100)"]},
+  "features": {
+    "setup_center": "production-verified",
+    "role_management": "production-verified",
+    "audit_isolation": "production-verified",
+    "turnstile": "production-verified",
+    "emoji_registry": "production-verified",
+    "help_category_icons": "production-verified (corrected 2026-12-29)",
+    "prefix_and_mention": "production-verified (mention-only + mention+command live-tested)",
+    "social_interactions": {
+      "existing": ["kiss","hug","cuddle","snuggle","handhold","highfive","pat","wave","boop","slap","tickle","nom","stare","blush","pout","shrug","smug","wag","spank"],
+      "added_2026_12_29": ["poke","punch","bite","lick","hold","cry","dance","laugh","kill","stab","bully"],
+      "gif_providers": ["api.otakugifs.xyz (no auth)", "nekos.best (no auth)", "curated CDN fallbacks"],
+      "dashboard": "production-verified (save+reset cycle on wave)"
+    },
+    "ranking_leveling": {
+      "cog": "production-verified",
+      "dashboard_form": "production-verified (level message, DM toggle, ignored channels/roles, role rewards, export/reset)",
+      "api": "GET/PATCH /guilds/{id}/leveling extended"
+    },
+    "performance": "measured; registry bytes-cache + leveling 10s settings TTL shipped; proxy floor doubled between measurements (confounded wall-clock)"
+  }
+}
