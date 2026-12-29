@@ -307,6 +307,13 @@ def build_command_registry(bot) -> dict:
         "total": len(items),
         "slash_count": len(tree_top),
         "counts": counts,
+        "scope_policy": {
+            "canonical_scope": "global",
+            "guild_only_overflow": ["snipe"],
+            "global_top_level": len(tree_top),
+            "local_duplicates": duplicates,
+            "note": "Guild copies of global commands are deleted by the authoritative sync controller (utils/slash_sync.py); see releases/NYLIA-SLASH-COMMAND-DEDUPLICATION-REPORT.md",
+        },
         "categories": dict(sorted(categories.items())),
         "cogs": cogs,
         "commands": items,

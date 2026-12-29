@@ -167,6 +167,13 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
       }),
     createLoggingChannels: (guildId: string) =>
       request<any>(`/guilds/${guildId}/logging/create-channels`, { method: "POST" }),
+    getLoggingHistory: (guildId: string, limit = 15) =>
+      request<any>(`/guilds/${guildId}/logging/history?limit=${limit}`),
+    retryLogging: (guildId: string) =>
+      request<any>(`/guilds/${guildId}/logging/retry-failed`, {
+        method: "POST",
+        body: JSON.stringify({ limit: 20 }),
+      }),
 
     getLeaderboard: (guildId: string) => request<LeaderboardEntry[]>(`/guilds/${guildId}/leveling/leaderboard`),
 

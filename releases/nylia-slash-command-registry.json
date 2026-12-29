@@ -1,0 +1,3848 @@
+{
+ "generated": "2026-12-29",
+ "application_id": "1552382272563576912",
+ "bot_user": {
+  "id": "1552382272563576912",
+  "username": "Nylia"
+ },
+ "policy": {
+  "canonical_scope": "global",
+  "guild_only_overflow": [
+   "snipe"
+  ],
+  "global_capacity": {
+   "chat_input_used": 100,
+   "chat_input_max": 100,
+   "user_used": 0,
+   "user_max": 15,
+   "message_used": 0,
+   "message_max": 15
+  }
+ },
+ "counts_before": {
+  "global": 100,
+  "guilds": {
+   "1362426611680674013": 100,
+   "1410643885889290364": 100,
+   "1433023973393694723": 100,
+   "1548953392192167984": 100
+  }
+ },
+ "counts_after": {
+  "global": 100,
+  "guilds": {
+   "1362426611680674013": 0,
+   "1410643885889290364": 0,
+   "1433023973393694723": 0,
+   "1548953392192167984": 0
+  }
+ },
+ "entries": [
+  {
+   "name": "help",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275595",
+   "command_id_after": "1586642439102275595",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "info",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275596",
+   "command_id_after": "1586642439102275596",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "avatar",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275597",
+   "command_id_after": "1586642439102275597",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "servericon",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275598",
+   "command_id_after": "1586642439102275598",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "membercount",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275599",
+   "command_id_after": "1586642439102275599",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "poll",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275600",
+   "command_id_after": "1586642439102275600",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "urban",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275601",
+   "command_id_after": "1586642439102275601",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "play",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275602",
+   "command_id_after": "1586642439102275602",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "nowplaying",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275603",
+   "command_id_after": "1586642439102275603",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "autoplay",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439102275604",
+   "command_id_after": "1586642439102275604",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "loop",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439496532120",
+   "command_id_after": "1586642439496532120",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "pause",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439496532121",
+   "command_id_after": "1586642439496532121",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "resume",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439496532122",
+   "command_id_after": "1586642439496532122",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "skip",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439496532123",
+   "command_id_after": "1586642439496532123",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "stop",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439496532124",
+   "command_id_after": "1586642439496532124",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "volume",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439496532125",
+   "command_id_after": "1586642439496532125",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "queue",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439496532126",
+   "command_id_after": "1586642439496532126",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "disconnect",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953072",
+   "command_id_after": "1586642439974953072",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "automod",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953073",
+   "command_id_after": "1586642439974953073",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "greet",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953074",
+   "command_id_after": "1586642439974953074",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "banner",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953075",
+   "command_id_after": "1586642439974953075",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "serverinfo",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953076",
+   "command_id_after": "1586642439974953076",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "userinfo",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953077",
+   "command_id_after": "1586642439974953077",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "roleinfo",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953078",
+   "command_id_after": "1586642439974953078",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "list",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953079",
+   "command_id_after": "1586642439974953079",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "vcinfo",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953080",
+   "command_id_after": "1586642439974953080",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "channelinfo",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642439974953081",
+   "command_id_after": "1586642439974953081",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "ping",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440398569612",
+   "command_id_after": "1586642440398569612",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "report",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440398569614",
+   "command_id_after": "1586642440398569614",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "setup",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440398569616",
+   "command_id_after": "1586642440398569616",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "staff",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440398569617",
+   "command_id_after": "1586642440398569617",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "girl",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440398569619",
+   "command_id_after": "1586642440398569619",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "vip",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440398569620",
+   "command_id_after": "1586642440398569620",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "guest",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945372",
+   "command_id_after": "1586642440670945372",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "friend",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945373",
+   "command_id_after": "1586642440670945373",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "afk",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945374",
+   "command_id_after": "1586642440670945374",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "embed",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945375",
+   "command_id_after": "1586642440670945375",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "media",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945376",
+   "command_id_after": "1586642440670945376",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "gstart",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945377",
+   "command_id_after": "1586642440670945377",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "gend",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945378",
+   "command_id_after": "1586642440670945378",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "greroll",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945380",
+   "command_id_after": "1586642440670945380",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "glist",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642440670945381",
+   "command_id_after": "1586642440670945381",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "steal",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751755",
+   "command_id_after": "1586642441006751755",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "timer",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751756",
+   "command_id_after": "1586642441006751756",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "nightmode",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751757",
+   "command_id_after": "1586642441006751757",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "profile",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751758",
+   "command_id_after": "1586642441006751758",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "antinuke",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751759",
+   "command_id_after": "1586642441006751759",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "whitelist",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751760",
+   "command_id_after": "1586642441006751760",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "whitelisted",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751761",
+   "command_id_after": "1586642441006751761",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "whitelistreset",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751762",
+   "command_id_after": "1586642441006751762",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unwhitelist",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441006751763",
+   "command_id_after": "1586642441006751763",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "extraowner",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076449",
+   "command_id_after": "1586642441254076449",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "stats",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076450",
+   "command_id_after": "1586642441254076450",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "filter",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076451",
+   "command_id_after": "1586642441254076451",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "log",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076452",
+   "command_id_after": "1586642441254076452",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "createrr",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076453",
+   "command_id_after": "1586642441254076453",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "dmrr",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076454",
+   "command_id_after": "1586642441254076454",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "translate",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076455",
+   "command_id_after": "1586642441254076455",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "nick",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076456",
+   "command_id_after": "1586642441254076456",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "setlevelrole",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441254076457",
+   "command_id_after": "1586642441254076457",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "removelevelrole",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315452",
+   "command_id_after": "1586642441472315452",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "listlevelroles",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315454",
+   "command_id_after": "1586642441472315454",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "resetxp",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315455",
+   "command_id_after": "1586642441472315455",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "setxp",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315456",
+   "command_id_after": "1586642441472315456",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "setlevel",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315457",
+   "command_id_after": "1586642441472315457",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "verification",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315458",
+   "command_id_after": "1586642441472315458",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "branding",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315459",
+   "command_id_after": "1586642441472315459",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "premium",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315460",
+   "command_id_after": "1586642441472315460",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "marry",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441472315461",
+   "command_id_after": "1586642441472315461",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "emojisync",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510933",
+   "command_id_after": "1586642441673510933",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "bioshow",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510934",
+   "command_id_after": "1586642441673510934",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "starboard",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510935",
+   "command_id_after": "1586642441673510935",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "confession",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510936",
+   "command_id_after": "1586642441673510936",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "todo",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510937",
+   "command_id_after": "1586642441673510937",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "playlist",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510938",
+   "command_id_after": "1586642441673510938",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "convert",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510939",
+   "command_id_after": "1586642441673510939",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "ban",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510940",
+   "command_id_after": "1586642441673510940",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unban",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510941",
+   "command_id_after": "1586642441673510941",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "mute",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642441673510942",
+   "command_id_after": "1586642441673510942",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unmute",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701446",
+   "command_id_after": "1586642442025701446",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "lock",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701447",
+   "command_id_after": "1586642442025701447",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unlock",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701448",
+   "command_id_after": "1586642442025701448",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "hide",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701449",
+   "command_id_after": "1586642442025701449",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unhide",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701450",
+   "command_id_after": "1586642442025701450",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "kick",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701451",
+   "command_id_after": "1586642442025701451",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "warn",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701452",
+   "command_id_after": "1586642442025701452",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "clearwarns",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701453",
+   "command_id_after": "1586642442025701453",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unlockall",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701454",
+   "command_id_after": "1586642442025701454",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "lockall",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442025701455",
+   "command_id_after": "1586642442025701455",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "give",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617806",
+   "command_id_after": "1586642442277617806",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "hideall",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617807",
+   "command_id_after": "1586642442277617807",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unhideall",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617808",
+   "command_id_after": "1586642442277617808",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "prefix",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617809",
+   "command_id_after": "1586642442277617809",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "clone",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617810",
+   "command_id_after": "1586642442277617810",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "nuke",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617811",
+   "command_id_after": "1586642442277617811",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "slowmode",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617812",
+   "command_id_after": "1586642442277617812",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unslowmode",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617813",
+   "command_id_after": "1586642442277617813",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "unbanall",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617814",
+   "command_id_after": "1586642442277617814",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "audit",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586642442277617815",
+   "command_id_after": "1586642442277617815",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  },
+  {
+   "name": "automationplus",
+   "type": 1,
+   "scope": "global",
+   "command_id_before": "1586804104687001751",
+   "command_id_after": "1586804104687001751",
+   "guild_id": null,
+   "duplicate_status": "canonical-preserved",
+   "verification": "remote-fetch-before+after"
+  }
+ ],
+ "removed_guild_registrations": [
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "help",
+   "type": 1,
+   "removed_id": "1586143820201070783"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "info",
+   "type": 1,
+   "removed_id": "1586143820201070784"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "avatar",
+   "type": 1,
+   "removed_id": "1586143820201070785"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "servericon",
+   "type": 1,
+   "removed_id": "1586143820201070786"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "membercount",
+   "type": 1,
+   "removed_id": "1586143820201070787"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "poll",
+   "type": 1,
+   "removed_id": "1586143820201070788"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "urban",
+   "type": 1,
+   "removed_id": "1586143820201070789"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "play",
+   "type": 1,
+   "removed_id": "1586143820201070790"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "nowplaying",
+   "type": 1,
+   "removed_id": "1586143820201070791"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "autoplay",
+   "type": 1,
+   "removed_id": "1586143820523770088"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "loop",
+   "type": 1,
+   "removed_id": "1586143820523770089"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "pause",
+   "type": 1,
+   "removed_id": "1586143820523770090"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "resume",
+   "type": 1,
+   "removed_id": "1586143820523770091"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "skip",
+   "type": 1,
+   "removed_id": "1586143820523770092"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "stop",
+   "type": 1,
+   "removed_id": "1586143820523770093"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "volume",
+   "type": 1,
+   "removed_id": "1586143820523770094"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "queue",
+   "type": 1,
+   "removed_id": "1586143820523770095"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "disconnect",
+   "type": 1,
+   "removed_id": "1586143820523770096"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "automod",
+   "type": 1,
+   "removed_id": "1586143820523770097"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "greet",
+   "type": 1,
+   "removed_id": "1586143820871893112"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "banner",
+   "type": 1,
+   "removed_id": "1586143820871893113"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "serverinfo",
+   "type": 1,
+   "removed_id": "1586143820871893114"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "userinfo",
+   "type": 1,
+   "removed_id": "1586143820871893115"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "roleinfo",
+   "type": 1,
+   "removed_id": "1586143820871893116"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "list",
+   "type": 1,
+   "removed_id": "1586143820871893117"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "vcinfo",
+   "type": 1,
+   "removed_id": "1586143820871893118"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "channelinfo",
+   "type": 1,
+   "removed_id": "1586143820871893119"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "ping",
+   "type": 1,
+   "removed_id": "1586143820871893120"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "report",
+   "type": 1,
+   "removed_id": "1586143820871893121"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "setup",
+   "type": 1,
+   "removed_id": "1586143821194989771"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "staff",
+   "type": 1,
+   "removed_id": "1586143821194989772"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "girl",
+   "type": 1,
+   "removed_id": "1586143821194989773"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "vip",
+   "type": 1,
+   "removed_id": "1586143821194989774"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "guest",
+   "type": 1,
+   "removed_id": "1586143821194989775"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "friend",
+   "type": 1,
+   "removed_id": "1586143821194989776"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "afk",
+   "type": 1,
+   "removed_id": "1586143821194989777"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "embed",
+   "type": 1,
+   "removed_id": "1586143821194989778"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "media",
+   "type": 1,
+   "removed_id": "1586143821194989779"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "gstart",
+   "type": 1,
+   "removed_id": "1586143821513760789"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "gend",
+   "type": 1,
+   "removed_id": "1586143821513760790"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "greroll",
+   "type": 1,
+   "removed_id": "1586143821513760791"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "glist",
+   "type": 1,
+   "removed_id": "1586143821513760792"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "steal",
+   "type": 1,
+   "removed_id": "1586143821513760793"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "timer",
+   "type": 1,
+   "removed_id": "1586143821513760794"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "nightmode",
+   "type": 1,
+   "removed_id": "1586143821513760795"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "profile",
+   "type": 1,
+   "removed_id": "1586143821513760796"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "antinuke",
+   "type": 1,
+   "removed_id": "1586143821513760797"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "whitelist",
+   "type": 1,
+   "removed_id": "1586143821513760798"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "whitelisted",
+   "type": 1,
+   "removed_id": "1586143822013014077"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "whitelistreset",
+   "type": 1,
+   "removed_id": "1586143822013014078"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unwhitelist",
+   "type": 1,
+   "removed_id": "1586143822013014079"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "extraowner",
+   "type": 1,
+   "removed_id": "1586143822013014080"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "stats",
+   "type": 1,
+   "removed_id": "1586143822013014081"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "filter",
+   "type": 1,
+   "removed_id": "1586143822013014082"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "log",
+   "type": 1,
+   "removed_id": "1586143822013014084"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "createrr",
+   "type": 1,
+   "removed_id": "1586143822013014085"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "dmrr",
+   "type": 1,
+   "removed_id": "1586143822013014086"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "translate",
+   "type": 1,
+   "removed_id": "1586143822448955452"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "nick",
+   "type": 1,
+   "removed_id": "1586143822448955453"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "setlevelrole",
+   "type": 1,
+   "removed_id": "1586143822448955454"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "removelevelrole",
+   "type": 1,
+   "removed_id": "1586143822448955455"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "listlevelroles",
+   "type": 1,
+   "removed_id": "1586143822448955456"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "resetxp",
+   "type": 1,
+   "removed_id": "1586143822448955457"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "setxp",
+   "type": 1,
+   "removed_id": "1586143822448955458"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "setlevel",
+   "type": 1,
+   "removed_id": "1586143822448955459"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "verification",
+   "type": 1,
+   "removed_id": "1586143822448955460"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "branding",
+   "type": 1,
+   "removed_id": "1586143822448955461"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "premium",
+   "type": 1,
+   "removed_id": "1586143822713327657"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "marry",
+   "type": 1,
+   "removed_id": "1586143822713327658"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "emojisync",
+   "type": 1,
+   "removed_id": "1586143822713327659"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "bioshow",
+   "type": 1,
+   "removed_id": "1586143822713327660"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "starboard",
+   "type": 1,
+   "removed_id": "1586143822713327661"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "confession",
+   "type": 1,
+   "removed_id": "1586143822713327662"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "todo",
+   "type": 1,
+   "removed_id": "1586143822713327663"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "playlist",
+   "type": 1,
+   "removed_id": "1586143822713327664"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "convert",
+   "type": 1,
+   "removed_id": "1586143822713327665"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "ban",
+   "type": 1,
+   "removed_id": "1586143822713327666"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unban",
+   "type": 1,
+   "removed_id": "1586143822885421056"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "mute",
+   "type": 1,
+   "removed_id": "1586143822885421057"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unmute",
+   "type": 1,
+   "removed_id": "1586143822885421058"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "lock",
+   "type": 1,
+   "removed_id": "1586143822885421059"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unlock",
+   "type": 1,
+   "removed_id": "1586143822885421060"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "hide",
+   "type": 1,
+   "removed_id": "1586143822885421061"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unhide",
+   "type": 1,
+   "removed_id": "1586143822885421062"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "kick",
+   "type": 1,
+   "removed_id": "1586143822885421063"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "warn",
+   "type": 1,
+   "removed_id": "1586143822885421064"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "clearwarns",
+   "type": 1,
+   "removed_id": "1586143822885421065"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unlockall",
+   "type": 1,
+   "removed_id": "1586143823061586042"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "lockall",
+   "type": 1,
+   "removed_id": "1586143823061586043"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "give",
+   "type": 1,
+   "removed_id": "1586143823061586044"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "hideall",
+   "type": 1,
+   "removed_id": "1586143823061586045"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unhideall",
+   "type": 1,
+   "removed_id": "1586143823061586046"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "prefix",
+   "type": 1,
+   "removed_id": "1586143823061586047"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "clone",
+   "type": 1,
+   "removed_id": "1586143823061586048"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "nuke",
+   "type": 1,
+   "removed_id": "1586143823061586049"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "slowmode",
+   "type": 1,
+   "removed_id": "1586143823061586050"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unslowmode",
+   "type": 1,
+   "removed_id": "1586143823061586051"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "unbanall",
+   "type": 1,
+   "removed_id": "1586143823166447656"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "audit",
+   "type": 1,
+   "removed_id": "1586143823166447657"
+  },
+  {
+   "guild_id": "1362426611680674013",
+   "guild": "SHOROT",
+   "name": "automationplus",
+   "type": 1,
+   "removed_id": "1586804090803986544"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "help",
+   "type": 1,
+   "removed_id": "1586143828086231211"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "info",
+   "type": 1,
+   "removed_id": "1586143828086231212"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "avatar",
+   "type": 1,
+   "removed_id": "1586143828086231213"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "servericon",
+   "type": 1,
+   "removed_id": "1586143828086231214"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "membercount",
+   "type": 1,
+   "removed_id": "1586143828086231215"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "poll",
+   "type": 1,
+   "removed_id": "1586143828086231216"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "urban",
+   "type": 1,
+   "removed_id": "1586143828086231217"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "play",
+   "type": 1,
+   "removed_id": "1586143828086231218"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "nowplaying",
+   "type": 1,
+   "removed_id": "1586143828086231219"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "autoplay",
+   "type": 1,
+   "removed_id": "1586143828086231220"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "loop",
+   "type": 1,
+   "removed_id": "1586143828358864916"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "pause",
+   "type": 1,
+   "removed_id": "1586143828358864917"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "resume",
+   "type": 1,
+   "removed_id": "1586143828358864918"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "skip",
+   "type": 1,
+   "removed_id": "1586143828358864919"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "stop",
+   "type": 1,
+   "removed_id": "1586143828358864920"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "volume",
+   "type": 1,
+   "removed_id": "1586143828358864921"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "queue",
+   "type": 1,
+   "removed_id": "1586143828358864922"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "disconnect",
+   "type": 1,
+   "removed_id": "1586143828358864923"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "automod",
+   "type": 1,
+   "removed_id": "1586143828358864924"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "greet",
+   "type": 1,
+   "removed_id": "1586143828757450842"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "banner",
+   "type": 1,
+   "removed_id": "1586143828757450843"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "serverinfo",
+   "type": 1,
+   "removed_id": "1586143828757450844"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "userinfo",
+   "type": 1,
+   "removed_id": "1586143828757450845"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "roleinfo",
+   "type": 1,
+   "removed_id": "1586143828757450846"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "list",
+   "type": 1,
+   "removed_id": "1586143828757450847"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "vcinfo",
+   "type": 1,
+   "removed_id": "1586143828757450848"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "channelinfo",
+   "type": 1,
+   "removed_id": "1586143828757450850"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "ping",
+   "type": 1,
+   "removed_id": "1586143828757450851"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "report",
+   "type": 1,
+   "removed_id": "1586143828899795078"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "setup",
+   "type": 1,
+   "removed_id": "1586143828899795079"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "staff",
+   "type": 1,
+   "removed_id": "1586143828899795080"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "girl",
+   "type": 1,
+   "removed_id": "1586143828899795081"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "vip",
+   "type": 1,
+   "removed_id": "1586143828899795082"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "guest",
+   "type": 1,
+   "removed_id": "1586143828899795083"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "friend",
+   "type": 1,
+   "removed_id": "1586143828899795084"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "afk",
+   "type": 1,
+   "removed_id": "1586143828899795085"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "embed",
+   "type": 1,
+   "removed_id": "1586143828899795086"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "media",
+   "type": 1,
+   "removed_id": "1586143828899795087"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "gstart",
+   "type": 1,
+   "removed_id": "1586143829117894678"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "gend",
+   "type": 1,
+   "removed_id": "1586143829117894679"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "greroll",
+   "type": 1,
+   "removed_id": "1586143829117894681"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "glist",
+   "type": 1,
+   "removed_id": "1586143829117894683"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "steal",
+   "type": 1,
+   "removed_id": "1586143829117894684"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "timer",
+   "type": 1,
+   "removed_id": "1586143829117894685"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "nightmode",
+   "type": 1,
+   "removed_id": "1586143829117894686"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "profile",
+   "type": 1,
+   "removed_id": "1586143829117894687"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "antinuke",
+   "type": 1,
+   "removed_id": "1586143829285802037"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "whitelist",
+   "type": 1,
+   "removed_id": "1586143829285802038"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "whitelisted",
+   "type": 1,
+   "removed_id": "1586143829285802039"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "whitelistreset",
+   "type": 1,
+   "removed_id": "1586143829285802040"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unwhitelist",
+   "type": 1,
+   "removed_id": "1586143829285802041"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "extraowner",
+   "type": 1,
+   "removed_id": "1586143829285802042"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "stats",
+   "type": 1,
+   "removed_id": "1586143829285802043"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "filter",
+   "type": 1,
+   "removed_id": "1586143829285802044"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "log",
+   "type": 1,
+   "removed_id": "1586143829285802045"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "createrr",
+   "type": 1,
+   "removed_id": "1586143829285802046"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "dmrr",
+   "type": 1,
+   "removed_id": "1586143829474549821"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "translate",
+   "type": 1,
+   "removed_id": "1586143829474549822"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "nick",
+   "type": 1,
+   "removed_id": "1586143829474549823"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "setlevelrole",
+   "type": 1,
+   "removed_id": "1586143829474549824"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "removelevelrole",
+   "type": 1,
+   "removed_id": "1586143829474549825"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "listlevelroles",
+   "type": 1,
+   "removed_id": "1586143829474549826"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "resetxp",
+   "type": 1,
+   "removed_id": "1586143829474549827"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "setxp",
+   "type": 1,
+   "removed_id": "1586143829474549828"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "setlevel",
+   "type": 1,
+   "removed_id": "1586143829474549829"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "verification",
+   "type": 1,
+   "removed_id": "1586143829474549830"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "branding",
+   "type": 1,
+   "removed_id": "1586143829688590366"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "premium",
+   "type": 1,
+   "removed_id": "1586143829688590367"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "marry",
+   "type": 1,
+   "removed_id": "1586143829688590368"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "emojisync",
+   "type": 1,
+   "removed_id": "1586143829688590369"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "bioshow",
+   "type": 1,
+   "removed_id": "1586143829688590370"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "starboard",
+   "type": 1,
+   "removed_id": "1586143829688590371"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "confession",
+   "type": 1,
+   "removed_id": "1586143829688590372"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "todo",
+   "type": 1,
+   "removed_id": "1586143829688590373"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "playlist",
+   "type": 1,
+   "removed_id": "1586143829688590374"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "convert",
+   "type": 1,
+   "removed_id": "1586143829688590375"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "ban",
+   "type": 1,
+   "removed_id": "1586143829914816542"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unban",
+   "type": 1,
+   "removed_id": "1586143829914816543"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "mute",
+   "type": 1,
+   "removed_id": "1586143829914816544"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unmute",
+   "type": 1,
+   "removed_id": "1586143829914816545"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "lock",
+   "type": 1,
+   "removed_id": "1586143829914816546"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unlock",
+   "type": 1,
+   "removed_id": "1586143829914816547"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "hide",
+   "type": 1,
+   "removed_id": "1586143829914816548"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unhide",
+   "type": 1,
+   "removed_id": "1586143829914816549"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "kick",
+   "type": 1,
+   "removed_id": "1586143829914816550"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "warn",
+   "type": 1,
+   "removed_id": "1586143830082719847"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "clearwarns",
+   "type": 1,
+   "removed_id": "1586143830082719848"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unlockall",
+   "type": 1,
+   "removed_id": "1586143830082719849"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "lockall",
+   "type": 1,
+   "removed_id": "1586143830082719850"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "give",
+   "type": 1,
+   "removed_id": "1586143830082719851"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "hideall",
+   "type": 1,
+   "removed_id": "1586143830082719852"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unhideall",
+   "type": 1,
+   "removed_id": "1586143830082719853"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "prefix",
+   "type": 1,
+   "removed_id": "1586143830082719854"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "clone",
+   "type": 1,
+   "removed_id": "1586143830082719855"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "nuke",
+   "type": 1,
+   "removed_id": "1586143830351282268"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "slowmode",
+   "type": 1,
+   "removed_id": "1586143830351282270"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unslowmode",
+   "type": 1,
+   "removed_id": "1586143830351282271"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "unbanall",
+   "type": 1,
+   "removed_id": "1586143830351282272"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "audit",
+   "type": 1,
+   "removed_id": "1586143830351282273"
+  },
+  {
+   "guild_id": "1410643885889290364",
+   "guild": "Cherries",
+   "name": "automationplus",
+   "type": 1,
+   "removed_id": "1586804094205698118"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "help",
+   "type": 1,
+   "removed_id": "1586143834549784696"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "info",
+   "type": 1,
+   "removed_id": "1586143834549784697"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "avatar",
+   "type": 1,
+   "removed_id": "1586143834549784698"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "servericon",
+   "type": 1,
+   "removed_id": "1586143834549784699"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "membercount",
+   "type": 1,
+   "removed_id": "1586143834549784700"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "poll",
+   "type": 1,
+   "removed_id": "1586143834549784701"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "urban",
+   "type": 1,
+   "removed_id": "1586143834549784703"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "play",
+   "type": 1,
+   "removed_id": "1586143834549784705"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "nowplaying",
+   "type": 1,
+   "removed_id": "1586143834830672013"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "autoplay",
+   "type": 1,
+   "removed_id": "1586143834830672014"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "loop",
+   "type": 1,
+   "removed_id": "1586143834830672015"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "pause",
+   "type": 1,
+   "removed_id": "1586143834830672016"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "resume",
+   "type": 1,
+   "removed_id": "1586143834830672017"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "skip",
+   "type": 1,
+   "removed_id": "1586143834830672018"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "stop",
+   "type": 1,
+   "removed_id": "1586143834830672019"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "volume",
+   "type": 1,
+   "removed_id": "1586143834830672020"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "queue",
+   "type": 1,
+   "removed_id": "1586143834830672021"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "disconnect",
+   "type": 1,
+   "removed_id": "1586143834830672022"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "automod",
+   "type": 1,
+   "removed_id": "1586143835128602644"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "greet",
+   "type": 1,
+   "removed_id": "1586143835128602645"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "banner",
+   "type": 1,
+   "removed_id": "1586143835128602646"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "serverinfo",
+   "type": 1,
+   "removed_id": "1586143835128602647"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "userinfo",
+   "type": 1,
+   "removed_id": "1586143835128602648"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "roleinfo",
+   "type": 1,
+   "removed_id": "1586143835128602649"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "list",
+   "type": 1,
+   "removed_id": "1586143835128602650"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "vcinfo",
+   "type": 1,
+   "removed_id": "1586143835128602651"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "channelinfo",
+   "type": 1,
+   "removed_id": "1586143835128602652"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "ping",
+   "type": 1,
+   "removed_id": "1586143835128602653"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "report",
+   "type": 1,
+   "removed_id": "1586143835401101414"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "setup",
+   "type": 1,
+   "removed_id": "1586143835401101415"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "staff",
+   "type": 1,
+   "removed_id": "1586143835900350564"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "girl",
+   "type": 1,
+   "removed_id": "1586143835900350565"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "vip",
+   "type": 1,
+   "removed_id": "1586143835900350566"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "guest",
+   "type": 1,
+   "removed_id": "1586143835900350567"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "friend",
+   "type": 1,
+   "removed_id": "1586143835900350568"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "afk",
+   "type": 1,
+   "removed_id": "1586143835900350569"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "embed",
+   "type": 1,
+   "removed_id": "1586143835900350570"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "media",
+   "type": 1,
+   "removed_id": "1586143835900350571"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "gstart",
+   "type": 1,
+   "removed_id": "1586143835900350572"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "gend",
+   "type": 1,
+   "removed_id": "1586143835900350573"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "greroll",
+   "type": 1,
+   "removed_id": "1586143836185432145"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "glist",
+   "type": 1,
+   "removed_id": "1586143836185432150"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "steal",
+   "type": 1,
+   "removed_id": "1586143836185432152"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "timer",
+   "type": 1,
+   "removed_id": "1586143836185432153"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "nightmode",
+   "type": 1,
+   "removed_id": "1586143836185432154"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "profile",
+   "type": 1,
+   "removed_id": "1586143836428574902"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "antinuke",
+   "type": 1,
+   "removed_id": "1586143836428574903"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "whitelist",
+   "type": 1,
+   "removed_id": "1586143836428574904"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "whitelisted",
+   "type": 1,
+   "removed_id": "1586143836428574905"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "whitelistreset",
+   "type": 1,
+   "removed_id": "1586143836428574906"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unwhitelist",
+   "type": 1,
+   "removed_id": "1586143836428574907"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "extraowner",
+   "type": 1,
+   "removed_id": "1586143836428574908"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "stats",
+   "type": 1,
+   "removed_id": "1586143836428574909"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "filter",
+   "type": 1,
+   "removed_id": "1586143836428574910"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "log",
+   "type": 1,
+   "removed_id": "1586143836428574911"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "createrr",
+   "type": 1,
+   "removed_id": "1586143836659523614"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "dmrr",
+   "type": 1,
+   "removed_id": "1586143836659523615"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "translate",
+   "type": 1,
+   "removed_id": "1586143836659523616"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "nick",
+   "type": 1,
+   "removed_id": "1586143836659523617"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "setlevelrole",
+   "type": 1,
+   "removed_id": "1586143836659523618"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "removelevelrole",
+   "type": 1,
+   "removed_id": "1586143836659523619"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "listlevelroles",
+   "type": 1,
+   "removed_id": "1586143836659523620"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "resetxp",
+   "type": 1,
+   "removed_id": "1586143836659523622"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "setxp",
+   "type": 1,
+   "removed_id": "1586143836659523623"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "setlevel",
+   "type": 1,
+   "removed_id": "1586143836898590874"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "verification",
+   "type": 1,
+   "removed_id": "1586143836898590875"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "branding",
+   "type": 1,
+   "removed_id": "1586143836898590876"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "premium",
+   "type": 1,
+   "removed_id": "1586143836898590877"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "marry",
+   "type": 1,
+   "removed_id": "1586143836898590878"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "emojisync",
+   "type": 1,
+   "removed_id": "1586143836898590879"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "bioshow",
+   "type": 1,
+   "removed_id": "1586143836898590880"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "starboard",
+   "type": 1,
+   "removed_id": "1586143836898590881"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "confession",
+   "type": 1,
+   "removed_id": "1586143836898590882"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "todo",
+   "type": 1,
+   "removed_id": "1586143837246591096"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "playlist",
+   "type": 1,
+   "removed_id": "1586143837246591097"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "convert",
+   "type": 1,
+   "removed_id": "1586143837246591098"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "ban",
+   "type": 1,
+   "removed_id": "1586143837246591099"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unban",
+   "type": 1,
+   "removed_id": "1586143837246591100"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "mute",
+   "type": 1,
+   "removed_id": "1586143837246591101"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unmute",
+   "type": 1,
+   "removed_id": "1586143837246591102"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "lock",
+   "type": 1,
+   "removed_id": "1586143837246591103"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unlock",
+   "type": 1,
+   "removed_id": "1586143837246591104"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "hide",
+   "type": 1,
+   "removed_id": "1586143837246591105"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unhide",
+   "type": 1,
+   "removed_id": "1586143837364166676"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "kick",
+   "type": 1,
+   "removed_id": "1586143837364166677"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "warn",
+   "type": 1,
+   "removed_id": "1586143837364166678"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "clearwarns",
+   "type": 1,
+   "removed_id": "1586143837364166679"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unlockall",
+   "type": 1,
+   "removed_id": "1586143837364166680"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "lockall",
+   "type": 1,
+   "removed_id": "1586143837364166681"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "give",
+   "type": 1,
+   "removed_id": "1586143837364166682"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "hideall",
+   "type": 1,
+   "removed_id": "1586143837364166683"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unhideall",
+   "type": 1,
+   "removed_id": "1586143837364166684"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "prefix",
+   "type": 1,
+   "removed_id": "1586143837364166685"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "clone",
+   "type": 1,
+   "removed_id": "1586143837515030685"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "nuke",
+   "type": 1,
+   "removed_id": "1586143837515030687"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "slowmode",
+   "type": 1,
+   "removed_id": "1586143837515030688"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unslowmode",
+   "type": 1,
+   "removed_id": "1586143837515030689"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "unbanall",
+   "type": 1,
+   "removed_id": "1586143837515030690"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "audit",
+   "type": 1,
+   "removed_id": "1586143837515030691"
+  },
+  {
+   "guild_id": "1433023973393694723",
+   "guild": "RENASCENCE",
+   "name": "automationplus",
+   "type": 1,
+   "removed_id": "1586804098076774560"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "help",
+   "type": 1,
+   "removed_id": "1586143841470255218"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "info",
+   "type": 1,
+   "removed_id": "1586143841470255219"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "avatar",
+   "type": 1,
+   "removed_id": "1586143841470255220"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "servericon",
+   "type": 1,
+   "removed_id": "1586143841470255221"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "membercount",
+   "type": 1,
+   "removed_id": "1586143841470255222"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "poll",
+   "type": 1,
+   "removed_id": "1586143841470255223"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "urban",
+   "type": 1,
+   "removed_id": "1586143841470255224"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "play",
+   "type": 1,
+   "removed_id": "1586143841952469055"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "nowplaying",
+   "type": 1,
+   "removed_id": "1586143841952469056"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "autoplay",
+   "type": 1,
+   "removed_id": "1586143841952469057"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "loop",
+   "type": 1,
+   "removed_id": "1586143841952469058"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "pause",
+   "type": 1,
+   "removed_id": "1586143841952469059"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "resume",
+   "type": 1,
+   "removed_id": "1586143841952469060"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "skip",
+   "type": 1,
+   "removed_id": "1586143841952469061"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "stop",
+   "type": 1,
+   "removed_id": "1586143841952469062"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "volume",
+   "type": 1,
+   "removed_id": "1586143841952469063"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "queue",
+   "type": 1,
+   "removed_id": "1586143841952469064"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "disconnect",
+   "type": 1,
+   "removed_id": "1586143842048934048"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "automod",
+   "type": 1,
+   "removed_id": "1586143842048934050"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "greet",
+   "type": 1,
+   "removed_id": "1586143842048934051"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "banner",
+   "type": 1,
+   "removed_id": "1586143842048934052"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "serverinfo",
+   "type": 1,
+   "removed_id": "1586143842048934053"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "userinfo",
+   "type": 1,
+   "removed_id": "1586143842048934054"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "roleinfo",
+   "type": 1,
+   "removed_id": "1586143842048934055"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "list",
+   "type": 1,
+   "removed_id": "1586143842048934056"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "vcinfo",
+   "type": 1,
+   "removed_id": "1586143842048934057"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "channelinfo",
+   "type": 1,
+   "removed_id": "1586143842195996813"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "ping",
+   "type": 1,
+   "removed_id": "1586143842195996814"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "report",
+   "type": 1,
+   "removed_id": "1586143842195996815"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "setup",
+   "type": 1,
+   "removed_id": "1586143842195996816"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "staff",
+   "type": 1,
+   "removed_id": "1586143842195996817"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "girl",
+   "type": 1,
+   "removed_id": "1586143842195996818"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "vip",
+   "type": 1,
+   "removed_id": "1586143842195996819"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "guest",
+   "type": 1,
+   "removed_id": "1586143842195996820"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "friend",
+   "type": 1,
+   "removed_id": "1586143842195996821"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "afk",
+   "type": 1,
+   "removed_id": "1586143842195996822"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "embed",
+   "type": 1,
+   "removed_id": "1586143842338471997"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "media",
+   "type": 1,
+   "removed_id": "1586143842338471998"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "gstart",
+   "type": 1,
+   "removed_id": "1586143842338471999"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "gend",
+   "type": 1,
+   "removed_id": "1586143842338472000"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "greroll",
+   "type": 1,
+   "removed_id": "1586143842338472001"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "glist",
+   "type": 1,
+   "removed_id": "1586143842338472002"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "steal",
+   "type": 1,
+   "removed_id": "1586143842338472003"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "timer",
+   "type": 1,
+   "removed_id": "1586143842338472004"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "nightmode",
+   "type": 1,
+   "removed_id": "1586143842338472005"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "profile",
+   "type": 1,
+   "removed_id": "1586143842338472006"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "antinuke",
+   "type": 1,
+   "removed_id": "1586143842472566804"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "whitelist",
+   "type": 1,
+   "removed_id": "1586143842472566805"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "whitelisted",
+   "type": 1,
+   "removed_id": "1586143842472566806"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "whitelistreset",
+   "type": 1,
+   "removed_id": "1586143842472566807"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unwhitelist",
+   "type": 1,
+   "removed_id": "1586143842472566808"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "extraowner",
+   "type": 1,
+   "removed_id": "1586143842472566809"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "stats",
+   "type": 1,
+   "removed_id": "1586143842472566810"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "filter",
+   "type": 1,
+   "removed_id": "1586143842472566811"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "log",
+   "type": 1,
+   "removed_id": "1586143842472566812"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "createrr",
+   "type": 1,
+   "removed_id": "1586143842472566813"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "dmrr",
+   "type": 1,
+   "removed_id": "1586143842657112064"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "translate",
+   "type": 1,
+   "removed_id": "1586143842657112065"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "nick",
+   "type": 1,
+   "removed_id": "1586143842657112066"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "setlevelrole",
+   "type": 1,
+   "removed_id": "1586143842657112067"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "removelevelrole",
+   "type": 1,
+   "removed_id": "1586143842657112068"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "listlevelroles",
+   "type": 1,
+   "removed_id": "1586143842657112069"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "resetxp",
+   "type": 1,
+   "removed_id": "1586143842657112070"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "setxp",
+   "type": 1,
+   "removed_id": "1586143842657112071"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "setlevel",
+   "type": 1,
+   "removed_id": "1586143842657112072"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "verification",
+   "type": 1,
+   "removed_id": "1586143842657112073"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "branding",
+   "type": 1,
+   "removed_id": "1586143842762236066"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "premium",
+   "type": 1,
+   "removed_id": "1586143842762236067"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "marry",
+   "type": 1,
+   "removed_id": "1586143842762236068"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "emojisync",
+   "type": 1,
+   "removed_id": "1586143842762236069"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "bioshow",
+   "type": 1,
+   "removed_id": "1586143842762236070"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "starboard",
+   "type": 1,
+   "removed_id": "1586143842762236071"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "confession",
+   "type": 1,
+   "removed_id": "1586143842762236072"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "todo",
+   "type": 1,
+   "removed_id": "1586143842762236073"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "playlist",
+   "type": 1,
+   "removed_id": "1586143842762236074"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "convert",
+   "type": 1,
+   "removed_id": "1586143842762236075"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "ban",
+   "type": 1,
+   "removed_id": "1586143842871148734"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unban",
+   "type": 1,
+   "removed_id": "1586143842871148735"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "mute",
+   "type": 1,
+   "removed_id": "1586143842871148736"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unmute",
+   "type": 1,
+   "removed_id": "1586143842871148737"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "lock",
+   "type": 1,
+   "removed_id": "1586143842871148738"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unlock",
+   "type": 1,
+   "removed_id": "1586143842871148739"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "hide",
+   "type": 1,
+   "removed_id": "1586143842871148740"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unhide",
+   "type": 1,
+   "removed_id": "1586143842871148741"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "kick",
+   "type": 1,
+   "removed_id": "1586143842871148742"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "warn",
+   "type": 1,
+   "removed_id": "1586143842871148743"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "clearwarns",
+   "type": 1,
+   "removed_id": "1586143843005374474"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unlockall",
+   "type": 1,
+   "removed_id": "1586143843005374475"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "lockall",
+   "type": 1,
+   "removed_id": "1586143843005374476"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "give",
+   "type": 1,
+   "removed_id": "1586143843005374477"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "hideall",
+   "type": 1,
+   "removed_id": "1586143843005374478"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unhideall",
+   "type": 1,
+   "removed_id": "1586143843005374479"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "prefix",
+   "type": 1,
+   "removed_id": "1586143843005374480"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "clone",
+   "type": 1,
+   "removed_id": "1586143843005374481"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "nuke",
+   "type": 1,
+   "removed_id": "1586143843005374482"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "slowmode",
+   "type": 1,
+   "removed_id": "1586143843005374483"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unslowmode",
+   "type": 1,
+   "removed_id": "1586143843143913555"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "unbanall",
+   "type": 1,
+   "removed_id": "1586143843143913556"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "audit",
+   "type": 1,
+   "removed_id": "1586143843143913557"
+  },
+  {
+   "guild_id": "1548953392192167984",
+   "guild": "ZEINX !! DEV",
+   "name": "automationplus",
+   "type": 1,
+   "removed_id": "1586804102044717167"
+  }
+ ],
+ "removed_total": 400,
+ "git": {
+  "branch": "slash-dedupe-killfix"
+ }
+}

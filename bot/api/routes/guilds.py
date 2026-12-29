@@ -553,7 +553,7 @@ async def get_guild_antinuke(guild_id: int, bot: "nylia" = Depends(get_bot)):
     )
 
 @router.patch("/{guild_id}/antinuke", summary="Update AntiNuke config")
-async def patch_guild_antinuke(guild_id: int, data: AntiNukeUpdate):
+async def patch_guild_antinuke(guild_id: int, data: AntiNukeUpdate, bot: "nylia" = Depends(get_bot)):
     import aiosqlite
 
     from utils.antinuke_wl import WHITELIST_COLUMNS as WB_COLS, ensure_whitelist_schema
@@ -1399,6 +1399,32 @@ async def post_guild_logging_test(guild_id: int, data: LoggingTestRequest, bot: 
             "message_id": result.get("message_id"),
             "destination_channel_id": result.get("destination_channel_id"),
         })
+    return {"guild_id": guild_id, "results": results}
+
+
+@router.get("/{guild_id}/logging/history", summary="Recent persistent log events for this guild ONLY (strict isolation)")
+async def get_guild_logging_history(guild_id: int, limit: int = 50, bot: "nylia" = Depends(get_bot)):
+    cog = bot.get_cog("Logging")
+    if not cog:
+        raise HTTPException(status_code=503, detail="Logging service is currently unavailable.")
+    events = await cog.get_recent_events(guild_id, limit=limit)
+    return {"guild_id": guild_id, "events": events}
+
+
+class LoggingRetryRequest(BaseModel):
+    category: Optional[str] = None
+    limit: int = 20
+
+
+@router.post("/{guild_id}/logging/retry-failed", summary="Retry eligible failed log deliveries from persistent storage")
+async def post_guild_logging_retry(guild_id: int, data: LoggingRetryRequest, bot: "nylia" = Depends(get_bot)):
+    cog = bot.get_cog("Logging")
+    if not cog:
+        raise HTTPException(status_code=503, detail="Logging service is currently unavailable.")
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Guild not found or bot has no access.")
+    results = await cog.retry_failed_deliveries(guild, category=data.category, limit=data.limit)
     return {"guild_id": guild_id, "results": results}
 
 

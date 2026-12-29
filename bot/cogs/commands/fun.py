@@ -24,50 +24,9 @@ from typing import Optional
 from utils.Tools import blacklist_check, ignore_check
 from utils.cv2 import CV2
 
-# Curated fallback action GIFs (fast, reliable CDN links)
-FALLBACK_GIFS = {
-    "hug": [
-        "https://cdn.weeb.sh/images/Hyec0U3Z-.gif",
-        "https://cdn.weeb.sh/images/Sk-xxs3C-.gif",
-        "https://media.tenor.com/kCZvsN305zkAAAAC/hug-anime.gif"
-    ],
-    "kiss": [
-        "https://cdn.weeb.sh/images/ry94V1tbM.gif",
-        "https://cdn.weeb.sh/images/B1V4u651z.gif",
-        "https://media.tenor.com/F02Ep3b2qJgAAAAC/cute-kawaii.gif"
-    ],
-    "pat": [
-        "https://cdn.weeb.sh/images/H1sCollective-.gif",
-        "https://cdn.weeb.sh/images/r1Te8s3wb.gif",
-        "https://media.tenor.com/DCMuJ1kJW94AAAAC/pat-anime.gif"
-    ],
-    "slap": [
-        "https://cdn.weeb.sh/images/ByHUMtPwf.gif",
-        "https://cdn.weeb.sh/images/rJ651kFwb.gif",
-        "https://media.tenor.com/Ws6Dm1ZW_vMAAAAC/girl-slap.gif"
-    ],
-    "tickle": [
-        "https://cdn.weeb.sh/images/rJgV8s2v-.gif",
-        "https://media.tenor.com/3wZ3c4q-190AAAAC/tickle-anime.gif"
-    ],
-    "cuddle": [
-        "https://cdn.weeb.sh/images/BkTeG5lwb.gif",
-        "https://media.tenor.com/2v3b_k5y-48AAAAC/cuddle-anime.gif"
-    ],
-    "spank": [
-        "https://media.tenor.com/spank-anime.gif",
-        "https://media.tenor.com/d_spank.gif"
-    ],
-    "poke": ["https://nekos.best/api/v2/poke/85c835dc-d895-4dc6-bed4-d2f6153d986a.gif"],
-    "punch": ["https://nekos.best/api/v2/punch/1b82d44d-9005-4aa8-abe3-e0f83e09102b.gif"],
-    "bite": ["https://nekos.best/api/v2/bite/d8cecef7-fa9e-404f-8349-15275c616699.gif"],
-    "lick": ["https://cdn.otakugifs.xyz/gifs/lick/e7796447a4db880"],
-    "cry": ["https://nekos.best/api/v2/cry/abd14c45-b660-43c9-9c57-6a19421b9e88.gif"],
-    "dance": ["https://nekos.best/api/v2/dance/4b43019f-b9e4-4478-97d9-5db62dd05578.gif"],
-    "laugh": ["https://nekos.best/api/v2/laugh/4d0a90e2-94e9-4fa5-a746-c81426b0d849.gif"],
-    "wave": ["https://nekos.best/api/v2/wave/f67ffe5d-ef7b-48c5-a0f3-f967f9971b9f.gif"],
-    "handhold": ["https://nekos.best/api/v2/handhold/20da2917-32f6-4399-b387-0e16f920cb92.gif"],
-}
+# Interaction media is resolved by the shared helper (utils.interaction_media):
+# otakugifs API -> nekos.best -> verified CDN fallbacks -> local GIF file.
+from utils.interaction_media import FALLBACK_GIFS, fetch_action_gif as _fetch_action_gif, local_fallback_path
 
 TRUTH_QUESTIONS = [
     "What is the most embarrassing thing in your search history?",
@@ -99,33 +58,8 @@ class Fun(commands.Cog):
         self.bot = bot
 
     async def fetch_action_gif(self, action: str) -> Optional[str]:
-        """Fetch an action GIF from otakugifs.xyz (reliable, no auth needed)."""
-        try:
-            url = f"https://api.otakugifs.xyz/gif?reaction={action}"
-            timeout = aiohttp.ClientTimeout(total=5)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.get(url) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        gif = data.get("reaction") or data.get("url")
-                        if gif:
-                            return gif
-        except Exception:
-            pass
-        # Fallback: nekos.best API
-        try:
-            url2 = f"https://nekos.best/api/v2/{action}"
-            timeout2 = aiohttp.ClientTimeout(total=5)
-            async with aiohttp.ClientSession(timeout=timeout2) as session2:
-                async with session2.get(url2) as resp2:
-                    if resp2.status == 200:
-                        data2 = await resp2.json()
-                        results = data2.get("results", [])
-                        if results:
-                            return results[0].get("url")
-        except Exception:
-            pass
-        return None
+        """Resolve an action GIF URL via the shared media helper."""
+        return await _fetch_action_gif(action)
 
     async def send_action(self, ctx, user: discord.Member, action: str, verb: str):
         if user == ctx.author:
@@ -141,7 +75,13 @@ class Fun(commands.Cog):
         if gif_url:
             embed.set_image(url=gif_url)
         embed.set_footer(text=f"Requested by {ctx.author.display_name}")
-        await ctx.send(embed=embed)
+        if gif_url:
+            return await ctx.send(embed=embed)
+        local = local_fallback_path(action)
+        if local is not None:
+            embed.set_image(url=f"attachment://{local.name}")
+            return await ctx.send(embed=embed, file=discord.File(str(local), filename=local.name))
+        return await ctx.send(embed=embed)
 
     async def send_self_action(self, ctx, action: str, verb: str, member=None):
         """Self (or optional-target) actions: cry/dance/laugh/wave."""
@@ -158,18 +98,35 @@ class Fun(commands.Cog):
         if gif_url:
             embed.set_image(url=gif_url)
         embed.set_footer(text=f"Requested by {ctx.author.display_name}")
-        await ctx.send(embed=embed)
+        if gif_url:
+            return await ctx.send(embed=embed)
+        local = local_fallback_path(action)
+        if local is not None:
+            embed.set_image(url=f"attachment://{local.name}")
+            return await ctx.send(embed=embed, file=discord.File(str(local), filename=local.name))
+        return await ctx.send(embed=embed)
 
-    async def send_fictional_action(self, ctx, user: discord.Member, verb: str):
-        """Playful, non-graphic fictional interactions (kill/stab/bully)."""
+    async def send_fictional_action(self, ctx, user: discord.Member, verb: str, action: str = "kill"):
+        """Playful, non-graphic fictional interactions (kill/stab/bully) with GIF."""
         if user == ctx.author:
             return await ctx.send(f"You cannot do that to yourself, silly! <:cross:1586635597894914220>")
         embed = discord.Embed(
             description=f"**{ctx.author.mention}** {verb} **{user.mention}**! 💥",
             color=0xFF0000,
         )
+        embed.set_author(name=ctx.author.display_name, icon_url=ctx.author.display_avatar.url)
+        embed.set_thumbnail(url=user.display_avatar.url)
         embed.set_footer(text="Playful fictional interaction • Requested by " + ctx.author.display_name)
-        await ctx.send(embed=embed)
+        gif_url = await self.fetch_action_gif(action)
+        if gif_url:
+            embed.set_image(url=gif_url)
+            return await ctx.send(embed=embed)
+        local = local_fallback_path(action)
+        if local is not None:
+            embed.set_image(url=f"attachment://{local.name}")
+            return await ctx.send(embed=embed, file=discord.File(str(local), filename=local.name))
+        # Last resort: complete readable response (never emoji-only).
+        return await ctx.send(embed=embed)
 
     # ── Matchmaking / Ship ──────────────────────────────────────────────────────────
     @commands.command(name="ship", aliases=["shipp", "love"])
@@ -314,21 +271,21 @@ class Fun(commands.Cog):
     @ignore_check()
     async def kill(self, ctx, user: discord.Member):
         """Playfully defeat someone in a cartoon duel (fictional)!"""
-        await self.send_fictional_action(ctx, user, "playfully defeats in a cartoon duel")
+        await self.send_fictional_action(ctx, user, "playfully defeats in a cartoon duel", action="kill")
 
     @commands.command(name="stab")
     @blacklist_check()
     @ignore_check()
     async def stab(self, ctx, user: discord.Member):
         """Playfully bonk someone with a foam sword (fictional)!"""
-        await self.send_fictional_action(ctx, user, "playfully bonks with a foam sword")
+        await self.send_fictional_action(ctx, user, "playfully bonks with a foam sword", action="stab")
 
     @commands.command(name="bully")
     @blacklist_check()
     @ignore_check()
     async def bully(self, ctx, user: discord.Member):
         """Playfully tease someone (fictional, friendly)!"""
-        await self.send_fictional_action(ctx, user, "playfully teases")
+        await self.send_fictional_action(ctx, user, "playfully teases", action="bully")
 
     # ── Animals & Media ───────────────────────────────────────────────────────────
     @commands.command(name="mydog", aliases=["dog", "doggo", "puppy"])

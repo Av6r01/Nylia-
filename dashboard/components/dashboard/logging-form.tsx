@@ -65,14 +65,34 @@ export function LoggingForm({ initialConfig, channels, guildId }: LoggingFormPro
   const [saving, setSaving] = useState(false);
   const [statusData, setStatusData] = useState<any>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [history, setHistory] = useState<any[]>([]);
 
   const refreshStatus = async () => {
     try {
       const s = await api.getLoggingStatus(guildId);
       setStatusData(s);
+      try {
+        const h = await api.getLoggingHistory(guildId, 15);
+        setHistory(h?.events || []);
+      } catch {}
       return s;
     } catch {
       return null;
+    }
+  };
+
+  const handleRetryFailed = async () => {
+    setBusyAction("retry");
+    try {
+      const res = await api.retryLogging(guildId);
+      const results: any[] = res?.results || [];
+      const ok = results.filter((r) => r.status === "delivered").length;
+      toast.success(`Retried ${results.length} failed log(s): ${ok} delivered`);
+    } catch {
+      toast.error("Retry failed — logging service unavailable");
+    } finally {
+      setBusyAction(null);
+      await refreshStatus();
     }
   };
 
@@ -293,6 +313,23 @@ export function LoggingForm({ initialConfig, channels, guildId }: LoggingFormPro
             <Button variant="ghost" onClick={refreshConfigs} className="w-full mt-2 py-4 rounded-[24px] font-black uppercase tracking-tighter text-[11px] gap-2 text-slate-400">
                <RefreshCw className="h-3.5 w-3.5" /> Refresh Status
             </Button>
+            <Button variant="outline" onClick={handleRetryFailed} disabled={busyAction !== null} className="w-full mt-2 py-5 rounded-[24px] font-black uppercase tracking-tighter text-[11px] gap-2 border-slate-700">
+               <RefreshCw className="h-3.5 w-3.5" /> Retry Failed Deliveries
+            </Button>
+            {history.length > 0 && (
+              <div className="p-4 bg-black/20 rounded-2xl border border-white/5 space-y-2">
+                <p className="text-[10px] uppercase font-bold text-slate-500">Recent Deliveries</p>
+                {history.slice(0, 8).map((h: any) => (
+                  <div key={h.id} className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-slate-300 font-medium truncate">{h.category}</span>
+                    <span className={h.status === "delivered" ? "text-emerald-400 font-black" : h.status === "failed" ? "text-red-400 font-black" : "text-slate-400 font-black"}>
+                      {h.status}
+                    </span>
+                  </div>
+                ))}
+                <p className="text-[10px] text-slate-500">{history.filter((h: any) => h.status === "failed").length} failed in recent history</p>
+              </div>
+            )}
          </section>
 
          <div className="bg-[#141B2D] border border-slate-800 rounded-[40px] p-8 shadow-xl">

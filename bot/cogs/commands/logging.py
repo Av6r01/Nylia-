@@ -98,6 +98,10 @@ CONFIG_FILE = str(_BOT_DIR / "jsondb" / "logging_config.json")
 
 LOGS_DIR = str(_BOT_DIR / "logs")
 
+# Persistent event store (server activity). Discord delivery failures
+# never delete the row; recovery/retry read from here. See _persist_event.
+LOG_DB_PATH = str(_BOT_DIR / "db" / "server_logs.db")
+
 MAX_AUDIT_CACHE_SIZE = 1000
 
 AUDIT_CACHE_TTL = 300
@@ -2276,7 +2280,9 @@ class Logging(commands.Cog):
         self._last_delivery: Dict[Tuple[int, str], Dict[str, Any]] = {}
         self._delivery_stats: Dict[Tuple[int, str], Dict[str, int]] = {}
 
+        self._boot_time = time.time()
         asyncio.create_task(self._load_config())
+        asyncio.create_task(self._recover_pending_deliveries())
 
 
 
@@ -2847,7 +2853,232 @@ class Logging(commands.Cog):
             for old in list(self._seen_event_keys)[:500]:
                 del self._seen_event_keys[old]
 
-    async def _record_failed_delivery(self, guild, category, channel_id, author_id, error_class, error, retry_count=0, is_test=False):
+    # ------------------------------------------------------------------
+    # Persistent event store (SQLite, bot/db/server_logs.db)
+    # Every event reaching _deliver_log is INSERTed as "pending" BEFORE
+    # any Discord delivery attempt and UPDATEd with the outcome, so a
+    # failed delivery (or a bot restart mid-delivery) never loses the
+    # record. The legacy per-day JSON files (logs/) are still written
+    # by _save_log_entry for the `log search` commands.
+    # ------------------------------------------------------------------
+
+    async def _log_db_connect(self):
+        import aiosqlite
+
+        db = await aiosqlite.connect(LOG_DB_PATH, timeout=10)
+        await db.execute("PRAGMA journal_mode=WAL")
+        await db.execute(
+            """CREATE TABLE IF NOT EXISTS log_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_key TEXT UNIQUE,
+                guild_id INTEGER NOT NULL,
+                category TEXT NOT NULL,
+                event_type TEXT,
+                actor_id INTEGER,
+                target_id INTEGER,
+                author_id INTEGER,
+                channel_id INTEGER,
+                destination_channel_id INTEGER,
+                status TEXT NOT NULL,
+                error_category TEXT,
+                error TEXT,
+                retry_count INTEGER NOT NULL DEFAULT 0,
+                discord_message_id INTEGER,
+                is_test INTEGER NOT NULL DEFAULT 0,
+                metadata_json TEXT,
+                embed_json TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )"""
+        )
+        await db.execute("CREATE INDEX IF NOT EXISTS idx_log_events_guild_created ON log_events(guild_id, created_at DESC)")
+        await db.execute("CREATE INDEX IF NOT EXISTS idx_log_events_status ON log_events(status)")
+        await db.commit()
+        return db
+
+    @staticmethod
+    def _embed_to_json(embed) -> Dict[str, Any]:
+        if hasattr(embed, "_fields"):
+            return {
+                "title": getattr(embed, "_title", "Log"),
+                "description": getattr(embed, "_description", "") or "",
+                "fields": [[str(n), str(v)] for n, v in getattr(embed, "_fields", [])],
+                "footer": getattr(embed, "_footer", None),
+            }
+        try:
+            data = embed.to_dict()
+        except Exception:
+            return {"title": "Log", "description": "", "fields": [], "footer": None}
+        return {
+            "title": data.get("title") or "Log",
+            "description": data.get("description") or "",
+            "fields": [[f.get("name", ""), f.get("value", "")] for f in data.get("fields", [])],
+            "footer": (data.get("footer") or {}).get("text"),
+        }
+
+    def _embed_from_json(self, data: Dict[str, Any]):
+        embed = self._create_modern_embed(str(data.get("title") or "Log"), str(data.get("description") or ""))
+        for name, value in data.get("fields", []):
+            embed.add_field(name=str(name), value=str(value), inline=False)
+        if data.get("footer"):
+            embed.set_footer(text=str(data["footer"]))
+        return embed
+
+    async def _persist_event(self, guild, category, embed, channel_id, author_id, event_key=None, is_test=False):
+        """INSERT a pending row; returns row id or None if persistence unavailable."""
+        try:
+            now = datetime.utcnow().isoformat()
+            destinations = {}
+            try:
+                destinations = (self.config_cache.get(guild.id, {}) or {}).get("log_channels", {}) or {}
+            except Exception:
+                destinations = {}
+            db = await self._log_db_connect()
+            try:
+                cur = await db.execute(
+                    """INSERT INTO log_events
+                       (event_key, guild_id, category, event_type, author_id, channel_id,
+                        destination_channel_id, status, is_test, metadata_json, embed_json,
+                        created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)""",
+                    (
+                        event_key, guild.id, category, category, author_id, channel_id,
+                        destinations.get(category), 1 if is_test else 0,
+                        json.dumps({"event_key": event_key}, default=str),
+                        json.dumps(self._embed_to_json(embed), default=str),
+                        now, now,
+                    ),
+                )
+                await db.commit()
+                return cur.lastrowid
+            finally:
+                await db.close()
+        except Exception as e:
+            logger.error(f"Failed to persist log event (continuing delivery): {e}")
+            return None
+
+    async def _update_event(self, row_id, status, message_id=None, error_category=None, error=None, retry_count=0):
+        if not row_id:
+            return
+        try:
+            db = await self._log_db_connect()
+            try:
+                await db.execute(
+                    """UPDATE log_events SET status=?, discord_message_id=?,
+                       error_category=?, error=?, retry_count=?, updated_at=? WHERE id=?""",
+                    (status, message_id, error_category, str(error)[:300] if error else None,
+                     retry_count, datetime.utcnow().isoformat(), row_id),
+                )
+                await db.commit()
+            finally:
+                await db.close()
+        except Exception as e:
+            logger.error(f"Failed to update log event {row_id}: {e}")
+
+    async def get_recent_events(self, guild_id: int, limit: int = 50) -> List[Dict[str, Any]]:
+        try:
+            db = await self._log_db_connect()
+            try:
+                db.row_factory = lambda cur, row: {
+                    col[0]: row[i] for i, col in enumerate(cur.description)
+                }
+                cur = await db.execute(
+                    """SELECT id, event_key, guild_id, category, status, error_category,
+                       error, retry_count, discord_message_id, destination_channel_id,
+                       channel_id, author_id, is_test, created_at, updated_at
+                       FROM log_events WHERE guild_id=? ORDER BY id DESC LIMIT ?""",
+                    (guild_id, max(1, min(limit, 200))),
+                )
+                return await cur.fetchall()
+            finally:
+                await db.close()
+        except Exception as e:
+            logger.error(f"Failed to read log history for guild {guild_id}: {e}")
+            return []
+
+    async def retry_failed_deliveries(self, guild, category=None, limit: int = 20) -> List[Dict[str, Any]]:
+        """Retry eligible failed rows (rebuilds embeds from stored JSON)."""
+        results: List[Dict[str, Any]] = []
+        try:
+            db = await self._log_db_connect()
+            try:
+                db.row_factory = lambda cur, row: {col[0]: row[i] for i, col in enumerate(cur.description)}
+                query = """SELECT * FROM log_events WHERE guild_id=? AND status='failed'
+                           AND retry_count < 5"""
+                params: List[Any] = [guild.id]
+                if category:
+                    query += " AND category=?"
+                    params.append(category)
+                query += " ORDER BY id ASC LIMIT ?"
+                params.append(max(1, min(limit, 100)))
+                cur = await db.execute(query, params)
+                rows = await cur.fetchall()
+            finally:
+                await db.close()
+        except Exception as e:
+            logger.error(f"Retry scan failed for guild {guild.id}: {e}")
+            return [{"status": "failed", "error_category": "db_unavailable", "error": str(e)[:200]}]
+
+        for row in rows:
+            try:
+                embed_data = json.loads(row.get("embed_json") or "{}")
+            except Exception:
+                embed_data = {}
+            embed = self._embed_from_json(embed_data)
+            result = await self._deliver_log(
+                guild, row["category"], embed, row.get("channel_id"), row.get("author_id"),
+                event_key=row.get("event_key"), is_test=bool(row.get("is_test")),
+                _row_id=row["id"],
+            )
+            results.append({"id": row["id"], "category": row["category"], "status": result.get("status"),
+                            "error_category": result.get("error_category"), "message_id": result.get("message_id")})
+        return results
+
+    async def _recover_pending_deliveries(self):
+        """Startup recovery: rows left 'pending' by a previous process, plus
+        transient-HTTP failures <24h old. Permanent failures (missing
+        channel/permissions) are left for the dashboard retry action."""
+        await asyncio.sleep(5)
+        try:
+            db = await self._log_db_connect()
+            try:
+                db.row_factory = lambda cur, row: {col[0]: row[i] for i, col in enumerate(cur.description)}
+                cur = await db.execute(
+                    """SELECT * FROM log_events
+                       WHERE (status='pending' AND created_at < ?)
+                          OR (status='failed' AND error_category LIKE 'http_5%'
+                              AND updated_at > datetime('now', '-1 day'))
+                       ORDER BY id ASC LIMIT 100""",
+                    (datetime.utcfromtimestamp(self._boot_time).isoformat(),),
+                )
+                rows = await cur.fetchall()
+                # Retention: drop records older than 90 days.
+                await db.execute("DELETE FROM log_events WHERE created_at < datetime('now', '-90 days')")
+                await db.commit()
+            finally:
+                await db.close()
+        except Exception as e:
+            logger.error(f"Pending-log recovery scan failed: {e}")
+            return
+        if not rows:
+            return
+        logger.info(f"Recovering {len(rows)} undelivered log event(s) from previous run")
+        for row in rows:
+            guild = self.bot.get_guild(row["guild_id"]) if self.bot else None
+            if not guild:
+                continue
+            try:
+                embed_data = json.loads(row.get("embed_json") or "{}")
+            except Exception:
+                embed_data = {}
+            embed = self._embed_from_json(embed_data)
+            await self._deliver_log(
+                guild, row["category"], embed, row.get("channel_id"), row.get("author_id"),
+                event_key=row.get("event_key"), is_test=bool(row.get("is_test")),
+                _row_id=row["id"],
+            )
+
+    async def _record_failed_delivery(self, guild, category, channel_id, author_id, error_class, error, retry_count=0, is_test=False, row_id=None):
         result = {
             "timestamp": datetime.utcnow().isoformat(),
             "category": category,
@@ -2865,6 +3096,32 @@ class Logging(commands.Cog):
             "embed_data": {"title": "Log delivery failed", "description": str(error)[:300]},
         }
         self._record_delivery(guild.id if guild else 0, category, result)
+        if row_id:
+            await self._update_event(row_id, "failed", error_category=error_class, error=str(error)[:300], retry_count=retry_count)
+        elif guild:
+            # No pre-created row (e.g. queue-full drop): persist the failure
+            # directly so it stays recoverable/visible in history.
+            try:
+                _db = await self._log_db_connect()
+                try:
+                    _now = datetime.utcnow().isoformat()
+                    _cur = await _db.execute(
+                        """INSERT INTO log_events
+                           (guild_id, category, event_type, author_id, channel_id,
+                            destination_channel_id, status, error_category, error,
+                            retry_count, is_test, metadata_json, embed_json, created_at, updated_at)
+                           VALUES (?, ?, ?, ?, ?, ?, 'failed', ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (guild.id, category, category, author_id, channel_id, channel_id,
+                         error_class, str(error)[:300], retry_count, 1 if is_test else 0,
+                         json.dumps({"error_category": error_class}, default=str),
+                         json.dumps(result.get("embed_data", {}), default=str), _now, _now),
+                    )
+                    await _db.commit()
+                    result["id"] = _cur.lastrowid
+                finally:
+                    await _db.close()
+            except Exception as _db_err:
+                logger.error(f"Failed to persist failed-delivery record: {_db_err}")
         try:
             await self._save_log_entry(guild.id, category, result)
         except Exception as rec_err:
@@ -2881,12 +3138,16 @@ class Logging(commands.Cog):
         *,
         event_key: Optional[str] = None,
         is_test: bool = False,
+        _row_id=None,
     ) -> Dict[str, Any]:
         """Deliver one log embed now (used by the queue worker and tests).
 
-        Returns a result dict and never raises for Discord/API failures.
+        The event is persisted to log_events BEFORE delivery is attempted
+        (status pending) and updated with the outcome, independently of
+        Discord delivery success. Returns a result dict; never raises.
         """
         log_channel_id = None
+        row_id = _row_id or await self._persist_event(guild, category, embed, channel_id, author_id, event_key, is_test)
         try:
             try:
                 from utils.main_logger import forward_to_main_server
@@ -2913,25 +3174,26 @@ class Logging(commands.Cog):
                     "test": bool(is_test),
                 }
                 self._record_delivery(guild.id, category, result)
+                await self._update_event(row_id, "skipped", error_category=result["error_category"])
                 return result
 
             log_channel_id = config.get("log_channels", {}).get(category)
             if not log_channel_id:
                 return await self._record_failed_delivery(
                     guild, category, None, author_id, "channel_not_configured",
-                    f"No log channel configured for category {category}", is_test=is_test)
+                    f"No log channel configured for category {category}", is_test=is_test, row_id=row_id)
 
             channel = guild.get_channel(log_channel_id) or self.bot.get_channel(log_channel_id)
             if not channel:
                 return await self._record_failed_delivery(
                     guild, category, log_channel_id, author_id, "channel_missing",
-                    f"Log channel {log_channel_id} not found in guild {guild.id}", is_test=is_test)
+                    f"Log channel {log_channel_id} not found in guild {guild.id}", is_test=is_test, row_id=row_id)
 
             perms = channel.permissions_for(guild.me)
             if not perms.send_messages:
                 return await self._record_failed_delivery(
                     guild, category, log_channel_id, author_id, "missing_send_messages",
-                    f"No permission to send messages in log channel {log_channel_id}", is_test=is_test)
+                    f"No permission to send messages in log channel {log_channel_id}", is_test=is_test, row_id=row_id)
 
             ignore_channels = config.get("ignore_channels", [])
             ignore_roles = config.get("ignore_roles", [])
@@ -2944,6 +3206,7 @@ class Logging(commands.Cog):
                           "delivery_status": "skipped", "destination_channel_id": log_channel_id,
                           "error_category": "ignored_user", "error": None, "retry_count": 0, "message_id": None, "test": bool(is_test)}
                 self._record_delivery(guild.id, category, result)
+                await self._update_event(row_id, "skipped", error_category="ignored_user")
                 return result
             if author_id:
                 member = guild.get_member(author_id)
@@ -2953,6 +3216,7 @@ class Logging(commands.Cog):
                               "delivery_status": "skipped", "destination_channel_id": log_channel_id,
                               "error_category": "ignored_role", "error": None, "retry_count": 0, "message_id": None, "test": bool(is_test)}
                     self._record_delivery(guild.id, category, result)
+                    await self._update_event(row_id, "skipped", error_category="ignored_role")
                     return result
             if channel_id and channel_id in ignore_channels:
                 result = {"timestamp": datetime.utcnow().isoformat(), "category": category, "guild_id": guild.id,
@@ -2960,6 +3224,7 @@ class Logging(commands.Cog):
                           "delivery_status": "skipped", "destination_channel_id": log_channel_id,
                           "error_category": "ignored_channel", "error": None, "retry_count": 0, "message_id": None, "test": bool(is_test)}
                 self._record_delivery(guild.id, category, result)
+                await self._update_event(row_id, "skipped", error_category="ignored_channel")
                 return result
 
             try:
@@ -2977,10 +3242,10 @@ class Logging(commands.Cog):
                     break
                 except discord.Forbidden as e:
                     return await self._record_failed_delivery(
-                        guild, category, log_channel_id, author_id, "forbidden", e, retry_count=attempts - 1, is_test=is_test)
+                        guild, category, log_channel_id, author_id, "forbidden", e, retry_count=attempts - 1, is_test=is_test, row_id=row_id)
                 except discord.NotFound as e:
                     return await self._record_failed_delivery(
-                        guild, category, log_channel_id, author_id, "channel_missing", e, retry_count=attempts - 1, is_test=is_test)
+                        guild, category, log_channel_id, author_id, "channel_missing", e, retry_count=attempts - 1, is_test=is_test, row_id=row_id)
                 except discord.HTTPException as e:
                     status = getattr(e, "status", 0) or 0
                     retryable = status == 429 or status >= 500
@@ -2989,7 +3254,7 @@ class Logging(commands.Cog):
                         await asyncio.sleep(wait)
                         continue
                     return await self._record_failed_delivery(
-                        guild, category, log_channel_id, author_id, f"http_{status or 'error'}", e, retry_count=attempts - 1, is_test=is_test)
+                        guild, category, log_channel_id, author_id, f"http_{status or 'error'}", e, retry_count=attempts - 1, is_test=is_test, row_id=row_id)
 
             log_data = {
                 "timestamp": datetime.utcnow().isoformat(),
@@ -3010,6 +3275,7 @@ class Logging(commands.Cog):
                 "message_id": message.id,
             }
             self._record_delivery(guild.id, category, log_data)
+            await self._update_event(row_id, "delivered", message_id=message.id, retry_count=attempts - 1)
             try:
                 await self._save_log_entry(guild.id, category, log_data)
             except Exception as rec_err:
@@ -3020,7 +3286,7 @@ class Logging(commands.Cog):
             logger.error(f"Failed to send {category} log to channel {log_channel_id}: {e}")
             try:
                 return await self._record_failed_delivery(
-                    guild, category, log_channel_id, author_id, "unexpected", e, is_test=is_test)
+                    guild, category, log_channel_id, author_id, "unexpected", e, is_test=is_test, row_id=row_id)
             except Exception:
                 return {"status": "failed", "error_category": "unexpected", "error": str(e)[:300], "message_id": None}
 
@@ -5293,16 +5559,18 @@ class Logging(commands.Cog):
                 )
 
             # --- Timeout changes (member_moderation) ---
-            if before.communication_disabled_until != after.communication_disabled_until:
+            _before_timeout = getattr(before, "timed_out_until", None) or getattr(before, "communication_disabled_until", None)
+            _after_timeout = getattr(after, "timed_out_until", None) or getattr(after, "communication_disabled_until", None)
+            if _before_timeout != _after_timeout:
                 embed = self._create_modern_embed("Member Timeout Updated")
                 embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
                 embed.add_field(name="User", value=after.mention, inline=True)
-                if after.communication_disabled_until is None:
+                if _after_timeout is None:
                     embed.add_field(name="Action", value="Timeout removed", inline=True)
                 else:
                     embed.add_field(
                         name="Timed out until",
-                        value=discord.utils.format_dt(after.communication_disabled_until, "R"),
+                        value=discord.utils.format_dt(_after_timeout, "R"),
                         inline=True,
                     )
                 # Actor only if reliably correlatable via audit log.
@@ -5317,9 +5585,9 @@ class Logging(commands.Cog):
                 await self._send_log(after.guild, "member_moderation", embed, None, after.id)
 
             # --- Boost changes (join_leave_events lifecycle) ---
-            if (before.premium_since is None) != (after.premium_since is None):
+            if (getattr(before, "premium_since", None) is None) != (getattr(after, "premium_since", None) is None):
                 embed = self._create_modern_embed(
-                    "Server Boost Started" if after.premium_since else "Server Boost Lost"
+                    "Server Boost Started" if getattr(after, "premium_since", None) else "Server Boost Lost"
                 )
                 embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
                 embed.add_field(name="User", value=after.mention, inline=True)
@@ -5327,14 +5595,14 @@ class Logging(commands.Cog):
                 await self._send_log(after.guild, "join_leave_events", embed, None, after.id)
 
             # --- Avatar / username changes (join_leave_events) ---
-            if before.avatar != after.avatar:
+            if getattr(before, "avatar", None) != getattr(after, "avatar", None):
                 embed = self._create_modern_embed("Avatar Changed")
                 embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
                 embed.add_field(name="User", value=after.mention, inline=True)
                 embed.set_footer(text=f"User ID: {after.id}")
                 await self._send_log(after.guild, "join_leave_events", embed, None, after.id)
 
-            if before.name != after.name:
+            if getattr(before, "name", None) != getattr(after, "name", None):
                 embed = self._create_modern_embed("Username Changed")
                 embed.set_author(name=after.display_name, icon_url=after.display_avatar.url)
                 embed.add_field(name="User", value=after.mention, inline=True)

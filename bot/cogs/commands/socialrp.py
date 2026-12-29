@@ -67,31 +67,20 @@ class SocialRP(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    _GIF_ACTIONS = {"held hands with": "handhold", "high-fived": "highfive", "waved at": "wave", "snuggled with": "cuddle"}
+    _GIF_ACTIONS = {
+        "held hands with": "handhold",
+        "high-fived": "highfive",
+        "waved at": "wave",
+        "snuggled with": "cuddle",
+        "booped": "boop",
+        "nommed": "nom",
+    }
 
     async def _fetch_action_gif(self, action: str):
-        import aiohttp
-        timeout = aiohttp.ClientTimeout(total=4)
-        try:
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.get(f"https://api.otakugifs.xyz/gif?reaction={action}") as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        gif = data.get("reaction") or data.get("url")
-                        if gif:
-                            return gif
-        except Exception:
-            pass
-        try:
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.get(f"https://nekos.best/api/v2/{action}") as resp:
-                    if resp.status == 200:
-                        results = (await resp.json()).get("results") or []
-                        if results:
-                            return results[0].get("url")
-        except Exception:
-            pass
-        return None
+        """Delegate to the shared interaction-media helper (cache + fallbacks)."""
+        from utils.interaction_media import fetch_action_gif
+
+        return await fetch_action_gif(action)
 
     async def _action(self, ctx: commands.Context, verb: str, member: Optional[discord.Member], fallback: str):
         if member:
