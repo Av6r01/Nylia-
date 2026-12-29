@@ -13,7 +13,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 import discord
-from utils.emoji import ZBOT
+from utils.emoji import ICON_GUARD
 from discord.ext import commands
 
 class _automod(commands.Cog):
@@ -23,7 +23,7 @@ class _automod(commands.Cog):
     """Automod commands"""
   
     def help_custom(self):
-		      emoji = ZBOT
+		      emoji = ICON_GUARD
 		      label = "Automod Commands"
 		      description = "Show you Commands of automod"
 		      return emoji, label, description

@@ -321,15 +321,18 @@ _REGISTRY_TTL = 30.0
 
 @router.get("/commands", summary="List all live bot commands", description="Returns every loaded command and subcommand grouped by category.")
 async def get_commands(bot: "nylia" = Depends(get_bot)):
-    from fastapi.responses import JSONResponse
+    import json as _json
+    from fastapi.responses import Response
 
     now = _time.monotonic()
-    data = _REGISTRY_CACHE.get("data")
-    if data is None or now - float(_REGISTRY_CACHE.get("ts", 0)) > _REGISTRY_TTL:
+    payload: bytes | None = _REGISTRY_CACHE.get("bytes")
+    if payload is None or now - float(_REGISTRY_CACHE.get("ts", 0)) > _REGISTRY_TTL:
         data = build_command_registry(bot)
+        payload = _json.dumps(data, separators=(",", ":")).encode("utf-8")
         _REGISTRY_CACHE["data"] = data
+        _REGISTRY_CACHE["bytes"] = payload
         _REGISTRY_CACHE["ts"] = now
-    return JSONResponse(content=data, headers={"Cache-Control": "public, max-age=30"})
+    return Response(content=payload, media_type="application/json", headers={"Cache-Control": "public, max-age=30"})
 
 
 @router.get("/servers", summary="Public server list", description="Returns a summary of servers where Nylia is active.")

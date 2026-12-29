@@ -13,7 +13,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 import discord
-from utils.emoji import SEED
+from utils.emoji import HANDSHAKE
 from discord.ext import commands
 
 
@@ -24,7 +24,7 @@ class _welcome(commands.Cog):
     """Welcome commands"""
   
     def help_custom(self):
-		      emoji = SEED
+		      emoji = HANDSHAKE
 		      label = "Welcomer Commands"
 		      description = "Show you Command Of Welcomer"
 		      return emoji, label, description

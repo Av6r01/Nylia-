@@ -42,7 +42,9 @@ import {
   Link2,
   Zap,
   Mic,
-  Mail
+  Mail,
+  ShieldAlert,
+  PartyPopper
 } from "lucide-react";
 
 interface Tab {
@@ -67,11 +69,11 @@ export function GuildTabs({ guildId }: { guildId: string }) {
 
   const tabs: Tab[] = [
     { name: "Overview", href: `/dashboard/guild/${guildId}`, icon: Layers },
-    { name: "Anti-Nuke", href: `/dashboard/guild/${guildId}/antinuke`, icon: Sword },
+    { name: "Anti-Nuke", href: `/dashboard/guild/${guildId}/antinuke`, icon: ShieldAlert },
     { name: "Automod", href: `/dashboard/guild/${guildId}/automod`, icon: ShieldCheck },
     { name: "Tickets", href: `/dashboard/guild/${guildId}/tickets`, icon: Ticket },
     { name: "Verification", href: `/dashboard/guild/${guildId}/verification`, icon: Shield },
-    { name: "Welcome", href: `/dashboard/guild/${guildId}/welcome`, icon: SmilePlus },
+    { name: "Welcome", href: `/dashboard/guild/${guildId}/welcome`, icon: PartyPopper },
     { name: "Invites", href: `/dashboard/guild/${guildId}/invites`, icon: LinkIcon },
     { name: "Auto Role", href: `/dashboard/guild/${guildId}/autorole`, icon: Bot },
     { name: "Reaction Roles", href: `/dashboard/guild/${guildId}/reactionroles`, icon: Activity },

@@ -13,7 +13,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 import discord
-from utils.emoji import ZTADA
+from utils.emoji import ICON_REWARD
 from discord.ext import commands
 
 
@@ -24,7 +24,7 @@ class _giveaway(commands.Cog):
     """Giveaway commands"""
   
     def help_custom(self):
-		      emoji = f'{ZTADA} '
+		      emoji = f'{ICON_REWARD} '
 		      label = "Giveaway Commands"
 		      description = "Show you Commands of Giveaway"
 		      return emoji, label, description

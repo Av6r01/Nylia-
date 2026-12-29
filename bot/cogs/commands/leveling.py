@@ -305,6 +305,7 @@ class Leveling (commands .Cog ):
         self .bot =bot 
         self .message_cooldowns ={}
         self .last_level_cache ={}
+        self._settings_cache = {}  # guild_id -> (expires_ts, settings dict); 10s TTL, see get_guild_settings
         self .db_path ="db/leveling.db"
         self._avatar_session = None
         self._avatar_download_semaphore = asyncio.Semaphore(4)
@@ -466,7 +467,24 @@ class Leveling (commands .Cog ):
             logger .error (f"Database initialization error: {e}")
 
     async def get_guild_settings (self ,guild_id :int )->dict :
-        """Get guild leveling settings"""
+        """Cached guild leveling settings (10s TTL; dashboard writes land in the
+        same DB, so changes apply within seconds without a restart)."""
+        try:
+            _now = datetime.now().timestamp()
+            _hit = self._settings_cache.get(guild_id)
+            if _hit and _hit[0] > _now:
+                return dict(_hit[1])
+        except Exception:
+            _now = None
+        result = await self._get_guild_settings_uncached(guild_id)
+        try:
+            self._settings_cache[guild_id] = (datetime.now().timestamp() + 10, dict(result))
+        except Exception:
+            pass
+        return result
+
+    async def _get_guild_settings_uncached (self ,guild_id :int )->dict :
+        """Get guild leveling settings (uncached DB read)"""
         max_retries =5 
         for attempt in range (max_retries ):
             try :
