@@ -13,8 +13,7 @@ class _nickname(commands.Cog):
         description = "Manage nicknames, requests, rules, and locks"
         return emoji, label, description
 
-    @commands.group()
-    async def __Nicknames__(self, ctx: commands.Context):
+    async def _help_stub_nicknames(self, ctx: commands.Context):
         """
         `nick set` , `nick clear` , `nick lock` , `nick unlock` , `nick view`\n\n**Nickname Channel**\n`nick channel set` , `nick channel disable` , `nick channel config`\n\n**Nickname Restrictions**\n`nick restriction add` , `nick restriction remove` , `nick restriction length` , `nick restriction view`
         """

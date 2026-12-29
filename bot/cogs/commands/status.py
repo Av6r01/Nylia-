@@ -62,7 +62,7 @@ class Status(commands.Cog):
 
             activity_text = self.get_activity_text(member.activities)
             if activity_text:
-                embed.add_field(name="__Activity__:", value=activity_text, inline=False)
+                embed.add_field(name="Activity:", value=activity_text, inline=False)
 
             for activity in member.activities:
                 if isinstance(activity, discord.Spotify):

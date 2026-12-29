@@ -35,8 +35,7 @@ class _ticket(commands.Cog):
 
               return emoji, label, description
 
-    @commands.group()
 
-    async def __Ticket__(self, ctx: commands.Context):
+    async def _help_stub_ticket(self, ctx: commands.Context):
 
         """`/ticket setup`, `/ticket close`, `/ticket lock`, `/ticket claim`, `/ticket unlock`, `/ticket transcript`"""

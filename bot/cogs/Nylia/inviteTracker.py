@@ -35,8 +35,7 @@ class inviteTracker(commands.Cog):
 
               return emoji, label, description
 
-    @commands.group()
 
-    async def __InviteTracker__(self, ctx: commands.Context):
+    async def _help_stub_invitetracker(self, ctx: commands.Context):
 
         """`>invites`, `>addinvites`, `>inviteleaderboard`, `>invitelogging`"""

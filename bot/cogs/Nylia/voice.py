@@ -29,8 +29,7 @@ class _voice(commands.Cog):
 		      description = "Show you Command Of Voice"
 		      return emoji, label, description
 
-    @commands.group()
-    async def __Voice__(self, ctx: commands.Context):
+    async def _help_stub_voice(self, ctx: commands.Context):
         """
         `voice` , `voice kick` , `voice kickall` , `voice mute` , `voice muteall` , `voice unmute` , `voice unmuteall` , `voice deafen` , `voice deafenall` , `voice undeafen` , `voice undeafenall` , `voice move` , `voice moveall` , `voice pull` , `voice pullall` , `voice lock` , `voice unlock` , `voice private` , `voice unprivate`\n\n**Channel & Guard**\n`voice status <text|clear>` , `voice limit <0-99> [#vc]` , `voice region <region|auto> [#vc]` , `voice guard [#vc]` , `voice unguard [#vc]` , `voice allow <@user|@role> [#vc]` , `voice deny <@user|@role> [#vc]` , `voice guardinfo [#vc]`\n\n**VC Autorole**\n`vcrole add` , `vcrole remove` , `vcrole config`"""
 

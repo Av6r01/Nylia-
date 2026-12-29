@@ -29,7 +29,6 @@ class _birth(commands .Cog ):
               description ="Show you the commands of Birthday"
               return emoji ,label ,description 
 
-    @commands.group ()
-    async def __Birthday__ (self ,ctx :commands .Context ):
+    async def _help_stub_birthday (self ,ctx :commands .Context ):
         """`birthdaysetup` , `setbirthday` , `removebirthday` , `listbirthdays` , `birthday`"""
         pass

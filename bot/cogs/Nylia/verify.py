@@ -28,8 +28,7 @@ class _verify(commands .Cog ):
         description ="Show you the commands of Verification"
         return emoji ,label ,description 
 
-    @commands .group ()
-    async def __Verification__ (self ,ctx :commands .Context ):
+    async def _help_stub_verification (self ,ctx :commands .Context ):
         """`verification setup`, `verification status`, `verification enable`, `verification disable`, `verification logs`, `verification reset`, `verification verify`, `verification fix`"""
         pass 
 

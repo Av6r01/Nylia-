@@ -211,7 +211,7 @@ class Extra(commands.Cog):
       uptime_duration_string = f"{uptime_timedelta.days} days, {uptime_timedelta.seconds // 3600} hours, {(uptime_timedelta.seconds // 60) % 60} minutes, {uptime_timedelta.seconds % 60} seconds"
 
       uptime_text = (
-          f"**__UTC__**\n{ZWARNING} {uptime_string}\n\n"
+          f"**UTC**\n{ZWARNING} {uptime_string}\n\n"
           f"**Online Duration**\n{UPTIME} {uptime_duration_string}"
       )
       await ctx.send(view=CV2(f"{BRAND_NAME} Manager Uptime", uptime_text))
@@ -233,7 +233,7 @@ class Extra(commands.Cog):
             f"**Created At:** {c_at}\n"
             f"**Members:** {len(ctx.guild.members)}"
         )
-        desc_section = f"\n\n**__Description__**\n{ctx.guild.description}" if ctx.guild.description else ""
+        desc_section = f"\n\n**Description**\n{ctx.guild.description}" if ctx.guild.description else ""
         stats = (
             f"**Verification Level:** {ctx.guild.verification_level}\n"
             f"**Channels:** {len(ctx.guild.channels)}\n"
@@ -244,7 +244,7 @@ class Extra(commands.Cog):
         features_text = ""
         if ctx.guild.features:
             features = "\n".join([f"{TICK}>: {f[:1].upper() + f[1:].lower().replace('_', ' ')}" for f in ctx.guild.features])
-            features_text = f"\n\n**__Features__**\n{features[:1000] if len(features) > 1024 else features}"
+            features_text = f"\n\n**Features**\n{features[:1000] if len(features) > 1024 else features}"
         regular_emojis = [e for e in ctx.guild.emojis if not e.animated]
         animated_emojis = [e for e in ctx.guild.emojis if e.animated]
         emoji_info = f"Regular: {len(regular_emojis)}/100 | Animated: {len(animated_emojis)}/100 | Total: {len(ctx.guild.emojis)}/200"
@@ -253,9 +253,9 @@ class Extra(commands.Cog):
         if len(roles) > 10:
             roles_display += f"\n...and {len(roles) - 10} more"
         full_text = (
-            f"**__About__**\n{about}{desc_section}\n\n"
+            f"**About**\n{about}{desc_section}\n\n"
             f"**General Stats**\n{stats}{features_text}\n\n"
-            f"**__Channels__**\n**Total:** {len(ctx.guild.channels)} — {len(ctx.guild.text_channels)} text, {len(ctx.guild.voice_channels)} voice\n\n"
+            f"**Channels**\n**Total:** {len(ctx.guild.channels)} — {len(ctx.guild.text_channels)} text, {len(ctx.guild.voice_channels)} voice\n\n"
             f"**Emoji Info**\n{emoji_info}\n\n"
             f"**Boost Status**\nLevel: {ctx.guild.premium_tier} [{BOOST}{ctx.guild.premium_subscription_count} boosts]\n\n"
             f"**Server Roles [{len(roles)}]**\n{roles_display}"
@@ -399,7 +399,7 @@ class Extra(commands.Cog):
                       inline=False)
     if member in ctx.guild.members:
       embed.add_field(
-        name="__Extra__",
+        name="Extra",
         value=
         f"**Boosting:** {f'<t:{round(member.premium_since.timestamp())}:R>' if member in ctx.guild.premium_subscribers else 'None'}\n**Voice :** {'None' if not member.voice else member.voice.channel.mention}",
         inline=False)
@@ -408,7 +408,7 @@ class Extra(commands.Cog):
                       value=", ".join([kp]),
                       inline=False)
     if member in ctx.guild.members:
-      embed.add_field(name="__Acknowledgement__",
+      embed.add_field(name="Acknowledgement",
                       value=f"{aklm}",
                       inline=False)
     if member in ctx.guild.members:

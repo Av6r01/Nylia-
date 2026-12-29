@@ -63,23 +63,23 @@ class Guild(Cog):
             embed.set_footer(text=f"Added in {guild.name}")
 
             embed.add_field(
-                name="**__About__**",
+                name="**About**",
                 value=f"**Name : ** {guild.name}\n**ID :** {guild.id}\n**Owner {KING}  :** {guild.owner} (<@{guild.owner_id}>)\n**Created At : **{guild.created_at.month}/{guild.created_at.day}/{guild.created_at.year}\n**Members :** {len(guild.members)}",
                 inline=False,
             )
             embed.add_field(
-                name="**__Description__**",
+                name="**Description**",
                 value=f"""{guild.description}""",
                 inline=False,
             )
             embed.add_field(
-                name="**__Members__**",
+                name="**Members**",
                 value=f"""{ZROCKET} Members : {len(guild.members)}\n {ZHUMAN} Humans : {len(list(filter(lambda m: not m.bot, guild.members)))}\n {ZBOT} Bots : {len(list(filter(lambda m: m.bot, guild.members)))}
                 """,
                 inline=False,
             )
             embed.add_field(
-                name="**__Channels__**",
+                name="**Channels**",
                 value=f"""
 Categories : {len(guild.categories)}
 Text Channels : {len(guild.text_channels)}
@@ -178,18 +178,18 @@ Threads : {len(guild.threads)}
             embed.set_footer(text=f"{guild.name}")
 
             embed.add_field(
-                name="**__About__**",
+                name="**About**",
                 value=f"**Name : ** {guild.name}\n**ID :** {guild.id}\n**Owner {KING} :** {guild.owner} (<@{guild.owner_id}>)\n**Created At : **{guild.created_at.month}/{guild.created_at.day}/{guild.created_at.year}\n**Members :** {len(guild.members)}",
                 inline=False,
             )
             embed.add_field(
-                name="**__Description__**",
+                name="**Description**",
                 value=f"""{guild.description}""",
                 inline=False,
             )
 
             embed.add_field(
-                name="**__Members__**",
+                name="**Members**",
                 value=f"""
 Members : {len(guild.members)}
 Humans : {len(list(filter(lambda m: not m.bot, guild.members)))}
@@ -198,7 +198,7 @@ Bots : {len(list(filter(lambda m: m.bot, guild.members)))}
                 inline=False,
             )
             embed.add_field(
-                name="**__Channels__**",
+                name="**Channels**",
                 value=f"""
 Categories : {len(guild.categories)}
 Text Channels : {len(guild.text_channels)}

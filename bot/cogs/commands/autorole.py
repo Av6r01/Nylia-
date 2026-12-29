@@ -122,8 +122,8 @@ class AutoRole(commands.Cog):
 
             view = CV2(
                 f"Autorole Configuration for {ctx.guild.name}",
-                f"__Humans__\n{hums}",
-                f"__Bots__\n{bos}"
+                f"Humans\n{hums}",
+                f"Bots\n{bos}"
             )
             await ctx.send(view=view)
         else:

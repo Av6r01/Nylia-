@@ -35,8 +35,7 @@ class _J2C(commands.Cog):
 
               return emoji, label, description
 
-    @commands.group()
 
-    async def __J2C__(self, ctx: commands.Context):
+    async def _help_stub_j2c(self, ctx: commands.Context):
 
         """`>j2csetup`, `>j2creset`"""

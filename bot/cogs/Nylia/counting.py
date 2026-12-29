@@ -35,8 +35,7 @@ class _Counting(commands.Cog):
 
               return emoji, label, description
 
-    @commands.group()
 
-    async def __Counting__(self, ctx: commands.Context):
+    async def _help_stub_counting(self, ctx: commands.Context):
 
         """`>counting`, `>counting enable/disable`, `>counting channel #channel`, `>counting stats`, `>counting config continue/reset`"""

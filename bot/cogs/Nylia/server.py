@@ -28,7 +28,6 @@ class _server(commands.Cog):
 		      description = "Show you Commands of Server"
 		      return emoji, label, description
 
-    @commands.group()
-    async def __Setup__(self, ctx: commands.Context):
+    async def _help_stub_setup(self, ctx: commands.Context):
         """`setup` , `setup create <name>` , `setup delete <name>`  , `setup list` , `setup staff` , `setup girl` , `setup friend` , `setup vip` , `setup guest` , `setup config` , `setup reset` , `staff` , `girl` , `friend` , `vip` , `guest`\n\n**Auto Role**\n`autorole bots add` , `autorole bots remove` , `autorole bots` , `autorole config` , `autorole humans add` , `autorole humans remove` , `autorole humans` , `autorole reset all` , `autorole reset bots` , `autorole reset humans` , `autorole`\n\n**Autoresponder**\n`autoresponder` , `autoresponder create` , `autoresponder delete` , `autoresponder edit` , `autoresponder config`\n\n**Auto React Commands**\n`react` , `react add` , `react remove` , `react list` , `react reset`"""
 
