@@ -201,10 +201,17 @@ nickname-protection/bump with real events, fix the Snipe slash-command limit.
 - Altare: **deployed + restarted + live-verified** (see §5). Bot files:
   `bot/cogs/commands/logging.py`, `bot/utils/main_logger.py`,
   `bot/api/routes/guilds.py`, `bot/api/schemas.py`.
-- GitHub: branch `logging-infra` pushed; merged to `main` for Vercel (see commit
-  list in `nylia-logging-coverage.json`).
-- Vercel: dashboard deploys from `main` — verify production commit + open
-  `/dashboard/guild/1548953392192167984/logging` → Refresh Status / Test logs.
+- GitHub: `logging-infra` @ `449d21e` (feature) + `8eb31fa` (reports), merged with
+  `main@a155ee2` and `main@3666a78`; fast-forward pushed to `main` as merge
+  commit `5bfdd00` (2026-12-29).
+- Vercel: verified live after deploy — `/dashboard/guild/1548953392192167984/logging`
+  shows the new status banner ("9 active categories · 9 channels configured · no
+  delivery problems"), per-category TEST buttons, Create/Repair + Test All controls
+  and the privacy select. Clicking **Test** on Message Events delivered a real
+  `[TEST] Logging delivery test — message_events` log to `#message-logs`
+  (12:16 PM, inspected in Discord). Known cosmetic issue: the Destination selects
+  show the placeholder instead of the current channel name when the channel list
+  is long (status banner is authoritative; routing itself is correct).
 
 ## 8. Rollback
 

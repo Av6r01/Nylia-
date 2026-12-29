@@ -73,9 +73,12 @@
   },
   "git": {
     "logging_commit": "449d21e feat(logging): fix config persistence ...",
-    "merge_main": "a155ee2 merged into logging-infra (clean ort merge)",
+    "reports_commit": "8eb31fa docs(logging): final report + coverage",
+    "merge_main": "a155ee2 + 3666a78 merged into logging-infra (clean ort merges)",
+    "main_head": "5bfdd00 merge: main (3666a78 docs) into logging-infra",
     "branch": "logging-infra"
   },
+  "dashboard_live_verified": "2026-12-29: status banner 9/9 no problems; TEST button delivered [TEST] log to #message-logs at 12:16 PM (inspected in Discord). Destination selects show placeholder for current channel (cosmetic).",
   "remaining_items": [
     "Snipe cog fails to load: local slash tree exceeds Discord 100 top-level limit (pre-existing, prefix works)",
     "Live-trigger tests pending config: honeypot, role guard, nickname protection, bump reminder",
