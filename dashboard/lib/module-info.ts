@@ -40,6 +40,7 @@ export const MODULE_INFO: Record<string, string> = {
   giveaway: "Giveaway hosting with start/end and re-roll commands.",
   webhooks: "Webhook creation, listing and deletion utilities.",
   embed: "Custom embed builder commands.",
+  embedbuilder: "Visual embed editor with live preview, reusable templates, and one-click publishing to Discord channels.",
   ai: "AI chat and image commands backed by configured provider keys (gracefully unavailable when keys are absent).",
   premium: "Premium subscriptions, redeemable keys and per-guild/user entitlements.",
   owner: "Bot-owner administration commands (never exposed to ordinary guild members).",

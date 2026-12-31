@@ -14,7 +14,7 @@ import {
   LifeBuoy, ChevronDown, Bot, Shield, Lock, Headphones, Activity,
   Gavel, ScrollText, RefreshCcw, ArrowLeft, LayoutGrid,
    UserCog, MessageSquareText, Hash, Terminal,
-  Zap, Users, Wrench, CircleDot, Eye, BellRing, Gift, PartyPopper, HeartHandshake
+  Zap, Users, Wrench, CircleDot, Eye, BellRing, Gift, PartyPopper, HeartHandshake, FileText as EmbedIcon
 } from "lucide-react";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { Turnstile } from "@/components/turnstile";
@@ -77,6 +77,7 @@ function moduleGroups(g: string): NavGroup[] {
         item("Autorole", "/autorole", Users, "amber"),
         item("Logging", "/logging", FileText, "amber"),
         item("Reaction Roles", "/reactionroles", Hash, "pink"),
+        item("Embed Builder", "/embed-builder", EmbedIcon, "indigo"),
         item("Vanity Roles", "/vanityroles", Star, "purple"),
         item("Autoreact", "/autoreact", Sparkles, "teal"),
         item("Automation & Events", "/automation", BellRing, "amber"),

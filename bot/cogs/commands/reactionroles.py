@@ -23,8 +23,13 @@ from pathlib import Path
 from typing import Optional
 from utils.config import BRAND_NAME
 from utils.cv2 import CV2
+from utils import rr_panels as rrstore
 
 DB_PATH = str(Path(__file__).resolve().parents[2] / "db" / "rr.db")
+
+
+def _open_conn(db_path: str = DB_PATH):
+    return sqlite3.connect(db_path)
 _CUSTOM_EMOJI_RE = re.compile(r"^<(a?):([a-zA-Z0-9_]+):(\d+)>$")
 
 
@@ -78,6 +83,10 @@ class SelfRoleButton(discord.ui.Button):
         role = interaction.guild.get_role(self.role_id)
         if not role:
             return await interaction.response.send_message("This role no longer exists.", ephemeral=True)
+        if role.id == interaction.guild.id or getattr(role, "managed", False):
+            return await interaction.response.send_message("This role can't be self-assigned.", ephemeral=True)
+        if rrstore.is_privileged_permissions(int(getattr(role, "permissions", 0) or 0)):
+            return await interaction.response.send_message("This role has privileged permissions and can't be self-assigned.", ephemeral=True)
         if role >= interaction.guild.me.top_role:
             return await interaction.response.send_message("My highest role must be above this role.", ephemeral=True)
         try:
@@ -96,6 +105,115 @@ class SelfRolePanelView(discord.ui.View):
         super().__init__(timeout=None)
         for role, emoji in entries[:25]:
             self.add_item(SelfRoleButton(role, emoji=emoji))
+
+
+def _panel_emoji(raw):
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text:
+        return None
+    try:
+        pe = discord.PartialEmoji.from_str(text)
+        return pe if (pe.name or pe.id) else None
+    except Exception:
+        return text if len(text) <= 8 else None
+
+
+class PanelButton(discord.ui.Button):
+    """Persistent button for a stored RR panel (custom_id rrb:<panel>:<role>)."""
+
+    def __init__(self, panel_id: int, option: dict):
+        super().__init__(
+            label=(option.get("label") or "Role")[:80],
+            style=discord.ButtonStyle.secondary,
+            emoji=_panel_emoji(option.get("emoji")),
+            custom_id=f"rrb:{panel_id}:{option['role_id']}",
+        )
+        self.panel_id = panel_id
+        self.role_id = str(option["role_id"])
+
+    async def callback(self, interaction: discord.Interaction):
+        cog = interaction.client.get_cog("ReactionRoles")
+        if cog is None:
+            return await interaction.response.send_message("Reaction roles are unavailable right now.", ephemeral=True)
+        await cog.handle_panel_button(interaction, self.panel_id, self.role_id)
+
+
+class PanelSelect(discord.ui.Select):
+    """Persistent select menu for a stored RR panel (custom_id rrs:<panel>)."""
+
+    def __init__(self, panel: dict, guild: Optional[discord.Guild]):
+        settings = panel.get("settings") or {}
+        options = []
+        for opt in (panel.get("options") or [])[:25]:
+            role = guild.get_role(int(opt["role_id"])) if guild is not None else None
+            label = (opt.get("label") or (role.name if role else "Role"))[:100]
+            options.append(
+                discord.SelectOption(
+                    label=label,
+                    value=str(opt["role_id"]),
+                    description=(opt.get("description") or None),
+                    emoji=_panel_emoji(opt.get("emoji")),
+                )
+            )
+        max_sel = settings.get("max_select")
+        super().__init__(
+            placeholder=(settings.get("placeholder") or "Choose your roles")[:150] or "Choose your roles",
+            min_values=int(settings.get("min_select") or 0),
+            max_values=int(max_sel) if max_sel is not None else len(options) or 1,
+            options=options or [discord.SelectOption(label="No roles configured", value="none")],
+            custom_id=f"rrs:{panel['id']}",
+        )
+        self.panel_id = panel["id"]
+
+    async def callback(self, interaction: discord.Interaction):
+        cog = interaction.client.get_cog("ReactionRoles")
+        if cog is None:
+            return await interaction.response.send_message("Reaction roles are unavailable right now.", ephemeral=True)
+        await cog.handle_panel_select(interaction, self.panel_id, list(self.values))
+
+
+def build_panel_view(panel: dict, guild: Optional[discord.Guild]) -> discord.ui.View:
+    """Build the persistent view for a stored panel (empty for reaction mode)."""
+    view = discord.ui.View(timeout=None)
+    if panel.get("mode") == "button":
+        for opt in (panel.get("options") or [])[:25]:
+            view.add_item(PanelButton(int(panel["id"]), opt))
+    elif panel.get("mode") == "select":
+        view.add_item(PanelSelect(panel, guild))
+    return view
+
+
+def build_panel_embed(panel: dict) -> discord.Embed:
+    embed = discord.Embed(
+        title=(panel.get("title") or "Self Roles")[:256],
+        description=(panel.get("description") or "")[:4000] or None,
+        color=int(panel.get("color") or 0x5865F2),
+    )
+    if panel.get("image_url"):
+        embed.set_image(url=str(panel["image_url"]))
+    if panel.get("thumbnail_url"):
+        embed.set_thumbnail(url=str(panel["thumbnail_url"]))
+    footer = panel.get("footer_text") or f"{BRAND_NAME} Self Roles"
+    embed.set_footer(text=str(footer)[:2048])
+    options = panel.get("options") or []
+    if options and panel.get("mode") == "reaction":
+        lines = []
+        for opt in options:
+            emoji = opt.get("emoji") or ""
+            label = opt.get("label") or f"<@&{opt['role_id']}>"
+            desc = f" — {opt['description']}" if opt.get("description") else ""
+            lines.append(f"{emoji} {label}{desc}".strip())
+        embed.add_field(name="Roles", value="\n".join(lines)[:1024], inline=False)
+    elif options:
+        lines = []
+        for opt in options:
+            emoji = opt.get("emoji") or ""
+            label = opt.get("label") or f"<@&{opt['role_id']}>"
+            lines.append(f"{emoji} {label}".strip())
+        embed.add_field(name="Roles", value="\n".join(lines)[:1024], inline=False)
+    return embed
 
 
 class RRPanelModal(discord.ui.Modal, title="Create Self-Role Panel"):
@@ -186,6 +304,149 @@ class ReactionRoles(commands.Cog):
         self.db = DB_PATH
         self._create_table()
 
+    async def cog_load(self):
+        rrstore.ensure_schema(_open_conn(self.db))
+        for panel in rrstore.list_published_panels(self.db):
+            if panel.get("mode") in ("button", "select"):
+                await self.register_panel_view(panel)
+
+    @staticmethod
+    def _role_assign_error(guild, role) -> Optional[str]:
+        if role is None:
+            return "That role no longer exists."
+        if role.id == guild.id:
+            return "The @everyone role can't be self-assigned."
+        if getattr(role, "managed", False):
+            return "Managed roles can't be self-assigned."
+        if rrstore.is_privileged_permissions(int(getattr(role, "permissions", 0) or 0)):
+            return "That role has privileged permissions and can't be self-assigned."
+        me = guild.me
+        if me is not None and role >= me.top_role:
+            return "My highest role must be above that role."
+        return None
+
+    async def register_panel_view(self, panel: dict) -> bool:
+        guild = self.bot.get_guild(int(panel["guild_id"]))
+        if guild is None or panel.get("mode") not in ("button", "select"):
+            return False
+        view = build_panel_view(panel, guild)
+        try:
+            if panel.get("message_id"):
+                self.bot.add_view(view, message_id=int(panel["message_id"]))
+            else:
+                self.bot.add_view(view)
+            return True
+        except Exception:
+            return False
+
+    async def _apply_plan(self, guild, member, plan: dict, panel: dict, source: str) -> Optional[str]:
+        """Apply add/remove sets with live re-validation. Returns error text or None."""
+        for rid in plan.get("add") or set():
+            role = guild.get_role(int(rid))
+            err = self._role_assign_error(guild, role)
+            if err:
+                return err
+            try:
+                await member.add_roles(role, reason=f"Reaction role panel ({source})")
+                rrstore.log_assignment(guild.id, member.id, role.id, "add", panel.get("id"), panel.get("mode"), self.db)
+            except discord.Forbidden:
+                return f"I lack permission to manage {role.name}."
+        for rid in plan.get("remove") or set():
+            role = guild.get_role(int(rid))
+            if role is None or role not in member.roles:
+                continue
+            try:
+                await member.remove_roles(role, reason=f"Reaction role panel ({source})")
+                rrstore.log_assignment(guild.id, member.id, role.id, "remove", panel.get("id"), panel.get("mode"), self.db)
+            except discord.Forbidden:
+                return f"I lack permission to manage {role.name}."
+        await self._maybe_log_panel_event(guild, member, plan, panel, source)
+        return None
+
+    async def _maybe_log_panel_event(self, guild, member, plan, panel, source):
+        settings = panel.get("settings") or {}
+        log_channel_id = settings.get("log_channel_id")
+        if not log_channel_id:
+            return
+        channel = guild.get_channel(int(log_channel_id))
+        if not isinstance(channel, discord.TextChannel):
+            return
+        names = []
+        for rid in (plan.get("add") or set()):
+            r = guild.get_role(int(rid))
+            names.append(f"+{r.name if r else rid}")
+        for rid in (plan.get("remove") or set()):
+            r = guild.get_role(int(rid))
+            names.append(f"−{r.name if r else rid}")
+        if not names:
+            return
+        try:
+            await channel.send(
+                embed=discord.Embed(
+                    title="Reaction role update",
+                    description=f"{member.mention} via {source} ({panel.get('mode')}): " + ", ".join(names),
+                    color=0x5865F2,
+                )
+            )
+        except discord.HTTPException:
+            pass
+
+    def _fresh_panel(self, interaction, panel_id: int) -> Optional[dict]:
+        if not interaction.guild:
+            return None
+        return rrstore.get_panel(panel_id, interaction.guild.id, self.db)
+
+    async def handle_panel_button(self, interaction: discord.Interaction, panel_id: int, role_id: str):
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return await interaction.response.send_message("This only works inside a server.", ephemeral=True)
+        panel = self._fresh_panel(interaction, panel_id)
+        if panel is None or not panel.get("enabled") or panel.get("mode") != "button":
+            return await interaction.response.send_message("This panel is no longer available.", ephemeral=True)
+        option = next((o for o in panel["options"] if str(o["role_id"]) == str(role_id)), None)
+        if option is None:
+            return await interaction.response.send_message("That option is no longer available.", ephemeral=True)
+        member_role_ids = {str(r.id) for r in interaction.user.roles}
+        plan = rrstore.plan_button(member_role_ids, option, panel["options"], panel["settings"])
+        if plan.get("error"):
+            return await interaction.response.send_message(plan["error"], ephemeral=True)
+        err = await self._apply_plan(interaction.guild, interaction.user, plan, panel, "button")
+        if err:
+            return await interaction.response.send_message(err, ephemeral=True)
+        added = [interaction.guild.get_role(int(x)) for x in plan["add"]]
+        removed = [interaction.guild.get_role(int(x)) for x in plan["remove"]]
+        parts = []
+        for r in added:
+            if r:
+                parts.append(f"{TICK} Added {r.mention}.")
+        for r in removed:
+            if r:
+                parts.append(f"{CROSS} Removed {r.mention}.")
+        await interaction.response.send_message(" ".join(parts) or "No changes.", ephemeral=True)
+
+    async def handle_panel_select(self, interaction: discord.Interaction, panel_id: int, values: list):
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return await interaction.response.send_message("This only works inside a server.", ephemeral=True)
+        panel = self._fresh_panel(interaction, panel_id)
+        if panel is None or not panel.get("enabled") or panel.get("mode") != "select":
+            return await interaction.response.send_message("This panel is no longer available.", ephemeral=True)
+        member_role_ids = {str(r.id) for r in interaction.user.roles}
+        plan = rrstore.plan_select(member_role_ids, values, panel["options"], panel["settings"])
+        if plan.get("error"):
+            return await interaction.response.send_message(plan["error"], ephemeral=True)
+        err = await self._apply_plan(interaction.guild, interaction.user, plan, panel, "select menu")
+        if err:
+            return await interaction.response.send_message(err, ephemeral=True)
+        parts = []
+        for rid in plan["add"]:
+            r = interaction.guild.get_role(int(rid))
+            if r:
+                parts.append(f"{TICK} Added {r.mention}.")
+        for rid in plan["remove"]:
+            r = interaction.guild.get_role(int(rid))
+            if r:
+                parts.append(f"{CROSS} Removed {r.mention}.")
+        await interaction.response.send_message(" ".join(parts) or "No changes.", ephemeral=True)
+
     def _create_table(self):
         with sqlite3.connect(self.db) as conn:
             conn.execute("""
@@ -242,6 +503,9 @@ class ReactionRoles(commands.Cog):
     )
     @commands.has_permissions(manage_roles=True)
     async def createrr(self, ctx: Context, channel: discord.TextChannel, message_id: int, emoji: str, role: discord.Role):
+        err = self._role_assign_error(ctx.guild, role)
+        if err:
+            return await ctx.send(f"{CROSS} {err}", ephemeral=True if ctx.interaction else False)
         react_obj, storage_key, display_str = _resolve_emoji(self.bot, ctx.guild, emoji)
         try:
             message = await channel.fetch_message(message_id)
@@ -390,6 +654,9 @@ class ReactionRoles(commands.Cog):
             m = re.match(r"^<@&(\d+)>$", tok)
             role = ctx.guild.get_role(int(m.group(1))) if m else None
             if role is not None:
+                if self._role_assign_error(ctx.guild, role):
+                    pending_emoji = None
+                    continue
                 entries.append((role, pending_emoji))
                 pending_emoji = None
             else:
@@ -418,9 +685,57 @@ class ReactionRoles(commands.Cog):
             mention_author=False,
         )
 
+    async def _panel_reaction_option(self, guild_id, message_id, emoji_obj):
+        panel = rrstore.get_panel_by_message(guild_id, message_id, self.db)
+        if panel is None or panel.get("mode") != "reaction":
+            return None, None
+        keys = {str(emoji_obj)}
+        if getattr(emoji_obj, "id", None):
+            keys.add(str(emoji_obj.id))
+        for opt in panel.get("options") or []:
+            raw = str(opt.get("emoji") or "")
+            if raw in keys or (raw.isdigit() and raw in keys):
+                return panel, opt
+            # :name: / unicode stored forms: compare resolved storage keys.
+            _, storage_key, display = _resolve_emoji(self.bot, self.bot.get_guild(guild_id) if self.bot else None, raw)
+            if storage_key in keys or display in keys:
+                return panel, opt
+        return panel, None
+
     @commands.Cog.listener()
     async def on_raw_reaction_add(self, payload):
         if payload.guild_id is None or not payload.member or payload.member.bot:
+            return
+
+        panel, option = await self._panel_reaction_option(payload.guild_id, payload.message_id, payload.emoji)
+        if panel is not None:
+            if option is None:
+                return
+            guild = self.bot.get_guild(payload.guild_id)
+            if guild is None:
+                return
+            member = payload.member
+            member_role_ids = {str(r.id) for r in member.roles}
+            plan = rrstore.plan_reaction_add(member_role_ids, option, panel["options"], panel["settings"])
+            if plan.get("error"):
+                return
+            await self._apply_plan(guild, member, plan, panel, "reaction")
+            if (panel.get("settings") or {}).get("remove_reaction_on_claim"):
+                try:
+                    channel = guild.get_channel(payload.channel_id)
+                    if channel is not None:
+                        message = await channel.fetch_message(payload.message_id)
+                        await message.remove_reaction(payload.emoji, member)
+                except discord.HTTPException:
+                    pass
+            if plan.get("add") and self.get_dm_setting(payload.guild_id):
+                for rid in plan["add"]:
+                    role = guild.get_role(int(rid))
+                    if role:
+                        try:
+                            await member.send(f"{TICK} You received the **{role.name}** role from {guild.name}.")
+                        except discord.Forbidden:
+                            pass
             return
 
         role_id = self.get_role_by_emoji(payload.guild_id, payload.message_id, payload.emoji)
@@ -431,7 +746,7 @@ class ReactionRoles(commands.Cog):
             role = guild.get_role(role_id)
             member = payload.member
 
-            if role and member:
+            if role and member and not self._role_assign_error(guild, role):
                 try:
                     await member.add_roles(role, reason="Reaction role added")
                 except (discord.Forbidden, discord.HTTPException):
@@ -447,6 +762,22 @@ class ReactionRoles(commands.Cog):
     @commands.Cog.listener()
     async def on_raw_reaction_remove(self, payload):
         if payload.guild_id is None:
+            return
+
+        panel, option = await self._panel_reaction_option(payload.guild_id, payload.message_id, payload.emoji)
+        if panel is not None:
+            if option is None:
+                return
+            guild = self.bot.get_guild(payload.guild_id)
+            if guild is None:
+                return
+            member = guild.get_member(payload.user_id)
+            if member is None:
+                return
+            member_role_ids = {str(r.id) for r in member.roles}
+            plan = rrstore.plan_reaction_remove(member_role_ids, option, panel["settings"])
+            if plan.get("remove"):
+                await self._apply_plan(guild, member, plan, panel, "reaction removed")
             return
 
         role_id = self.get_role_by_emoji(payload.guild_id, payload.message_id, payload.emoji)

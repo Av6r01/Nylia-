@@ -25,6 +25,10 @@ import {
   AutoRoleUpdate,
   ModerationState,
   LavalinkStatus,
+  LavalinkDiagnostics,
+  RRPanel,
+  EmbedTemplate,
+  EmbedPublication,
   GuildStats,
   SecurityStatus,
   AdminStats,
@@ -379,6 +383,51 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
       request<any>(`/guilds/${guildId}/tickets/publish`, { method: "POST" }),
     publishReactionRolePanel: (guildId: string, data: any) =>
       request<any>(`/guilds/${guildId}/reactionroles/publish`, { method: "POST", body: JSON.stringify(data) }),
+    // Reaction-role panels (persisted; reaction/button/select modes)
+    getRRPanels: (guildId: string) =>
+      request<{ guild_id: string; dm_enabled: boolean; legacy_roles: any[]; panels: RRPanel[] }>(`/guilds/${guildId}/rr/panels`),
+    createRRPanel: (guildId: string, data: any) =>
+      request<RRPanel>(`/guilds/${guildId}/rr/panels`, { method: "POST", body: JSON.stringify(data) }),
+    updateRRPanel: (guildId: string, panelId: number, data: any) =>
+      request<RRPanel>(`/guilds/${guildId}/rr/panels/${panelId}`, { method: "PATCH", body: JSON.stringify(data) }),
+    deleteRRPanel: (guildId: string, panelId: number, deleteMessage = false) =>
+      request<{ status: string }>(`/guilds/${guildId}/rr/panels/${panelId}?delete_message=${deleteMessage}`, { method: "DELETE" }),
+    duplicateRRPanel: (guildId: string, panelId: number) =>
+      request<RRPanel>(`/guilds/${guildId}/rr/panels/${panelId}/duplicate`, { method: "POST" }),
+    publishRRPanel: (guildId: string, panelId: number, channelId?: string | null) =>
+      request<{ status: string; panel_id: number; message_id: string; channel_id: string }>(
+        `/guilds/${guildId}/rr/panels/${panelId}/publish`,
+        { method: "POST", body: JSON.stringify({ channel_id: channelId ?? null }) },
+      ),
+    unpublishRRPanel: (guildId: string, panelId: number, deleteMessage = true) =>
+      request<{ status: string }>(`/guilds/${guildId}/rr/panels/${panelId}/unpublish?delete_message=${deleteMessage}`, { method: "POST" }),
+    getRRPanelLogs: (guildId: string, panelId: number) =>
+      request<{ guild_id: string; panel_id: number; logs: any[] }>(`/guilds/${guildId}/rr/panels/${panelId}/logs`),
+    // Embed builder
+    getEmbedTemplates: (guildId: string) =>
+      request<{ guild_id: string; builtin: EmbedTemplate[]; custom: EmbedTemplate[] }>(`/guilds/${guildId}/embeds/templates`),
+    createEmbedTemplate: (guildId: string, data: { name: string; embed: any }) =>
+      request<EmbedTemplate>(`/guilds/${guildId}/embeds/templates`, { method: "POST", body: JSON.stringify(data) }),
+    updateEmbedTemplate: (guildId: string, templateId: number, data: { name: string; embed: any }) =>
+      request<EmbedTemplate>(`/guilds/${guildId}/embeds/templates/${templateId}`, { method: "PATCH", body: JSON.stringify(data) }),
+    deleteEmbedTemplate: (guildId: string, templateId: number) =>
+      request<{ status: string }>(`/guilds/${guildId}/embeds/templates/${templateId}`, { method: "DELETE" }),
+    duplicateEmbedTemplate: (guildId: string, templateId: number) =>
+      request<EmbedTemplate>(`/guilds/${guildId}/embeds/templates/${templateId}/duplicate`, { method: "POST" }),
+    publishEmbed: (guildId: string, data: { channel_id: string; embed?: any; template_id?: number | null; template_name?: string | null }) =>
+      request<{ status: string; message_id: string; channel_id: string; publication_id: number }>(
+        `/guilds/${guildId}/embeds/publish`, { method: "POST", body: JSON.stringify(data) }),
+    getEmbedPublications: (guildId: string) =>
+      request<{ guild_id: string; publications: EmbedPublication[] }>(`/guilds/${guildId}/embeds/publications`),
+    editEmbedMessage: (guildId: string, messageId: string, data: { channel_id: string; embed: any }) =>
+      request<{ status: string; message_id: string; channel_id: string }>(
+        `/guilds/${guildId}/embeds/messages/${messageId}`, { method: "PATCH", body: JSON.stringify(data) }),
+    deleteEmbedMessage: (guildId: string, messageId: string, channelId: string) =>
+      request<{ status: string }>(`/guilds/${guildId}/embeds/messages/${messageId}`, {
+        method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ channel_id: channelId }),
+      }),
+    getLavalinkDiagnostics: (guildId: string) =>
+      request<LavalinkDiagnostics>(`/guilds/${guildId}/lavalink/diagnostics`),
     getGuildAuditLogs: (guildId: string, limit = 100, module?: string) =>
       request<{ guild_id: string; total: number; entries: AuditEntryRow[] }>(
         `/guilds/${guildId}/audit-logs?limit=${limit}${module ? `&module=${encodeURIComponent(module)}` : ""}`,

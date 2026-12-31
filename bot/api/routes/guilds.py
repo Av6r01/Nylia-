@@ -31,6 +31,9 @@ from api.schemas import (
     CustomRoleConfig, CustomRoleUpdate, AutoReactConfig, AutoReactUpdate, AutoReactTrigger,
     InvcConfig, InvcUpdate,
     RRConfig, RRUpdate, ReactionRoleEntry,
+    RRPanelIn, RRPanelPublishIn,
+    EmbedDataIn, EmbedTemplateIn, EmbedPublishIn, EmbedMessageIn,
+    LavalinkDiagnostics, LavalinkDiagStage,
     InviteStat, InvitesLeaderboard,
     ModerationState, ChannelLockStatus,
     LavalinkStatus, LavalinkNodeStats, LavalinkGuildPlayer,
@@ -217,7 +220,7 @@ async def get_guild_tickets(guild_id: int):
     
     # Get basic config
     cursor = await db.execute(
-        "SELECT panel_channel_id, panel_message_id, logging_channel_id, panel_type, embed_title, embed_description, embed_color, embed_image_url, embed_thumbnail_url, closed_category_id FROM guild_configs WHERE guild_id = ?", 
+        "SELECT panel_channel_id, panel_message_id, logging_channel_id, panel_type, embed_title, embed_description, embed_color, embed_image_url, embed_thumbnail_url, closed_category_id, staff_role_ids FROM guild_configs WHERE guild_id = ?",
         (guild_id,)
     )
     config_row = await cursor.fetchone()
@@ -230,6 +233,14 @@ async def get_guild_tickets(guild_id: int):
     categories_rows = await cursor.fetchall()
     categories = []
     staff_roles = set()
+    if config_row is not None:
+        try:
+            _raw_staff = config_row["staff_role_ids"]
+            if _raw_staff:
+                for _rid in json.loads(_raw_staff):
+                    staff_roles.add(int(_rid))
+        except Exception:
+            pass
     for row in categories_rows:
         if row["notified_roles"]:
             roles = [int(r.strip()) for r in row["notified_roles"].split(",") if r.strip()]
@@ -314,8 +325,11 @@ async def patch_guild_tickets(guild_id: int, data: TicketUpdate):
         await db.execute("UPDATE guild_configs SET embed_thumbnail_url = ? WHERE guild_id = ?", (data.embed_thumbnail_url, guild_id))
 
     if data.staff_roles is not None:
-        roles_str = ",".join(map(str, data.staff_roles))
-        await db.execute("UPDATE guild_configs SET staff_roles = ? WHERE guild_id = ?", (roles_str, guild_id))
+        # guild_configs stores staff role IDs as JSON in staff_role_ids
+        # (see TicketDatabase in cogs/commands/ticket.py); there is no
+        # "staff_roles" column — writing it crashed every tickets save.
+        roles_json = json.dumps([int(r) for r in data.staff_roles])
+        await db.execute("UPDATE guild_configs SET staff_role_ids = ? WHERE guild_id = ?", (roles_json, guild_id))
 
     if data.categories is not None:
         # Clear existing categories
@@ -1825,8 +1839,18 @@ async def get_guild_lavalink(guild_id: int, bot: "nylia" = Depends(get_bot)):
     host = os.getenv("LAVALINK_HOST", "").strip()
     password_present = bool(os.getenv("LAVALINK_PASSWORD", "").strip())
     configured = bool(host and password_present)
+    secure = os.getenv("LAVALINK_SECURE", "true").strip().lower() == "true"
+    port_raw = os.getenv("LAVALINK_PORT", "").strip()
+    try:
+        port_val = int(port_raw) if port_raw else (443 if secure else 80)
+    except ValueError:
+        port_val = None
+    node_name = os.getenv("LAVALINK_NODE_NAME", "").strip() or "jirayu"
 
-    status = LavalinkStatus(configured=configured, connected=False)
+    status = LavalinkStatus(
+        configured=configured, connected=False, node_name=node_name, secure=secure, port=port_val,
+        error_category=None if configured else "not_configured",
+    )
 
     if not configured:
         return status
@@ -1834,8 +1858,10 @@ async def get_guild_lavalink(guild_id: int, bot: "nylia" = Depends(get_bot)):
     # wavelink.Pool.nodes is a mapping of identifier -> Node in wavelink 3.x.
     node = next(iter(wavelink.Pool.nodes.values()), None) if hasattr(wavelink.Pool, "nodes") else None
     if node is None:
+        status.error_category = "node_unavailable"
         return status
     if not getattr(node, "connected", False):
+        status.error_category = "node_unavailable"
         return status
 
     status.connected = True
@@ -2930,7 +2956,17 @@ async def publish_ticket_panel(guild_id: int, request: Request, bot: "nylia" = D
         bot.add_view(TicketPanelView(cog, guild_id), message_id=msg.id)
     except Exception:
         pass
-    cog.db.execute("UPDATE guild_configs SET panel_message_id=? WHERE guild_id=?", (msg.id, guild_id))
+    try:
+        _pdb = await db_manager.get_connection("db/ticket.db")
+        await _pdb.execute("UPDATE guild_configs SET panel_message_id=? WHERE guild_id=?", (msg.id, guild_id))
+        await _pdb.commit()
+    except Exception as _persist_err:
+        # Never leave an orphan panel message behind on persistence failure.
+        try:
+            await msg.delete()
+        except Exception:
+            pass
+        raise HTTPException(status_code=502, detail=f"Panel sent but message ID could not be saved: {_persist_err}")
     return {"status": "success", "message_id": str(msg.id), "channel_id": str(channel.id)}
 
 
@@ -2976,3 +3012,410 @@ async def publish_rr_panel(guild_id: int, data: RRPublishBody, bot: "nylia" = De
     embed.add_field(name="Roles", value="\n".join(f"• {r.mention}" for r, _ in resolved)[:1000], inline=False)
     msg = await channel.send(embed=embed, view=SelfRolePanelView(resolved))
     return {"status": "success", "message_id": str(msg.id), "channel_id": str(channel.id), "roles": len(resolved)}
+
+
+# ========== RR PANELS + EMBED BUILDER + LAVALINK DIAGNOSTICS ==========
+
+def _rr_role_meta(guild) -> dict:
+    meta = {}
+    for role in guild.roles:
+        meta[str(role.id)] = {
+            "name": role.name,
+            "managed": bool(getattr(role, "managed", False)),
+            "everyone": role.id == guild.id,
+            "position": role.position,
+            "permissions": int(getattr(role, "permissions", 0) or 0),
+        }
+    return meta
+
+
+def _panel_out(panel: dict) -> dict:
+    return {
+        "id": panel["id"], "guild_id": panel["guild_id"], "channel_id": panel.get("channel_id"),
+        "message_id": panel.get("message_id"), "mode": panel["mode"], "enabled": panel["enabled"],
+        "title": panel["title"], "description": panel["description"], "color": panel["color"],
+        "image_url": panel.get("image_url"), "thumbnail_url": panel.get("thumbnail_url"),
+        "footer_text": panel.get("footer_text"), "options": panel["options"], "settings": panel["settings"],
+        "created_by": panel.get("created_by"), "created_at": panel["created_at"], "updated_at": panel["updated_at"],
+    }
+
+
+def _validate_panel_payload(guild, data) -> dict:
+    from utils import rr_panels as rrstore
+
+    raw = data.model_dump() if hasattr(data, "model_dump") else data.dict()  # type: ignore[attr-defined]
+    # settings may carry log_channel_id as string; normalize keeps it verbatim.
+    try:
+        panel = rrstore.normalize_panel(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    bot_top = guild.me.top_role.position if guild.me else None
+    errors = rrstore.validate_panel_against_guild(panel, _rr_role_meta(guild), bot_top)
+    if errors:
+        raise HTTPException(status_code=422, detail="; ".join(errors))
+    return panel
+
+
+def _get_guild_or_404(bot, guild_id: int):
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        raise HTTPException(status_code=404, detail="Bot is not in this Discord server.")
+    return guild
+
+
+def _get_text_channel_or_400(guild, channel_id: str):
+    try:
+        cid = int(channel_id)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422, detail="channel_id must be numeric")
+    channel = guild.get_channel(cid)
+    if not isinstance(channel, discord.TextChannel):
+        raise HTTPException(status_code=404, detail="Channel not found in this server.")
+    me = guild.me
+    if me is None:
+        raise HTTPException(status_code=503, detail="Bot member unavailable in guild cache.")
+    perms = channel.permissions_for(me)
+    if not perms.send_messages:
+        raise HTTPException(status_code=403, detail="The bot lacks Send Messages permission in that channel.")
+    return channel
+
+
+@router.get("/{guild_id}/rr/panels", summary="List reaction-role panels (plus legacy bindings)")
+async def list_rr_panels(guild_id: int, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    _get_guild_or_404(bot, guild_id)
+    cfg = await get_guild_rr(guild_id)
+    panels = rrstore.list_panels(guild_id)
+    return {
+        "guild_id": str(guild_id),
+        "dm_enabled": cfg.dm_enabled,
+        "legacy_roles": [r.model_dump() for r in cfg.roles],
+        "panels": [_panel_out(p) for p in panels],
+    }
+
+
+@router.post("/{guild_id}/rr/panels", summary="Create a reaction-role panel")
+async def create_rr_panel(guild_id: int, request: Request, data: RRPanelIn, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    guild = _get_guild_or_404(bot, guild_id)
+    panel = _validate_panel_payload(guild, data)
+    actor = _actor_id(request)
+    created = rrstore.create_panel(guild_id, panel, created_by=int(actor) if str(actor).isdigit() else None)
+    return _panel_out(created)
+
+
+@router.patch("/{guild_id}/rr/panels/{panel_id}", summary="Update a reaction-role panel")
+async def update_rr_panel(guild_id: int, panel_id: int, data: RRPanelIn, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    guild = _get_guild_or_404(bot, guild_id)
+    panel = _validate_panel_payload(guild, data)
+    updated = rrstore.update_panel(panel_id, guild_id, panel)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Panel not found in this server.")
+    return _panel_out(updated)
+
+
+@router.delete("/{guild_id}/rr/panels/{panel_id}", summary="Delete a reaction-role panel")
+async def delete_rr_panel(guild_id: int, panel_id: int, delete_message: bool = False, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    guild = _get_guild_or_404(bot, guild_id)
+    panel = rrstore.get_panel(panel_id, guild_id)
+    if panel is None:
+        raise HTTPException(status_code=404, detail="Panel not found in this server.")
+    if delete_message and panel.get("message_id") and panel.get("channel_id"):
+        channel = guild.get_channel(int(panel["channel_id"]))
+        if isinstance(channel, discord.TextChannel):
+            try:
+                message = await channel.fetch_message(int(panel["message_id"]))
+                if message.author.id == bot.user.id:
+                    await message.delete()
+            except discord.HTTPException:
+                pass
+    rrstore.delete_panel(panel_id, guild_id)
+    return {"status": "success", "panel_id": panel_id}
+
+
+@router.post("/{guild_id}/rr/panels/{panel_id}/duplicate", summary="Duplicate a reaction-role panel")
+async def duplicate_rr_panel(guild_id: int, panel_id: int, request: Request, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    _get_guild_or_404(bot, guild_id)
+    actor = _actor_id(request)
+    clone = rrstore.duplicate_panel(panel_id, guild_id, created_by=int(actor) if str(actor).isdigit() else None)
+    if clone is None:
+        raise HTTPException(status_code=404, detail="Panel not found in this server.")
+    return _panel_out(clone)
+
+
+@router.post("/{guild_id}/rr/panels/{panel_id}/publish", summary="Publish or update a reaction-role panel in Discord")
+async def publish_saved_rr_panel(guild_id: int, panel_id: int, data: RRPanelPublishIn, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+    from cogs.commands.reactionroles import build_panel_embed, build_panel_view
+
+    guild = _get_guild_or_404(bot, guild_id)
+    panel = rrstore.get_panel(panel_id, guild_id)
+    if panel is None:
+        raise HTTPException(status_code=404, detail="Panel not found in this server.")
+    errors = rrstore.validate_panel_against_guild(panel, _rr_role_meta(guild), guild.me.top_role.position if guild.me else None)
+    if errors:
+        raise HTTPException(status_code=422, detail="; ".join(errors))
+    channel_id = data.channel_id or panel.get("channel_id")
+    if not channel_id:
+        raise HTTPException(status_code=422, detail="A channel is required to publish this panel.")
+    channel = _get_text_channel_or_400(guild, str(channel_id))
+    embed = build_panel_embed(panel)
+    view = build_panel_view(panel, guild)
+    message = None
+    if panel.get("message_id") and panel.get("channel_id") and str(channel.id) == str(panel["channel_id"]):
+        try:
+            existing = await channel.fetch_message(int(panel["message_id"]))
+            if existing.author.id == bot.user.id:
+                await existing.edit(embed=embed, view=view if panel["mode"] != "reaction" else None)
+                message = existing
+        except discord.HTTPException:
+            message = None
+    if message is None:
+        try:
+            message = await channel.send(embed=embed, view=view if panel["mode"] != "reaction" else None)
+        except discord.Forbidden:
+            raise HTTPException(status_code=403, detail="The bot lacks permission to post in that channel.")
+        except discord.HTTPException as exc:
+            raise HTTPException(status_code=502, detail=f"Discord publish failed: {exc}")
+    rrstore.set_panel_message(panel_id, guild_id, channel.id, message.id)
+    if panel["mode"] == "reaction":
+        from cogs.commands.reactionroles import _resolve_emoji
+
+        for opt in panel["options"]:
+            if opt.get("emoji"):
+                try:
+                    emoji_obj, _, _ = _resolve_emoji(bot, guild, str(opt["emoji"]))
+                    await message.add_reaction(emoji_obj)
+                except discord.HTTPException:
+                    pass
+        fresh = rrstore.get_panel(panel_id, guild_id)
+        if fresh:
+            rrstore.mirror_legacy_reactions(fresh)
+    cog = bot.get_cog("ReactionRoles")
+    if cog is not None and panel["mode"] in ("button", "select"):
+        fresh = rrstore.get_panel(panel_id, guild_id)
+        if fresh:
+            await cog.register_panel_view(fresh)
+    return {"status": "success", "panel_id": panel_id, "message_id": str(message.id), "channel_id": str(channel.id)}
+
+
+@router.post("/{guild_id}/rr/panels/{panel_id}/unpublish", summary="Unpublish a reaction-role panel")
+async def unpublish_rr_panel(guild_id: int, panel_id: int, delete_message: bool = True, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    guild = _get_guild_or_404(bot, guild_id)
+    panel = rrstore.get_panel(panel_id, guild_id)
+    if panel is None:
+        raise HTTPException(status_code=404, detail="Panel not found in this server.")
+    if delete_message and panel.get("message_id") and panel.get("channel_id"):
+        channel = guild.get_channel(int(panel["channel_id"]))
+        if isinstance(channel, discord.TextChannel):
+            try:
+                message = await channel.fetch_message(int(panel["message_id"]))
+                if message.author.id == bot.user.id:
+                    await message.delete()
+            except discord.HTTPException:
+                pass
+    rrstore.clear_panel_message(panel_id, guild_id)
+    return {"status": "success", "panel_id": panel_id}
+
+
+@router.get("/{guild_id}/rr/panels/{panel_id}/logs", summary="List panel role-assignment log entries")
+async def list_rr_panel_logs(guild_id: int, panel_id: int, limit: int = 100, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    _get_guild_or_404(bot, guild_id)
+    if rrstore.get_panel(panel_id, guild_id) is None:
+        raise HTTPException(status_code=404, detail="Panel not found in this server.")
+    logs = [row for row in rrstore.list_assignment_log(guild_id, limit) if row.get("panel_id") == panel_id]
+    return {"guild_id": str(guild_id), "panel_id": panel_id, "logs": logs}
+
+
+@router.get("/{guild_id}/rr/logs", summary="List recent reaction-role assignment log entries")
+async def list_rr_logs(guild_id: int, limit: int = 100, bot: "nylia" = Depends(get_bot)):
+    from utils import rr_panels as rrstore
+
+    _get_guild_or_404(bot, guild_id)
+    return {"guild_id": str(guild_id), "logs": rrstore.list_assignment_log(guild_id, limit)}
+
+
+# ── Embed builder ────────────────────────────────────────────────────────────
+
+def _embed_payload(data: EmbedDataIn) -> dict:
+    raw = data.model_dump() if hasattr(data, "model_dump") else data.dict()  # type: ignore[attr-defined]
+    return {k: v for k, v in raw.items() if v is not None or k in ("fields", "timestamp")}
+
+
+@router.get("/{guild_id}/embeds/templates", summary="List built-in and custom embed templates")
+async def list_embed_templates(guild_id: int, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    builtin = [{"id": None, "name": name, "builtin": True, "embed": data} for name, data in embed_builder.BUILTIN_TEMPLATES.items()]
+    custom = [{**t, "builtin": False} for t in embed_builder.list_templates(guild_id)]
+    return {"guild_id": str(guild_id), "builtin": builtin, "custom": custom}
+
+
+@router.post("/{guild_id}/embeds/templates", summary="Create a custom embed template")
+async def create_embed_template(guild_id: int, request: Request, data: EmbedTemplateIn, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    try:
+        saved = embed_builder.save_template(guild_id, data.name.strip() or "Untitled", _embed_payload(data.embed),
+                                            created_by=int(_actor_id(request)) if str(_actor_id(request)).isdigit() else None)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {**saved, "builtin": False}
+
+
+@router.patch("/{guild_id}/embeds/templates/{template_id}", summary="Update a custom embed template")
+async def update_embed_template(guild_id: int, template_id: int, data: EmbedTemplateIn, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    if embed_builder.get_template(template_id, guild_id) is None:
+        raise HTTPException(status_code=404, detail="Template not found in this server.")
+    try:
+        saved = embed_builder.save_template(guild_id, data.name.strip() or "Untitled", _embed_payload(data.embed), template_id=template_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {**saved, "builtin": False}
+
+
+@router.delete("/{guild_id}/embeds/templates/{template_id}", summary="Delete a custom embed template")
+async def delete_embed_template(guild_id: int, template_id: int, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    if not embed_builder.delete_template(template_id, guild_id):
+        raise HTTPException(status_code=404, detail="Template not found in this server.")
+    return {"status": "success", "template_id": template_id}
+
+
+@router.post("/{guild_id}/embeds/templates/{template_id}/duplicate", summary="Duplicate a custom embed template")
+async def duplicate_embed_template(guild_id: int, template_id: int, request: Request, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    source = embed_builder.get_template(template_id, guild_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Template not found in this server.")
+    saved = embed_builder.save_template(guild_id, f"{source['name']} (copy)"[:100], source["embed"],
+                                        created_by=int(_actor_id(request)) if str(_actor_id(request)).isdigit() else None)
+    return {**saved, "builtin": False}
+
+
+@router.post("/{guild_id}/embeds/publish", summary="Publish an embed (or template) to a channel")
+async def publish_embed_message(guild_id: int, request: Request, data: EmbedPublishIn, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    guild = _get_guild_or_404(bot, guild_id)
+    channel = _get_text_channel_or_400(guild, data.channel_id)
+    perms = channel.permissions_for(guild.me)
+    if not perms.embed_links:
+        raise HTTPException(status_code=403, detail="The bot lacks Embed Links permission in that channel.")
+    template_id = data.template_id
+    if data.embed is not None:
+        raw_embed = _embed_payload(data.embed)
+    elif template_id is not None:
+        template = embed_builder.get_template(int(template_id), guild_id)
+        if template is None:
+            raise HTTPException(status_code=404, detail="Template not found in this server.")
+        raw_embed = template["embed"]
+    elif data.template_name:
+        if data.template_name not in embed_builder.BUILTIN_TEMPLATES:
+            raise HTTPException(status_code=404, detail="Built-in template not found.")
+        raw_embed = embed_builder.BUILTIN_TEMPLATES[data.template_name]
+        template_id = None
+    else:
+        raise HTTPException(status_code=422, detail="Provide either embed data or a template.")
+    actor_id = _actor_id(request)
+    actor = guild.get_member(int(actor_id)) if str(actor_id).isdigit() else None
+    context = embed_builder.guild_context(guild, user=actor or bot.user, channel=channel)
+    try:
+        embed = embed_builder.build_embed(raw_embed, context)
+        normalized = embed_builder.validate_embed(raw_embed, context)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    try:
+        message = await channel.send(embed=embed)
+    except discord.Forbidden:
+        raise HTTPException(status_code=403, detail="The bot lacks permission to post embeds in that channel.")
+    except discord.HTTPException as exc:
+        raise HTTPException(status_code=502, detail=f"Discord publish failed: {exc}")
+    publication_id = embed_builder.record_publication(
+        guild_id, channel.id, message.id, normalized,
+        created_by=int(actor_id) if str(actor_id).isdigit() else None,
+        template_id=int(template_id) if template_id else None,
+    )
+    return {"status": "success", "message_id": str(message.id), "channel_id": str(channel.id), "publication_id": publication_id}
+
+
+@router.get("/{guild_id}/embeds/publications", summary="List embed publication history")
+async def list_embed_publications(guild_id: int, limit: int = 50, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    return {"guild_id": str(guild_id), "publications": embed_builder.list_publications(guild_id, limit)}
+
+
+@router.patch("/{guild_id}/embeds/messages/{message_id}", summary="Edit a bot-owned embed message")
+async def edit_embed_message(guild_id: int, message_id: int, data: EmbedMessageIn, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    guild = _get_guild_or_404(bot, guild_id)
+    channel = _get_text_channel_or_400(guild, data.channel_id)
+    try:
+        message = await channel.fetch_message(int(message_id))
+    except discord.NotFound:
+        raise HTTPException(status_code=404, detail="Message not found.")
+    except discord.HTTPException as exc:
+        raise HTTPException(status_code=502, detail=f"Discord fetch failed: {exc}")
+    if message.author.id != bot.user.id:
+        raise HTTPException(status_code=403, detail="Only bot-owned messages can be edited.")
+    context = embed_builder.guild_context(guild, user=bot.user, channel=channel)
+    try:
+        embed = embed_builder.build_embed(_embed_payload(data.embed), context)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    try:
+        await message.edit(embed=embed)
+    except discord.HTTPException as exc:
+        raise HTTPException(status_code=502, detail=f"Discord edit failed: {exc}")
+    return {"status": "success", "message_id": str(message.id), "channel_id": str(channel.id)}
+
+
+@router.delete("/{guild_id}/embeds/messages/{message_id}", summary="Delete a bot-owned embed message")
+async def delete_embed_message(guild_id: int, message_id: int, request: Request, bot: "nylia" = Depends(get_bot)):
+    guild = _get_guild_or_404(bot, guild_id)
+    channel_id = (await request.json()).get("channel_id") if request.headers.get("content-type", "").startswith("application/json") else None
+    if not channel_id:
+        raise HTTPException(status_code=422, detail="channel_id is required.")
+    channel = _get_text_channel_or_400(guild, str(channel_id))
+    try:
+        message = await channel.fetch_message(int(message_id))
+    except discord.NotFound:
+        raise HTTPException(status_code=404, detail="Message not found.")
+    if message.author.id != bot.user.id:
+        raise HTTPException(status_code=403, detail="Only bot-owned messages can be deleted here.")
+    await message.delete()
+    return {"status": "success", "message_id": str(message.id)}
+
+
+@router.get("/{guild_id}/lavalink/diagnostics", response_model=LavalinkDiagnostics, summary="Lavalink node diagnostics")
+async def get_lavalink_diagnostics(guild_id: int, bot: "nylia" = Depends(get_bot)):
+    from utils import lavalink_diag
+
+    _get_guild_or_404(bot, guild_id)
+    result = await lavalink_diag.diagnose()
+    result["stages"] = [LavalinkDiagStage(**s) for s in result["stages"]]
+    return LavalinkDiagnostics(**result)

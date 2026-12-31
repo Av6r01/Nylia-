@@ -13,6 +13,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 import discord
+from utils.config import BRAND_NAME
 from utils.emoji import TICK
 from discord.ext import commands
 
@@ -51,7 +52,7 @@ class Lock(commands.Cog):
 
         # Create the confirmation embed
         embed = discord.Embed(
-            title="{BRAND_NAME} | Lockdown",
+            title=f"{BRAND_NAME} | Lockdown",
             description=f"{TICK} | Successfully Locked {channel.mention}",
             color=0xFF0000
         )

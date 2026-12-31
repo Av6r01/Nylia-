@@ -429,7 +429,8 @@ class Music(commands.Cog):
             uri = f"http://{host}:{port}" if port else f"http://{host}"
 
         try:
-            nodes = [wavelink.Node(uri=uri, password=password)]
+            node_name = os.getenv("LAVALINK_NODE_NAME", "").strip() or "jirayu"
+            nodes = [wavelink.Node(uri=uri, password=password, identifier=node_name)]
             await wavelink.Pool.connect(nodes=nodes, client=self.client, cache_capacity=None)
             print(f"[Music] Lavalink connection requested: {uri}")
         except Exception as exc:

@@ -13,7 +13,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 from pydantic import BaseModel, Field, HttpUrl
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 # --- Bot Schemas ---
 
@@ -327,9 +327,143 @@ class LavalinkStatus(BaseModel):
     configured: bool
     connected: bool
     node: Optional[str] = None
+    node_name: Optional[str] = None
+    secure: bool = False
+    port: Optional[int] = None
+    error_category: Optional[str] = None
     ping_ms: Optional[float] = None
     stats: Optional[LavalinkNodeStats] = None
     guild_player: Optional[LavalinkGuildPlayer] = None
+
+# --- Reaction Role Panels ---
+
+class RRPanelOption(BaseModel):
+    role_id: str
+    emoji: Optional[str] = None
+    label: Optional[str] = None
+    description: Optional[str] = None
+    group: Optional[str] = None
+
+class RRPanelSettings(BaseModel):
+    policy: str = "any"
+    remove_on_unreact: bool = True
+    remove_reaction_on_claim: bool = False
+    button_mode: str = "toggle"
+    min_select: int = 0
+    max_select: Optional[int] = None
+    placeholder: str = "Choose your roles"
+    required_role_ids: List[str] = Field(default_factory=list)
+    excluded_role_ids: List[str] = Field(default_factory=list)
+    max_roles: Optional[int] = None
+    log_channel_id: Optional[str] = None
+
+class RRPanelIn(BaseModel):
+    channel_id: Optional[str] = None
+    mode: str = "button"
+    enabled: bool = True
+    title: str = "Self Roles"
+    description: str = ""
+    color: Any = 0x5865F2
+    image_url: Optional[str] = None
+    thumbnail_url: Optional[str] = None
+    footer_text: Optional[str] = None
+    options: List[RRPanelOption] = Field(default_factory=list)
+    settings: RRPanelSettings = Field(default_factory=RRPanelSettings)
+
+class RRPanelOut(BaseModel):
+    id: int
+    guild_id: str
+    channel_id: Optional[str] = None
+    message_id: Optional[str] = None
+    mode: str
+    enabled: bool
+    title: str
+    description: str
+    color: int
+    image_url: Optional[str] = None
+    thumbnail_url: Optional[str] = None
+    footer_text: Optional[str] = None
+    options: List[RRPanelOption] = Field(default_factory=list)
+    settings: RRPanelSettings = Field(default_factory=RRPanelSettings)
+    created_by: Optional[str] = None
+    created_at: int
+    updated_at: int
+
+class RRPanelPublishIn(BaseModel):
+    channel_id: Optional[str] = None
+
+class RRPanelLogEntry(BaseModel):
+    id: int
+    guild_id: str
+    panel_id: Optional[int] = None
+    user_id: str
+    role_id: str
+    action: str
+    mode: Optional[str] = None
+    created_at: int
+
+# --- Embed Builder ---
+
+class EmbedFieldIn(BaseModel):
+    name: str
+    value: str
+    inline: bool = False
+
+class EmbedAuthorIn(BaseModel):
+    name: Optional[str] = None
+    icon_url: Optional[str] = None
+    url: Optional[str] = None
+
+class EmbedFooterIn(BaseModel):
+    text: Optional[str] = None
+    icon_url: Optional[str] = None
+
+class EmbedDataIn(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    color: Any = None
+    author: Optional[EmbedAuthorIn] = None
+    thumbnail: Optional[str] = None
+    image: Optional[str] = None
+    footer: Optional[EmbedFooterIn] = None
+    timestamp: bool = False
+    fields: List[EmbedFieldIn] = Field(default_factory=list)
+
+class EmbedTemplateIn(BaseModel):
+    name: str
+    embed: EmbedDataIn
+
+class EmbedPublishIn(BaseModel):
+    channel_id: str
+    embed: Optional[EmbedDataIn] = None
+    template_id: Optional[int] = None
+    template_name: Optional[str] = None
+
+class EmbedMessageIn(BaseModel):
+    channel_id: str
+    embed: EmbedDataIn
+
+# --- Lavalink Diagnostics ---
+
+class LavalinkDiagStage(BaseModel):
+    name: str
+    ok: bool
+    detail: str = ""
+
+class LavalinkDiagnostics(BaseModel):
+    configured: bool
+    node_name: str
+    host: Optional[str] = None
+    port: Optional[int] = None
+    secure: bool
+    password_present: bool
+    reachable: bool
+    authenticated: bool
+    version: Optional[str] = None
+    error_category: Optional[str] = None
+    error_detail: Optional[str] = None
+    stages: List[LavalinkDiagStage] = Field(default_factory=list)
+    checked_at: int
 
 # --- Guild / Bot Statistics ---
 

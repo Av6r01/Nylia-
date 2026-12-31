@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { ReactionRolesManager } from "@/components/dashboard/reaction-roles-manager";
 
 export default function ReactionRolesPage() {
   const params = useParams<{ guildId: string }>();
@@ -139,6 +140,13 @@ export default function ReactionRolesPage() {
           </h2>
           <p className="text-slate-400 mt-1">Allow members to self-assign roles by reacting to a message.</p>
         </div>
+      </div>
+
+      <ReactionRolesManager guildId={params.guildId} roles={roles} channels={channels} />
+
+      <div className="pt-4 border-t border-slate-800">
+        <h3 className="text-lg font-bold text-white">Legacy message bindings</h3>
+        <p className="text-sm text-slate-400 mt-1">Direct emoji→role mappings for existing messages (kept for backward compatibility — new panels above are preferred).</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

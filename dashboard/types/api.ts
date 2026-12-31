@@ -513,9 +513,117 @@ export interface LavalinkStatus {
   configured: boolean;
   connected: boolean;
   node?: string | null;
+  node_name?: string | null;
+  secure?: boolean;
+  port?: number | null;
+  error_category?: string | null;
   ping_ms?: number | null;
   stats?: LavalinkNodeStats | null;
   guild_player?: LavalinkGuildPlayer | null;
+}
+
+export interface LavalinkDiagStage {
+  name: string;
+  ok: boolean;
+  detail: string;
+}
+
+export interface LavalinkDiagnostics {
+  configured: boolean;
+  node_name: string;
+  host?: string | null;
+  port?: number | null;
+  secure: boolean;
+  password_present: boolean;
+  reachable: boolean;
+  authenticated: boolean;
+  version?: string | null;
+  error_category?: string | null;
+  error_detail?: string | null;
+  stages: LavalinkDiagStage[];
+  checked_at: number;
+}
+
+export interface RRPanelOption {
+  role_id: string;
+  emoji?: string | null;
+  label?: string | null;
+  description?: string | null;
+  group?: string | null;
+}
+
+export interface RRPanelSettings {
+  policy: string;
+  remove_on_unreact: boolean;
+  remove_reaction_on_claim: boolean;
+  button_mode: string;
+  min_select: number;
+  max_select?: number | null;
+  placeholder: string;
+  required_role_ids: string[];
+  excluded_role_ids: string[];
+  max_roles?: number | null;
+  log_channel_id?: string | null;
+}
+
+export interface RRPanel {
+  id: number;
+  guild_id: string;
+  channel_id?: string | null;
+  message_id?: string | null;
+  mode: string;
+  enabled: boolean;
+  title: string;
+  description: string;
+  color: number;
+  image_url?: string | null;
+  thumbnail_url?: string | null;
+  footer_text?: string | null;
+  options: RRPanelOption[];
+  settings: RRPanelSettings;
+  created_by?: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface EmbedFieldData {
+  name: string;
+  value: string;
+  inline?: boolean;
+}
+
+export interface EmbedData {
+  title?: string | null;
+  description?: string | null;
+  color?: number | string | null;
+  author?: { name?: string | null; icon_url?: string | null; url?: string | null } | null;
+  thumbnail?: string | null;
+  image?: string | null;
+  footer?: { text?: string | null; icon_url?: string | null } | null;
+  timestamp?: boolean;
+  fields?: EmbedFieldData[];
+}
+
+export interface EmbedTemplate {
+  id: number | null;
+  guild_id?: string;
+  name: string;
+  builtin?: boolean;
+  embed: EmbedData;
+  created_by?: string | null;
+  created_at?: number;
+  updated_at?: number;
+}
+
+export interface EmbedPublication {
+  id: number;
+  guild_id: string;
+  channel_id: string;
+  message_id?: string | null;
+  template_id?: number | null;
+  embed: EmbedData;
+  created_by?: string | null;
+  created_at: number;
 }
 
 export interface GuildStats {

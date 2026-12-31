@@ -77,6 +77,7 @@ export function GuildTabs({ guildId }: { guildId: string }) {
     { name: "Invites", href: `/dashboard/guild/${guildId}/invites`, icon: LinkIcon },
     { name: "Auto Role", href: `/dashboard/guild/${guildId}/autorole`, icon: Bot },
     { name: "Reaction Roles", href: `/dashboard/guild/${guildId}/reactionroles`, icon: Activity },
+    { name: "Embed Builder", href: `/dashboard/guild/${guildId}/embed-builder`, icon: FileText },
     { name: "Join to Create", href: `/dashboard/guild/${guildId}/j2c`, icon: Mic },
     { name: "Voice Role", href: `/dashboard/guild/${guildId}/invcrole`, icon: Volume2 },
     { name: "Vanity Roles", href: `/dashboard/guild/${guildId}/vanityroles`, icon: Link2 },

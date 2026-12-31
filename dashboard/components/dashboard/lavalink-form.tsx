@@ -23,7 +23,7 @@ import { api } from "@/lib/api";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { LavalinkStatus } from "@/types/api";
+import { LavalinkDiagnostics, LavalinkStatus } from "@/types/api";
 
 interface LavalinkFormProps {
   guildId: string;
@@ -46,6 +46,22 @@ function fmtUptime(ms: number): string {
 export function LavalinkForm({ guildId, initial }: LavalinkFormProps) {
   const [status, setStatus] = useState<LavalinkStatus | null>(initial);
   const [loading, setLoading] = useState(false);
+  const [diag, setDiag] = useState<LavalinkDiagnostics | null>(null);
+  const [diagLoading, setDiagLoading] = useState(false);
+
+  const runDiag = async () => {
+    setDiagLoading(true);
+    try {
+      const data = await api.getLavalinkDiagnostics(guildId);
+      setDiag(data);
+      if (data.authenticated) toast.success(`Node ${data.node_name} authenticated (${data.version ?? "v4"}).`);
+      else toast.error(`Node check: ${data.error_category ?? "unavailable"} — see stages below.`);
+    } catch {
+      toast.error("Diagnostics request failed.");
+    } finally {
+      setDiagLoading(false);
+    }
+  };
 
   const load = async (silent: boolean = true) => {
     if (!silent) setLoading(true);
@@ -98,6 +114,10 @@ export function LavalinkForm({ guildId, initial }: LavalinkFormProps) {
             <RefreshCcw className={cn("h-4 w-4", loading && "animate-spin")} />
             Refresh
           </Button>
+          <Button variant="secondary" onClick={runDiag} disabled={diagLoading} className="gap-2">
+            <RefreshCcw className={cn("h-4 w-4", diagLoading && "animate-spin")} />
+            Run diagnostics
+          </Button>
         </div>
       </div>
 
@@ -140,6 +160,34 @@ export function LavalinkForm({ guildId, initial }: LavalinkFormProps) {
               description={stats ? `Lavalink load ${(stats.cpu_lavalink_load * 100).toFixed(0)}% of ${stats.cpu_cores} cores` : ""}
             />
           </div>
+
+          {diag ? (
+            <div className="bg-[#141B2D] border border-slate-800 rounded-3xl p-6 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-black uppercase text-slate-500 tracking-widest">Node diagnostics</h3>
+                <span className="text-xs text-slate-500">
+                  {diag.node_name} · {diag.host ?? "—"}:{diag.port ?? "—"} · {diag.secure ? "TLS" : "plain"} · password {diag.password_present ? "set" : "missing"}
+                  {diag.version ? ` · Lavalink ${diag.version}` : ""}
+                </span>
+              </div>
+              {!diag.authenticated && diag.error_category ? (
+                <p className="text-sm text-red-300">
+                  Failure category: <span className="font-mono font-bold">{diag.error_category}</span>
+                  {diag.error_detail ? <span className="text-slate-400"> — {diag.error_detail}</span> : null}
+                </p>
+              ) : null}
+              <div className="space-y-1.5">
+                {diag.stages.map((s) => (
+                  <div key={s.name} className="flex items-center gap-2.5 text-sm">
+                    <span className={cn("h-2 w-2 rounded-full shrink-0", s.ok ? "bg-emerald-500" : "bg-red-500")} />
+                    <span className="font-bold text-slate-200 capitalize w-20">{s.name}</span>
+                    <span className="text-slate-400 truncate">{s.detail}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-600">Checked {new Date(diag.checked_at * 1000).toLocaleTimeString()} · credentials are never shown here.</p>
+            </div>
+          ) : null}
 
           {/* Memory bar */}
           {stats && (

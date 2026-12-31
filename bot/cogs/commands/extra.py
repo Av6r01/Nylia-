@@ -381,7 +381,7 @@ class Extra(commands.Cog):
 **Name:** {member}
 **ID:** {member.id}
 **Nickname:** {nickk}
-**Bot?:** {'{TICK}> Yes' if member.bot else '{CROSS} No'}
+**Bot?:** {TICK + ' Yes' if member.bot else CROSS + ' No'}
 **Badges:** {badges}
 **Account Created:** <t:{round(member.created_at.timestamp())}:R>
 **Server Joined:** {joinedat}

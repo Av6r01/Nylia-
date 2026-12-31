@@ -1,0 +1,187 @@
+"""Tests for RR panels, the shared embed builder, and Lavalink diagnostics."""
+
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from utils import embed_builder as eb
+from utils import lavalink_diag
+from utils import rr_panels as rr
+
+
+class EmbedBuilderTests(unittest.TestCase):
+    def test_validate_and_color(self):
+        out = eb.validate_embed({"title": "Hi", "description": "Body", "color": "#FF0000", "fields": []})
+        self.assertEqual(out["color"], 0xFF0000)
+        out2 = eb.validate_embed({"title": "Hi", "color": 123})
+        self.assertEqual(out2["color"], 123)
+
+    def test_limits_enforced(self):
+        with self.assertRaises(ValueError):
+            eb.validate_embed({"title": "x" * 257})
+        with self.assertRaises(ValueError):
+            eb.validate_embed({"title": "t", "fields": [{"name": "a", "value": "b"}] * 26})
+        with self.assertRaises(ValueError):
+            eb.validate_embed({"description": "d", "thumbnail": "ftp://bad"})
+
+    def test_variables_whitelist(self):
+        ctx = {"server": "Zeinx", "user": "<@42>"}
+        self.assertEqual(eb.substitute_variables("in {server} {user}", ctx), "in Zeinx <@42>")
+        with self.assertRaises(ValueError):
+            eb.substitute_variables("{eval_code}", ctx)
+        with self.assertRaises(ValueError):
+            eb.validate_embed({"title": "{nope}"}, ctx)
+
+    def test_templates_exist(self):
+        for name in ("welcome", "leave", "moderation", "announcement", "giveaway", "ticket", "verification", "server_info"):
+            self.assertIn(name, eb.BUILTIN_TEMPLATES)
+            eb.validate_embed(eb.BUILTIN_TEMPLATES[name], {"server": "S", "member_count": "3", "guild_owner": "<@1>", "date": "2026-01-01", "time": "00:00 UTC", "user": "<@2>", "username": "u"})
+
+    def test_template_storage_roundtrip(self):
+        db = os.path.join(tempfile.mkdtemp(), "rr.db")
+        saved = eb.save_template(777, "Rules", {"title": "Rules", "description": "Be kind"}, created_by=42, db_path=db)
+        listed = eb.list_templates(777, db)
+        self.assertEqual([t["name"] for t in listed], ["Rules"])
+        self.assertEqual(saved["embed"]["title"], "Rules")
+        # guild isolation: another guild cannot see/delete it
+        self.assertEqual(eb.list_templates(888, db), [])
+        self.assertFalse(eb.delete_template(saved["id"], 888, db))
+        self.assertTrue(eb.delete_template(saved["id"], 777, db))
+
+
+class RRPanelTests(unittest.TestCase):
+    def setUp(self):
+        self.db = os.path.join(tempfile.mkdtemp(), "rr.db")
+        self.panel = rr.normalize_panel(
+            {
+                "mode": "button",
+                "title": "Pick",
+                "options": [
+                    {"role_id": "111", "label": "A", "group": "colour"},
+                    {"role_id": "222", "label": "B", "group": "colour"},
+                    {"role_id": "333", "label": "C"},
+                ],
+                "settings": {"max_roles": 2},
+            }
+        )
+        self.opts = self.panel["options"]
+        self.settings = self.panel["settings"]
+
+    def test_normalize_rejects_duplicates_and_bad_mode(self):
+        with self.assertRaises(ValueError):
+            rr.normalize_panel({"mode": "button", "options": [{"role_id": "1"}, {"role_id": "1"}]})
+        with self.assertRaises(ValueError):
+            rr.normalize_panel({"mode": "smoke-signal", "options": []})
+
+    def test_validation_against_guild(self):
+        roles = {
+            "111": {"name": "Red", "managed": False, "everyone": False, "position": 1, "permissions": 0},
+            "222": {"name": "Mod", "managed": False, "everyone": False, "position": 2, "permissions": (1 << 3)},
+            "333": {"name": "Bot Role", "managed": True, "everyone": False, "position": 3, "permissions": 0},
+        }
+        errors = rr.validate_panel_against_guild(self.panel, roles, bot_top_position=5)
+        self.assertTrue(any("privileged" in e for e in errors), errors)
+        self.assertTrue(any("managed" in e for e in errors), errors)
+        roles["222"]["permissions"] = 0
+        roles["333"]["managed"] = False
+        self.assertEqual(rr.validate_panel_against_guild(self.panel, roles, 5), [])
+        # hierarchy: bot top at 2 -> role at position 2+ refused
+        errors = rr.validate_panel_against_guild(self.panel, roles, bot_top_position=2)
+        self.assertTrue(any("highest role" in e for e in errors), errors)
+
+    def test_button_toggle_and_exclusive_group(self):
+        plan = rr.plan_button(set(), self.opts[0], self.opts, self.settings)
+        self.assertEqual(plan["add"], {"111"})
+        plan = rr.plan_button({"111"}, self.opts[1], self.opts, self.settings)
+        self.assertEqual(plan["add"], {"222"})
+        self.assertEqual(plan["remove"], {"111"})
+        plan = rr.plan_button({"111"}, self.opts[0], self.opts, self.settings)
+        self.assertEqual(plan["remove"], {"111"})
+
+    def test_button_modes(self):
+        settings = {**self.settings, "button_mode": "add_only"}
+        plan = rr.plan_button({"111"}, self.opts[0], self.opts, settings)
+        self.assertEqual(plan["add"], set())
+        self.assertEqual(plan["remove"], set())
+        settings = {**self.settings, "button_mode": "remove_only"}
+        plan = rr.plan_button(set(), self.opts[0], self.opts, settings)
+        self.assertIsNotNone(plan["error"])
+
+    def test_select_plan_and_group_conflict(self):
+        settings = {**self.settings, "max_roles": None, "min_select": 1, "max_select": 2}
+        plan = rr.plan_select({"333"}, ["111", "333"], self.opts, settings)
+        self.assertEqual(plan["add"], {"111"})
+        self.assertEqual(plan["remove"], set())
+        plan = rr.plan_select(set(), ["111", "222"], self.opts, settings)
+        self.assertIsNotNone(plan["error"])  # same exclusive group
+        plan = rr.plan_select(set(), [], self.opts, settings)
+        self.assertIsNotNone(plan["error"])  # below min_select
+
+    def test_eligibility_required_excluded_max(self):
+        settings = {**self.settings, "required_role_ids": ["999"], "max_roles": None}
+        self.assertIsNotNone(rr.plan_button(set(), self.opts[0], self.opts, settings)["error"])
+        settings = {**self.settings, "required_role_ids": [], "excluded_role_ids": ["999"], "max_roles": None}
+        self.assertIsNotNone(rr.plan_button({"999"}, self.opts[0], self.opts, settings)["error"])
+        settings = {**self.settings, "max_roles": 1}
+        plan = rr.plan_button({"333"}, self.opts[0], self.opts, settings)
+        self.assertIsNotNone(plan["error"])
+
+    def test_reaction_policies(self):
+        unique = {**self.settings, "policy": "unique", "max_roles": None}
+        plan = rr.plan_reaction_add({"111"}, self.opts[1], self.opts, unique)
+        self.assertEqual(plan["add"], {"222"})
+        self.assertEqual(plan["remove"], {"111"})
+        once = {**self.settings, "policy": "once", "max_roles": None}
+        plan = rr.plan_reaction_add({"111"}, self.opts[1], self.opts, once)
+        self.assertEqual(plan["add"], set())
+        plan = rr.plan_reaction_remove({"111"}, self.opts[0], {"remove_on_unreact": True})
+        self.assertEqual(plan["remove"], {"111"})
+        plan = rr.plan_reaction_remove({"111"}, self.opts[0], {"remove_on_unreact": False})
+        self.assertEqual(plan["remove"], set())
+
+    def test_storage_roundtrip_and_guild_isolation(self):
+        created = rr.create_panel(777, self.panel, created_by=42, db_path=self.db)
+        self.assertEqual(created["guild_id"], "777")
+        self.assertIsNone(created["message_id"])
+        rr.set_panel_message(created["id"], 777, 555, 666, self.db)
+        by_msg = rr.get_panel_by_message(777, 666, self.db)
+        self.assertEqual(by_msg["id"], created["id"])
+        self.assertIsNone(rr.get_panel_by_message(888, 666, self.db))
+        clone = rr.duplicate_panel(created["id"], 777, db_path=self.db)
+        self.assertFalse(clone["enabled"])
+        self.assertIsNone(clone["message_id"])
+        rr.log_assignment(777, 1001, 111, "add", created["id"], "button", self.db)
+        logs = rr.list_assignment_log(777, db_path=self.db)
+        self.assertEqual(len(logs), 1)
+        self.assertTrue(rr.delete_panel(created["id"], 777, self.db))
+        self.assertFalse(rr.delete_panel(created["id"], 888, self.db))
+
+
+class LavalinkDiagTests(unittest.TestCase):
+    def test_classify(self):
+        self.assertEqual(lavalink_diag.classify_http_status(200), "ok")
+        self.assertEqual(lavalink_diag.classify_http_status(401), "auth_failure")
+        self.assertEqual(lavalink_diag.classify_http_status(404), "unsupported_version")
+        self.assertEqual(lavalink_diag.classify_http_status(503), "node_unavailable")
+
+    def test_not_configured(self):
+        keys = ("LAVALINK_HOST", "LAVALINK_PASSWORD", "LAVALINK_PORT")
+        saved = {k: os.environ.pop(k, None) for k in keys}
+        try:
+            import asyncio
+
+            result = asyncio.run(lavalink_diag.diagnose())
+            self.assertFalse(result["configured"])
+            self.assertEqual(result["error_category"], "not_configured")
+            self.assertNotIn("password", result)
+        finally:
+            for k, v in saved.items():
+                if v is not None:
+                    os.environ[k] = v
+
+
+if __name__ == "__main__":
+    unittest.main()
