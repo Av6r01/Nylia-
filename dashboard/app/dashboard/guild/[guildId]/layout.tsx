@@ -54,17 +54,26 @@ export default async function GuildLayout({
   // Discord guild permissions before requesting any guild configuration.
   let error: string | null = null;
   try {
-    let discordResponse = await fetch("https://discord.com/api/v10/users/@me/guilds", {
-      headers: { Authorization: `Bearer ${session.accessToken}` },
-      cache: "no-store",
-    });
-    if (!discordResponse.ok && (discordResponse.status === 429 || discordResponse.status >= 500)) {
-      await new Promise((r) => setTimeout(r, 1200));
-      discordResponse = await fetch("https://discord.com/api/v10/users/@me/guilds", {
-        headers: { Authorization: `Bearer ${session.accessToken}` },
-        cache: "no-store",
-      });
+    // Retry transient Discord failures (429/5xx/network) up to 3 times,
+    // honouring Retry-After — a single slow/rate-limited response must not
+    // deny a verified guild owner access (observed flakiness in testing).
+    let discordResponse: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        discordResponse = await fetch("https://discord.com/api/v10/users/@me/guilds", {
+          headers: { Authorization: `Bearer ${session.accessToken}` },
+          cache: "no-store",
+        });
+      } catch {
+        discordResponse = null;
+      }
+      if (discordResponse && discordResponse.ok) break;
+      if (discordResponse && discordResponse.status === 401) break;
+      const retryAfter = Number(discordResponse?.headers?.get("retry-after") || 0);
+      const delay = Math.min(Math.max(retryAfter * 1000, 1200 * (attempt + 1)), 5000);
+      if (attempt < 2) await new Promise((r) => setTimeout(r, delay));
     }
+    if (!discordResponse) throw new Error("Discord guilds request failed");
     if (!discordResponse.ok && !isBotOwner) {
       error = "Unable to verify your Discord server permissions. Please sign in again.";
     } else if (discordResponse.ok) {

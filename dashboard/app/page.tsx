@@ -193,8 +193,16 @@ export default function LandingPage() {
 
       <main className="relative z-10">
         {/* Hero */}
-        <header className="px-5 sm:px-8 pt-36 sm:pt-44 pb-20">
-          <div className="max-w-7xl mx-auto grid lg:grid-cols-[1.15fr_0.85fr] gap-14 items-center">
+        <header className="relative overflow-hidden px-5 sm:px-8 pt-36 sm:pt-44 pb-20">
+          {/* Supplied-library background (music_violet_wave, optimized) */}
+          <img
+            src="/assets/hero-music-violet-wave.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-60"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink-950/40 via-ink-950/70 to-ink-950" aria-hidden="true" />
+          <div className="relative max-w-7xl mx-auto grid lg:grid-cols-[1.15fr_0.85fr] gap-14 items-center">
             <div>
               <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-iris-500/25 bg-iris-500/[0.08] text-iris-200 text-[11px] font-bold uppercase tracking-[0.18em]">
                 <span className="relative flex h-2 w-2">
