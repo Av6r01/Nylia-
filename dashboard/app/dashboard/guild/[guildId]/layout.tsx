@@ -52,13 +52,21 @@ export default async function GuildLayout({
 
   // Server-rendered pages forward the signed-in user's OAuth token; verify their
   // Discord guild permissions before requesting any guild configuration.
+  //
+  // The direct Vercel->Discord fetch is intermittently rate-limited/blocked,
+  // which previously produced a permanent "Access Denied" dead-end even for
+  // verified owners. Verification therefore has a second, independent leg:
+  // the bot API (Altare) validates the same user token against Discord and
+  // only returns guilds the user manages. Membership is granted on positive
+  // evidence from either leg; a definitive 401 on both means the token is
+  // dead, so we send the user through a fresh OAuth sign-in instead of
+  // stranding them on an error page.
   let error: string | null = null;
+  let verified = false;
+  let tokenRejected = false;
   try {
-    // Retry transient Discord failures (429/5xx/network) up to 3 times,
-    // honouring Retry-After — a single slow/rate-limited response must not
-    // deny a verified guild owner access (observed flakiness in testing).
     let discordResponse: Response | null = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         discordResponse = await fetch("https://discord.com/api/v10/users/@me/guilds", {
           headers: { Authorization: `Bearer ${session.accessToken}` },
@@ -68,28 +76,50 @@ export default async function GuildLayout({
         discordResponse = null;
       }
       if (discordResponse && discordResponse.ok) break;
-      if (discordResponse && discordResponse.status === 401) break;
+      if (discordResponse && discordResponse.status === 401) {
+        tokenRejected = true;
+        break;
+      }
       const retryAfter = Number(discordResponse?.headers?.get("retry-after") || 0);
-      const delay = Math.min(Math.max(retryAfter * 1000, 1200 * (attempt + 1)), 5000);
-      if (attempt < 2) await new Promise((r) => setTimeout(r, delay));
+      const delay = Math.min(Math.max(retryAfter * 1000, 1200 * (attempt + 1)), 3000);
+      if (attempt < 1) await new Promise((r) => setTimeout(r, delay));
     }
-    if (!discordResponse) throw new Error("Discord guilds request failed");
-    if (!discordResponse.ok && !isBotOwner) {
-      error = "Unable to verify your Discord server permissions. Please sign in again.";
-    } else if (discordResponse.ok) {
+    if (discordResponse && discordResponse.ok) {
       const userGuilds: Array<{ id: string; owner?: boolean; permissions?: string }> = await discordResponse.json();
       const userGuild = userGuilds.find((item) => String(item.id) === String(guildId));
       const permissions = BigInt(userGuild?.permissions || "0");
-      const canManageGuild = Boolean(
+      verified = Boolean(
         isBotOwner || (userGuild && (userGuild.owner === true || (permissions & BigInt(0x8 | 0x20)) !== BigInt(0)))
       );
-      if (!canManageGuild) {
+      if (!verified) {
         error = "You need Manage Server or Administrator permission in this Discord server.";
       }
     }
   } catch (err) {
     console.error("Discord permission check failed:", err);
-    error = "Could not verify your Discord server permissions.";
+  }
+
+  if (!verified && !error) {
+    // Discord leg inconclusive (429/5xx/network/401): ask the bot API.
+    try {
+      const guilds = await api.listGuilds();
+      if (guilds.some((g) => String(g.id) === String(guildId))) {
+        verified = true;
+      }
+    } catch {
+      // Fall through: token may be dead (401 from the API dependency).
+      tokenRejected = true;
+    }
+    if (!verified && isBotOwner) verified = true;
+  }
+
+  if (!verified && !error && tokenRejected) {
+    // Both legs rejected the token: fresh OAuth sign-in (with refresh-token
+    // issuance under the new scope) instead of an Access Denied dead-end.
+    redirect(`/api/auth/signin?callbackUrl=${encodeURIComponent(`/dashboard/guild/${guildId}`)}`);
+  }
+  if (!verified && !error) {
+    error = "Could not verify your Discord server permissions. Please refresh this page; if it persists, sign in again.";
   }
 
   if (error) {
