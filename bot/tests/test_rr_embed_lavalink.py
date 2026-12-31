@@ -160,6 +160,21 @@ class RRPanelTests(unittest.TestCase):
         self.assertFalse(rr.delete_panel(created["id"], 888, self.db))
 
 
+class PermissionsValueTests(unittest.TestCase):
+    def test_perm_value_handles_permissions_object(self):
+        # Regression: discord.Role.permissions is a Permissions object;
+        # int(Permissions) raised TypeError in the live create-panel path.
+        import discord
+        from cogs.commands.reactionroles import _perm_value
+
+        role = type("R", (), {"permissions": discord.Permissions(administrator=True)})()
+        self.assertTrue(_perm_value(role) & (1 << 3))
+        role2 = type("R", (), {"permissions": discord.Permissions.none()})()
+        self.assertEqual(_perm_value(role2), 0)
+        role3 = type("R", (), {"permissions": 8})()
+        self.assertEqual(_perm_value(role3), 8)
+
+
 class LavalinkDiagTests(unittest.TestCase):
     def test_classify(self):
         self.assertEqual(lavalink_diag.classify_http_status(200), "ok")

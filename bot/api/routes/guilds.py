@@ -3024,7 +3024,7 @@ def _rr_role_meta(guild) -> dict:
             "managed": bool(getattr(role, "managed", False)),
             "everyone": role.id == guild.id,
             "position": role.position,
-            "permissions": int(getattr(role, "permissions", 0) or 0),
+            "permissions": int(getattr(getattr(role, "permissions", 0), "value", getattr(role, "permissions", 0)) or 0),
         }
     return meta
 

@@ -30,6 +30,11 @@ DB_PATH = str(Path(__file__).resolve().parents[2] / "db" / "rr.db")
 
 def _open_conn(db_path: str = DB_PATH):
     return sqlite3.connect(db_path)
+
+
+def _perm_value(role) -> int:
+    perms = getattr(role, "permissions", 0)
+    return int(getattr(perms, "value", perms) or 0)
 _CUSTOM_EMOJI_RE = re.compile(r"^<(a?):([a-zA-Z0-9_]+):(\d+)>$")
 
 
@@ -85,7 +90,7 @@ class SelfRoleButton(discord.ui.Button):
             return await interaction.response.send_message("This role no longer exists.", ephemeral=True)
         if role.id == interaction.guild.id or getattr(role, "managed", False):
             return await interaction.response.send_message("This role can't be self-assigned.", ephemeral=True)
-        if rrstore.is_privileged_permissions(int(getattr(role, "permissions", 0) or 0)):
+        if rrstore.is_privileged_permissions(_perm_value(role)):
             return await interaction.response.send_message("This role has privileged permissions and can't be self-assigned.", ephemeral=True)
         if role >= interaction.guild.me.top_role:
             return await interaction.response.send_message("My highest role must be above this role.", ephemeral=True)
@@ -318,7 +323,7 @@ class ReactionRoles(commands.Cog):
             return "The @everyone role can't be self-assigned."
         if getattr(role, "managed", False):
             return "Managed roles can't be self-assigned."
-        if rrstore.is_privileged_permissions(int(getattr(role, "permissions", 0) or 0)):
+        if rrstore.is_privileged_permissions(_perm_value(role)):
             return "That role has privileged permissions and can't be self-assigned."
         me = guild.me
         if me is not None and role >= me.top_role:
