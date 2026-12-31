@@ -315,6 +315,14 @@ class ReactionRoles(commands.Cog):
             if panel.get("mode") in ("button", "select"):
                 await self.register_panel_view(panel)
 
+    @commands.Cog.listener()
+    async def on_ready(self):
+        # Re-register once guilds are cached so select option labels resolve
+        # to real role names; add_view is keyed by custom_id/message_id.
+        for panel in rrstore.list_published_panels(self.db):
+            if panel.get("mode") in ("button", "select"):
+                await self.register_panel_view(panel)
+
     @staticmethod
     def _role_assign_error(guild, role) -> Optional[str]:
         if role is None:
@@ -331,9 +339,12 @@ class ReactionRoles(commands.Cog):
         return None
 
     async def register_panel_view(self, panel: dict) -> bool:
-        guild = self.bot.get_guild(int(panel["guild_id"]))
-        if guild is None or panel.get("mode") not in ("button", "select"):
+        # Guild may not be cached yet during cog_load; button labels come from
+        # stored options (select labels fall back to option labels), so the
+        # persistent view can (and must) register before guilds are ready.
+        if panel.get("mode") not in ("button", "select"):
             return False
+        guild = self.bot.get_guild(int(panel["guild_id"]))
         view = build_panel_view(panel, guild)
         try:
             if panel.get("message_id"):
