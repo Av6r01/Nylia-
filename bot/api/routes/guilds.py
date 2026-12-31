@@ -1872,7 +1872,9 @@ async def get_guild_lavalink(guild_id: int, bot: "nylia" = Depends(get_bot)):
         status.ping_ms = None
 
     try:
-        stats = await node.fetch_stats()
+        import asyncio as _asyncio
+
+        stats = await _asyncio.wait_for(node.fetch_stats(), timeout=5)
         status.stats = LavalinkNodeStats(
             players=stats.players,
             playing=stats.playing,

@@ -70,8 +70,8 @@ superseded it by unregistering `__X__` groups.
 
 ## Tests (actual results)
 
-- `python -m unittest bot.tests.test_rr_embed_lavalink` — **15 tests OK** (embed limits/variables/templates/storage isolation; RR validation incl. privileged/managed/hierarchy, button/select/reaction plans, exclusive groups, eligibility, storage round-trip + guild isolation; Lavalink classification + not-configured).
-- Full suite `python -m unittest discover -s bot/tests` — **51 tests OK**.
+- `python -m unittest bot.tests.test_rr_embed_lavalink` — **18 tests OK** (embed limits/variables/templates/storage isolation, variable preservation + Embed build regressions; RR validation incl. privileged/managed/hierarchy, button/select/reaction plans, exclusive groups, eligibility, storage round-trip + guild isolation, Permissions `.value` regression; Lavalink classification + not-configured).
+- Full suite `python -m unittest discover -s bot/tests` — **51 tests OK** (pre-dates the last 3 regression tests).
 - `python -m py_compile` on all touched backend files — clean.
 - API route registration smoke test — 18 new routes present; panel view construction smoke test
   (button custom ids, select min/max/options, embed build) — passed.
@@ -81,26 +81,52 @@ superseded it by unregistering `__X__` groups.
 
 ## Deployment status
 
-- **Dashboard: deployed** to Vercel production via `main` (`6f9b899` verified success; `481aa95` pushed after, local build clean).
-- **Bot (Altare): NOT yet deployed.** Blocked twice over on 2026-12-30/31: Altare's file/console APIs
-  returned "receiving heavy traffic" for every upload/save/restart attempt, and in this session the
-  paired browser profile is disconnected, so the Altare console cannot be driven. Files pending upload
-  (single-file batches, verify each lands): `bot/utils/rr_panels.py`, `bot/utils/embed_builder.py`,
-  `bot/utils/lavalink_diag.py`, `bot/cogs/commands/reactionroles.py`, `bot/cogs/commands/music.py`,
-  `bot/api/routes/guilds.py`, `bot/api/schemas.py`, `bot/cogs/commands/ai.py`,
-  `bot/cogs/commands/extra.py`, `bot/cogs/moderation/lock.py`; then set `LAVALINK_PORT=443` +
-  `LAVALINK_SECURE=true` in Altare `bot/.env`, restart, and verify cog load + `[SlashSync]` clean.
+- **Dashboard: deployed** to Vercel production via `main` (commits `6f9b899`, `481aa95`, `2760ada`,
+  `1c0fc73`, `502d803`, auth fix `f16a9b4` — OAuth URL verified live to request `offline_access`).
+- **Bot (Altare): deployed 2026-12-31.** All 10 files uploaded and verified on the server
+  (`utils/rr_panels.py`, `utils/embed_builder.py`, `utils/lavalink_diag.py`,
+  `cogs/commands/reactionroles.py`, `cogs/commands/music.py`, `cogs/commands/ai.py`,
+  `cogs/commands/extra.py`, `api/routes/guilds.py`, `api/schemas.py`, `cogs/moderation/lock.py`),
+  plus the two remaining QA stub files (`cogs/Nylia/vanity.py`, `cogs/Nylia/extra.py`).
+  Registry after deploy: **812 commands, 165 cogs, 100 global slash top-level**; health OK.
+  Two live bugs were found and fixed during verification: `int(Permissions)` crash on panel
+  create (`2760ada`) and `discord.Embed.Empty` AttributeError + template variable wiping
+  (`1c0fc73`), plus persistent-view registration before guild cache ready (`502d803`).
+- **Pending on Altare:** `LAVALINK_PORT=443` + `LAVALINK_SECURE=true` in `bot/.env`
+  (node currently reachable on the old 13592/plain config; wavelink websocket from Altare
+  gets rate-limited, so playback is still down — see below) and re-upload of `guilds.py`
+  for the `fetch_stats` 5s timeout hardening.
+
+## Live test results (ZEINX !! DEV, 2026-12-31)
+
+- **Button panel:** published from API → clicked Alpha (added), clicked again (removed),
+  clicked Beta (added). Post-restart click also worked (persistent view re-registered).
+- **Select panel:** chose Alpha → "Added @QA RR Alpha. Removed @QA RR Beta." (diffing correct).
+- **Reaction panel:** 🔵 add → role added; 🔵 remove → role removed. Assignment log
+  (`GET /rr/logs`) shows all button/select/reaction add+remove rows.
+- **Embed publish:** welcome template published with variables substituted
+  ("Welcome to ZEINX !! DEV! … Members 21"); custom template with `{guild_owner}` field saved OK.
+- **Tickets:** `PATCH /tickets {staff_roles}` → 200 (previously crashed on missing column).
+- **QA command spot checks:** `>userinfo` tick fixed, `>lock` title branded, `>__Vanity__` /
+  `>__Utility__` stubs respond (27 stub groups live).
+- **Lavalink diagnostics (authenticated, live):** `authenticated: true` via `/v4/stats`;
+  DNS/TLS/TCP stages all pass from the test machine.
 
 ## Blocked / not live-tested (honest list)
 
-1. **Live Discord panel tests** (publish reaction/button/select panels in ZEINX !! DEV, click through,
-   verify role add/remove, exclusive groups, restart persistence): blocked by the disconnected browser.
-   Logic is unit-tested; live verification must be redone after Altare deploy.
-2. **Actual Lavalink voice playback** (join VC, play/pause/skip/queue…): node protocol/auth verified
-   live (above), but playback needs the deployed bot + a browser-driven voice session — not done.
-3. **Altare bot deploy + restart** (above). Until then the live bot still runs the pre-integration code;
-   dashboard panel/embed pages will surface API 404s for the new endpoints against the old bot API.
-4. Embed scheduling: not implemented (no existing scheduler for arbitrary publish times in Nylia;
+1. **Actual voice playback:** joined qa-voice and ran `>play <youtube-url>`; bot replied
+   "Music service is unavailable" — the wavelink websocket from Altare is rate-limited
+   (429 retries in console) even though HTTP diagnostics authenticate. Pending: switch
+   Altare env to 443/TLS and retry; if 429 persists it is node-side capacity/IP limiting.
+2. **Dashboard SSR "Access Denied" fix** (`f16a9b4`, deployed): root causes were (a) no
+   `offline_access`/refresh token — Discord tokens expire in ~7 days while the session
+   lives 30, giving permanent 401s; fixed with refresh rotation in the jwt callback, and
+   (b) the guild layout depended solely on the flaky Vercel→Discord fetch; it now falls
+   back to bot-API guild verification and redirects to a fresh sign-in on definitive 401
+   instead of a dead-end. Existing signed-in users need **one** fresh Discord sign-in to
+   receive a refresh token. Could not complete the sign-in inside the agent browser
+   (not logged into Discord there); verified live via the OAuth URL scope instead.
+3. Embed scheduling: not implemented (no existing scheduler for arbitrary publish times in Nylia;
    publication history + templates are in place for reuse by welcome/ticket/verification modules).
 
 ## Security checks performed
