@@ -105,7 +105,18 @@ def validate_embed(data: dict, context: Optional[dict] = None) -> dict:
     def sub(value, limit, label):
         if value is None:
             return None
-        text = substitute_variables(str(value), context)
+        text = str(value)
+        if context is None:
+            # No substitution context (e.g. saving a template): keep
+            # {variables} intact for publish-time substitution, but still
+            # reject unknown variable names.
+            for match in _VAR_RE.finditer(text):
+                if match.group(1) not in ALLOWED_VARIABLES:
+                    raise ValueError(
+                        f"Unknown variable {{{match.group(1)}}}. Allowed: " + ", ".join(sorted(ALLOWED_VARIABLES))
+                    )
+        else:
+            text = substitute_variables(text, context)
         if len(text) > limit:
             raise ValueError(f"{label} exceeds {limit} characters")
         return text
@@ -167,15 +178,15 @@ def build_embed(data: dict, context: Optional[dict] = None):
     if d["author"]:
         embed.set_author(
             name=d["author"]["name"] or "",
-            icon_url=d["author"]["icon_url"] or discord.Embed.Empty,
-            url=d["author"]["url"] or discord.Embed.Empty,
+            icon_url=d["author"]["icon_url"] or None,
+            url=d["author"]["url"] or None,
         )
     if d["thumbnail"]:
         embed.set_thumbnail(url=d["thumbnail"])
     if d["image"]:
         embed.set_image(url=d["image"])
     if d["footer"]:
-        embed.set_footer(text=d["footer"]["text"] or "", icon_url=d["footer"]["icon_url"] or discord.Embed.Empty)
+        embed.set_footer(text=d["footer"]["text"] or "", icon_url=d["footer"]["icon_url"] or None)
     for f in d["fields"]:
         embed.add_field(name=f["name"], value=f["value"], inline=f["inline"])
     if d["timestamp"]:

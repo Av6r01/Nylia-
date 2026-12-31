@@ -40,6 +40,19 @@ class EmbedBuilderTests(unittest.TestCase):
             self.assertIn(name, eb.BUILTIN_TEMPLATES)
             eb.validate_embed(eb.BUILTIN_TEMPLATES[name], {"server": "S", "member_count": "3", "guild_owner": "<@1>", "date": "2026-01-01", "time": "00:00 UTC", "user": "<@2>", "username": "u"})
 
+    def test_variables_preserved_without_context(self):
+        # Saving a template must not wipe variable-only values.
+        out = eb.validate_embed({"title": "T", "fields": [{"name": "Owner", "value": "{guild_owner}", "inline": True}]})
+        self.assertEqual(out["fields"][0]["value"], "{guild_owner}")
+        with self.assertRaises(ValueError):
+            eb.validate_embed({"title": "{bogus}"})
+
+    def test_build_embed_footer_without_icon(self):
+        # Regression: discord.Embed.Empty does not exist in discord.py >= 2.6.
+        embed = eb.build_embed({"title": "Hi", "footer": {"text": "foot"}, "author": {"name": "Me"}}, {"server": "S"})
+        self.assertEqual(embed.footer.text, "foot")
+        self.assertEqual(embed.author.name, "Me")
+
     def test_template_storage_roundtrip(self):
         db = os.path.join(tempfile.mkdtemp(), "rr.db")
         saved = eb.save_template(777, "Rules", {"title": "Rules", "description": "Be kind"}, created_by=42, db_path=db)
