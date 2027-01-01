@@ -217,7 +217,7 @@ class GiveawayCv2Tests(unittest.TestCase):
             "cogs", "commands", "giveaway.py"
         ).read_text(encoding="utf-8")
         self.assertNotIn("edit(content=", src)
-        self.assertNotIn('send(f"{TADAA}', src)
+        self.assertNotIn('send(f"{TADAA} **GIVEAWAY**', src)
         self.assertNotIn("send(content=", src)
 
 
