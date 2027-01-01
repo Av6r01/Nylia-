@@ -92,10 +92,10 @@ superseded it by unregistering `__X__` groups.
   Two live bugs were found and fixed during verification: `int(Permissions)` crash on panel
   create (`2760ada`) and `discord.Embed.Empty` AttributeError + template variable wiping
   (`1c0fc73`), plus persistent-view registration before guild cache ready (`502d803`).
-- **Pending on Altare:** `LAVALINK_PORT=443` + `LAVALINK_SECURE=true` in `bot/.env`
-  (node currently reachable on the old 13592/plain config; wavelink websocket from Altare
-  gets rate-limited, so playback is still down — see below) and re-upload of `guilds.py`
-  for the `fetch_stats` 5s timeout hardening.
+- **Altare env fixed (2027-01-01):** `LAVALINK_PORT="443"` + `LAVALINK_SECURE="true"` set in
+  `bot/.env` (the first blind edit dropped a digit to `:44`; corrected via Monaco's Replace
+  widget with count verification, no secret lines displayed). Final `guilds.py` (with the
+  `fetch_stats` 5s timeout) uploaded; bot restarted clean on `https://lavalink.jirayu.net:443`.
 
 ## Live test results (ZEINX !! DEV, 2026-12-31)
 
@@ -112,22 +112,30 @@ superseded it by unregistering `__X__` groups.
 - **Lavalink diagnostics (authenticated, live):** `authenticated: true` via `/v4/stats`;
   DNS/TLS/TCP stages all pass from the test machine.
 
-## Blocked / not live-tested (honest list)
+## Live results (2027-01-01 session)
 
-1. **Actual voice playback:** joined qa-voice and ran `>play <youtube-url>`; bot replied
-   "Music service is unavailable" — the wavelink websocket from Altare is rate-limited
-   (429 retries in console) even though HTTP diagnostics authenticate. Pending: switch
-   Altare env to 443/TLS and retry; if 429 persists it is node-side capacity/IP limiting.
-2. **Dashboard SSR "Access Denied" fix** (`f16a9b4`, deployed): root causes were (a) no
-   `offline_access`/refresh token — Discord tokens expire in ~7 days while the session
-   lives 30, giving permanent 401s; fixed with refresh rotation in the jwt callback, and
-   (b) the guild layout depended solely on the flaky Vercel→Discord fetch; it now falls
-   back to bot-API guild verification and redirects to a fresh sign-in on definitive 401
-   instead of a dead-end. Existing signed-in users need **one** fresh Discord sign-in to
-   receive a refresh token. Could not complete the sign-in inside the agent browser
-   (not logged into Discord there); verified live via the OAuth URL scope instead.
-3. Embed scheduling: not implemented (no existing scheduler for arbitrary publish times in Nylia;
+- **Voice playback LIVE:** joined qa-voice, `>play https://www.youtube.com/watch?v=dQw4w9WgXcQ`
+  → track loaded, "Now Playing" panel with controls; `>pause` → "Paused by @CHERRY",
+  `>resume` → "Resumed by @CHERRY", `>stop` clean. (Before the env fix the same command
+  returned "Music service is unavailable" — the node websocket from Altare only works
+  on the supplied 443/TLS endpoint.)
+- **Dashboard Access Denied: fixed and verified in-browser** — guild Reaction Roles page
+  renders (Turnstile → Enter Dashboard → guild layout passes). Root causes were (a) no
+  `offline_access`/refresh token — Discord tokens expire in ~7 days while the session
+  lives 30, giving permanent 401s; fixed with refresh rotation in the jwt callback, and
+  (b) the guild layout depended solely on the flaky Vercel→Discord fetch; it now falls
+  back to bot-API guild verification and redirects to a fresh sign-in on definitive 401
+  instead of a dead-end. Users with pre-fix sessions need one fresh Discord sign-in to
+  receive a refresh token; after that, expiry is handled silently.
+- **Cleanup done:** all 3 test panels unpublished (messages deleted) and deleted, test
+  roles (QA RR Alpha/Beta) deleted, QA embed template and welcome test message deleted.
+
+## Remaining limitations
+
+1. Embed scheduling: not implemented (no existing scheduler for arbitrary publish times in Nylia;
    publication history + templates are in place for reuse by welcome/ticket/verification modules).
+2. Lavalink is a single env-configured node (by design); multi-node management would need
+   a config store beyond the current env architecture.
 
 ## Security checks performed
 
