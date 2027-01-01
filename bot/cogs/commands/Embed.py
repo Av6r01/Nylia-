@@ -15,10 +15,11 @@
 import os
 import discord
 from utils.emoji import CROSS, TICK
-from discord.ext import commands
+from discord.ext import commands, tasks
 from discord import ui
 import asyncio
 from utils.Tools import *
+from utils import embed_builder as eb
 import re
 
 
@@ -255,6 +256,52 @@ class EmbedBuilder(ui.LayoutView):
 class Embed(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
+    def cog_load(self):
+        self._publish_due_schedules.start()
+
+    def cog_unload(self):
+        self._publish_due_schedules.cancel()
+
+    @tasks.loop(seconds=20)
+    async def _publish_due_schedules(self):
+        try:
+            due = eb.due_schedules()
+        except Exception as exc:
+            print(f"[Embed] schedule fetch failed: {type(exc).__name__}: {exc}")
+            return
+        for row in due:
+            guild = self.bot.get_guild(int(row["guild_id"]))
+            if guild is None:
+                eb.mark_schedule(row["id"], "failed", error="guild not found")
+                continue
+            channel = guild.get_channel(int(row["channel_id"]))
+            if not isinstance(channel, discord.TextChannel):
+                eb.mark_schedule(row["id"], "failed", error="channel not found")
+                continue
+            me = guild.me
+            perms = channel.permissions_for(me) if me else None
+            if perms is None or not perms.send_messages or not perms.embed_links:
+                eb.mark_schedule(row["id"], "failed", error="missing send/embed permissions")
+                continue
+            actor = None
+            if row.get("created_by"):
+                try:
+                    actor = guild.get_member(int(row["created_by"]))
+                except Exception:
+                    actor = None
+            context = eb.guild_context(guild, user=actor or self.bot.user, channel=channel)
+            try:
+                embed = eb.build_embed(row["embed"], context)
+                message = await channel.send(embed=embed)
+                eb.mark_schedule(row["id"], "sent", message_id=message.id)
+                eb.record_publication(
+                    guild.id, channel.id, message.id, eb.validate_embed(row["embed"], context),
+                    created_by=int(row["created_by"]) if row.get("created_by") else None,
+                    template_id=row.get("template_id"),
+                )
+            except Exception as exc:
+                eb.mark_schedule(row["id"], "failed", error=f"{type(exc).__name__}: {exc}")
 
     @commands.hybrid_command(name="embed")
     @blacklist_check()

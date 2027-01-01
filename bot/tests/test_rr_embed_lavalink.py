@@ -65,6 +65,25 @@ class EmbedBuilderTests(unittest.TestCase):
         self.assertTrue(eb.delete_template(saved["id"], 777, db))
 
 
+class EmbedScheduleTests(unittest.TestCase):
+    def test_schedule_roundtrip_due_and_cancel(self):
+        import time as _time
+
+        db = os.path.join(tempfile.mkdtemp(), "rr.db")
+        now = int(_time.time())
+        saved = eb.save_schedule(777, 555, now - 10, {"title": "Due", "description": "x"}, created_by=42, db_path=db)
+        future = eb.save_schedule(777, 555, now + 3600, {"title": "Later"}, db_path=db)
+        due = eb.due_schedules(now, db)
+        self.assertEqual([d["id"] for d in due], [saved["id"]])
+        self.assertEqual(len(eb.list_schedules(777, db)), 2)
+        self.assertEqual(eb.list_schedules(888, db), [])
+        eb.mark_schedule(saved["id"], "sent", message_id=999, db_path=db)
+        self.assertEqual(eb.due_schedules(now, db), [])
+        self.assertTrue(eb.cancel_schedule(future["id"], 777, db))
+        # guild isolation: another guild cannot cancel it afterwards
+        self.assertFalse(eb.cancel_schedule(future["id"], 888, db))
+
+
 class RRPanelTests(unittest.TestCase):
     def setUp(self):
         self.db = os.path.join(tempfile.mkdtemp(), "rr.db")

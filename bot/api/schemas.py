@@ -443,6 +443,26 @@ class EmbedMessageIn(BaseModel):
     channel_id: str
     embed: EmbedDataIn
 
+class EmbedScheduleIn(BaseModel):
+    channel_id: str
+    run_at: int  # unix seconds (UTC)
+    embed: Optional[EmbedDataIn] = None
+    template_id: Optional[int] = None
+    template_name: Optional[str] = None
+
+class EmbedScheduleOut(BaseModel):
+    id: int
+    guild_id: str
+    channel_id: str
+    template_id: Optional[int] = None
+    embed: EmbedDataIn
+    run_at: int
+    status: str
+    message_id: Optional[str] = None
+    error: Optional[str] = None
+    created_by: Optional[str] = None
+    created_at: int
+
 # --- Lavalink Diagnostics ---
 
 class LavalinkDiagStage(BaseModel):

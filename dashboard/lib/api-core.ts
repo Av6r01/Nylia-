@@ -29,6 +29,7 @@ import {
   RRPanel,
   EmbedTemplate,
   EmbedPublication,
+  EmbedSchedule,
   GuildStats,
   SecurityStatus,
   AdminStats,
@@ -419,6 +420,12 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
         `/guilds/${guildId}/embeds/publish`, { method: "POST", body: JSON.stringify(data) }),
     getEmbedPublications: (guildId: string) =>
       request<{ guild_id: string; publications: EmbedPublication[] }>(`/guilds/${guildId}/embeds/publications`),
+    createEmbedSchedule: (guildId: string, data: { channel_id: string; run_at: number; embed?: any; template_id?: number | null; template_name?: string | null }) =>
+      request<EmbedSchedule>(`/guilds/${guildId}/embeds/schedules`, { method: "POST", body: JSON.stringify(data) }),
+    listEmbedSchedules: (guildId: string) =>
+      request<{ guild_id: string; schedules: EmbedSchedule[] }>(`/guilds/${guildId}/embeds/schedules`),
+    cancelEmbedSchedule: (guildId: string, scheduleId: number) =>
+      request<{ status: string }>(`/guilds/${guildId}/embeds/schedules/${scheduleId}`, { method: "DELETE" }),
     editEmbedMessage: (guildId: string, messageId: string, data: { channel_id: string; embed: any }) =>
       request<{ status: string; message_id: string; channel_id: string }>(
         `/guilds/${guildId}/embeds/messages/${messageId}`, { method: "PATCH", body: JSON.stringify(data) }),

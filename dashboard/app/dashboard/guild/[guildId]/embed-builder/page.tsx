@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { EmbedData, EmbedPublication, EmbedTemplate } from "@/types/api";
+import type { EmbedData, EmbedPublication, EmbedSchedule, EmbedTemplate } from "@/types/api";
 import { EmbedPreview } from "@/components/dashboard/embed-preview";
 
 const VARIABLES = ["{user}", "{username}", "{server}", "{member_count}", "{channel}", "{guild_owner}", "{date}", "{time}"];
@@ -66,6 +66,8 @@ export default function EmbedBuilderPage() {
   const [templateName, setTemplateName] = useState("");
   const [loadedTemplateId, setLoadedTemplateId] = useState<number | null>(null);
   const [publications, setPublications] = useState<EmbedPublication[]>([]);
+  const [schedules, setSchedules] = useState<EmbedSchedule[]>([]);
+  const [scheduleAt, setScheduleAt] = useState("");
   const [editingMessage, setEditingMessage] = useState<{ message_id: string; channel_id: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -74,15 +76,17 @@ export default function EmbedBuilderPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [tpls, chans, pubs] = await Promise.all([
+      const [tpls, chans, pubs, scheds] = await Promise.all([
         api.getEmbedTemplates(guildId),
         api.getChannels(guildId).catch(() => []),
         api.getEmbedPublications(guildId).catch(() => ({ publications: [] as EmbedPublication[] })),
+        api.listEmbedSchedules(guildId).catch(() => ({ schedules: [] as EmbedSchedule[] })),
       ]);
       setBuiltin(tpls.builtin ?? []);
       setCustom(tpls.custom ?? []);
       setChannels((chans as any[]) ?? []);
       setPublications(pubs.publications ?? []);
+      setSchedules(scheds.schedules ?? []);
       if ((chans as any[]).length > 0) setChannelId((c) => c || String((chans as any[])[0].id));
     } catch {
       toast.error("Could not load embed builder data.");
@@ -341,6 +345,70 @@ export default function EmbedBuilderPage() {
               <Button variant="ghost" onClick={() => setEditingMessage(null)}>Cancel edit</Button>
             ) : null}
           </div>
+
+          <div className="flex flex-col md:flex-row gap-2 rounded-xl bg-slate-900/40 border border-slate-800 p-3">
+            <div className="flex-1 space-y-1">
+              <label className="text-xs font-bold text-slate-400">Schedule for later (UTC, from the channel pick above)</label>
+              <input
+                type="datetime-local"
+                value={scheduleAt}
+                onChange={(e) => setScheduleAt(e.target.value)}
+                className="w-full rounded-md bg-slate-900/50 border border-slate-800 px-3 py-2 text-sm text-slate-200 [color-scheme:dark]"
+              />
+            </div>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              className="gap-2 self-end"
+              onClick={async () => {
+                if (!scheduleAt) return toast.error("Pick a date and time first.");
+                if (!channelId) return toast.error("Pick a channel first.");
+                const runAt = Math.floor(new Date(scheduleAt).getTime() / 1000);
+                if (!runAt || runAt * 1000 <= Date.now()) return toast.error("Schedule time must be in the future.");
+                setBusy(true);
+                try {
+                  await api.createEmbedSchedule(guildId, { channel_id: channelId, run_at: runAt, embed: payload(embed) });
+                  toast.success(`Scheduled for ${new Date(runAt * 1000).toLocaleString()}.`);
+                  await loadAll();
+                } catch (e: any) {
+                  toast.error(e?.message || "Could not schedule embed.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <History className="h-4 w-4" /> Schedule embed
+            </Button>
+          </div>
+
+          {schedules.length > 0 ? (
+            <div className="space-y-1.5">
+              <span className="text-sm font-bold text-white">Scheduled publications</span>
+              {schedules.map((sc) => (
+                <div key={sc.id} className="flex items-center gap-2 rounded-lg bg-slate-900/40 border border-slate-800 px-3 py-2 text-xs">
+                  <span className="flex-1 text-slate-300 truncate">
+                    {new Date(sc.run_at * 1000).toLocaleString()} · #{channelName(sc.channel_id)} · {sc.status}
+                    {sc.message_id ? ` · msg ${sc.message_id}` : ""}
+                    {sc.error ? ` · ${sc.error}` : ""}
+                  </span>
+                  {sc.status === "pending" ? (
+                    <Button size="sm" variant="ghost" className="text-red-400" onClick={async () => {
+                      setBusy(true);
+                      try {
+                        await api.cancelEmbedSchedule(guildId, sc.id);
+                        toast.success("Schedule cancelled.");
+                        await loadAll();
+                      } catch (e: any) {
+                        toast.error(e?.message || "Cancel failed.");
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}>Cancel</Button>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="space-y-4">

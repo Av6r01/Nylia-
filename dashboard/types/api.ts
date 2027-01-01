@@ -615,6 +615,20 @@ export interface EmbedTemplate {
   updated_at?: number;
 }
 
+export interface EmbedSchedule {
+  id: number;
+  guild_id: string;
+  channel_id: string;
+  template_id?: number | null;
+  embed: EmbedData;
+  run_at: number;
+  status: string;
+  message_id?: string | null;
+  error?: string | null;
+  created_by?: string | null;
+  created_at: number;
+}
+
 export interface EmbedPublication {
   id: number;
   guild_id: string;

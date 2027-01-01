@@ -32,7 +32,7 @@ from api.schemas import (
     InvcConfig, InvcUpdate,
     RRConfig, RRUpdate, ReactionRoleEntry,
     RRPanelIn, RRPanelPublishIn,
-    EmbedDataIn, EmbedTemplateIn, EmbedPublishIn, EmbedMessageIn,
+    EmbedDataIn, EmbedTemplateIn, EmbedPublishIn, EmbedMessageIn, EmbedScheduleIn, EmbedScheduleOut,
     LavalinkDiagnostics, LavalinkDiagStage,
     InviteStat, InvitesLeaderboard,
     ModerationState, ChannelLockStatus,
@@ -3360,6 +3360,69 @@ async def publish_embed_message(guild_id: int, request: Request, data: EmbedPubl
         template_id=int(template_id) if template_id else None,
     )
     return {"status": "success", "message_id": str(message.id), "channel_id": str(channel.id), "publication_id": publication_id}
+
+
+def _resolve_embed_raw(guild_id: int, embed, template_id, template_name) -> tuple[dict, Optional[int]]:
+    from utils import embed_builder
+
+    if embed is not None:
+        return _embed_payload(embed), None
+    if template_id is not None:
+        template = embed_builder.get_template(int(template_id), guild_id)
+        if template is None:
+            raise HTTPException(status_code=404, detail="Template not found in this server.")
+        return template["embed"], int(template_id)
+    if template_name:
+        if template_name not in embed_builder.BUILTIN_TEMPLATES:
+            raise HTTPException(status_code=404, detail="Built-in template not found.")
+        return embed_builder.BUILTIN_TEMPLATES[template_name], None
+    raise HTTPException(status_code=422, detail="Provide either embed data or a template.")
+
+
+@router.post("/{guild_id}/embeds/schedules", response_model=EmbedScheduleOut, summary="Schedule an embed publication")
+async def create_embed_schedule(guild_id: int, request: Request, data: EmbedScheduleIn, bot: "nylia" = Depends(get_bot)):
+    import time as _time
+
+    from utils import embed_builder
+
+    guild = _get_guild_or_404(bot, guild_id)
+    channel = _get_text_channel_or_400(guild, data.channel_id)
+    perms = channel.permissions_for(guild.me)
+    if not perms.send_messages or not perms.embed_links:
+        raise HTTPException(status_code=403, detail="The bot lacks Send Messages/Embed Links permission in that channel.")
+    if int(data.run_at) < int(_time.time()) - 60:
+        raise HTTPException(status_code=422, detail="run_at must be in the future.")
+    raw_embed, template_id = _resolve_embed_raw(guild_id, data.embed, data.template_id, data.template_name)
+    try:
+        # Validate now (variables preserved for send-time substitution).
+        embed_builder.validate_embed(raw_embed)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    actor_id = _actor_id(request)
+    saved = embed_builder.save_schedule(
+        guild_id, channel.id, int(data.run_at), raw_embed,
+        created_by=int(actor_id) if str(actor_id).isdigit() else None,
+        template_id=template_id,
+    )
+    return saved
+
+
+@router.get("/{guild_id}/embeds/schedules", summary="List scheduled embed publications")
+async def list_embed_schedules(guild_id: int, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    return {"guild_id": str(guild_id), "schedules": embed_builder.list_schedules(guild_id)}
+
+
+@router.delete("/{guild_id}/embeds/schedules/{schedule_id}", summary="Cancel a pending scheduled embed")
+async def cancel_embed_schedule(guild_id: int, schedule_id: int, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    if not embed_builder.cancel_schedule(schedule_id, guild_id):
+        raise HTTPException(status_code=404, detail="Pending schedule not found in this server.")
+    return {"status": "success", "schedule_id": schedule_id}
 
 
 @router.get("/{guild_id}/embeds/publications", summary="List embed publication history")

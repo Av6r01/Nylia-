@@ -386,6 +386,107 @@ def delete_template(template_id: int, guild_id: int, db_path: str = DB_PATH) -> 
         return cur.rowcount > 0
 
 
+def ensure_schedules_schema(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS embed_schedules (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            guild_id INTEGER NOT NULL,
+            channel_id INTEGER NOT NULL,
+            template_id INTEGER,
+            data_json TEXT NOT NULL,
+            run_at INTEGER NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            message_id INTEGER,
+            error TEXT,
+            created_by INTEGER,
+            created_at INTEGER NOT NULL
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_embed_schedules_due ON embed_schedules(status, run_at)")
+    conn.commit()
+
+
+def save_schedule(guild_id: int, channel_id: int, run_at: int, data: dict,
+                  created_by: Optional[int] = None, template_id: Optional[int] = None,
+                  db_path: str = DB_PATH) -> dict:
+    normalized = validate_embed(data)
+    now = int(time.time())
+    with _connect(db_path) as conn:
+        ensure_embed_schema(conn)
+        ensure_schedules_schema(conn)
+        cur = conn.execute(
+            "INSERT INTO embed_schedules (guild_id, channel_id, template_id, data_json, run_at, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (guild_id, channel_id, template_id, json.dumps(normalized), int(run_at), created_by, now),
+        )
+        conn.commit()
+        row = conn.execute("SELECT * FROM embed_schedules WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return _schedule_row(row)
+
+
+def _schedule_row(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "guild_id": str(row["guild_id"]),
+        "channel_id": str(row["channel_id"]),
+        "template_id": row["template_id"],
+        "embed": json.loads(row["data_json"]),
+        "run_at": row["run_at"],
+        "status": row["status"],
+        "message_id": str(row["message_id"]) if row["message_id"] else None,
+        "error": row["error"],
+        "created_by": str(row["created_by"]) if row["created_by"] else None,
+        "created_at": row["created_at"],
+    }
+
+
+def list_schedules(guild_id: int, db_path: str = DB_PATH) -> list[dict]:
+    with _connect(db_path) as conn:
+        ensure_embed_schema(conn)
+        ensure_schedules_schema(conn)
+        rows = conn.execute(
+            "SELECT * FROM embed_schedules WHERE guild_id = ? ORDER BY run_at", (guild_id,)
+        ).fetchall()
+    return [_schedule_row(r) for r in rows]
+
+
+def due_schedules(now: Optional[int] = None, db_path: str = DB_PATH) -> list[dict]:
+    ts = int(time.time()) if now is None else int(now)
+    with _connect(db_path) as conn:
+        ensure_embed_schema(conn)
+        ensure_schedules_schema(conn)
+        rows = conn.execute(
+            "SELECT * FROM embed_schedules WHERE status = 'pending' AND run_at <= ? ORDER BY run_at LIMIT 20",
+            (ts,),
+        ).fetchall()
+    return [_schedule_row(r) for r in rows]
+
+
+def mark_schedule(schedule_id: int, status: str, message_id: Optional[int] = None,
+                  error: Optional[str] = None, db_path: str = DB_PATH) -> None:
+    with _connect(db_path) as conn:
+        ensure_embed_schema(conn)
+        ensure_schedules_schema(conn)
+        conn.execute(
+            "UPDATE embed_schedules SET status = ?, message_id = ?, error = ? WHERE id = ?",
+            (status, message_id, (error or "")[:300] or None, schedule_id),
+        )
+        conn.commit()
+
+
+def cancel_schedule(schedule_id: int, guild_id: int, db_path: str = DB_PATH) -> bool:
+    with _connect(db_path) as conn:
+        ensure_embed_schema(conn)
+        ensure_schedules_schema(conn)
+        cur = conn.execute(
+            "UPDATE embed_schedules SET status = 'cancelled' WHERE id = ? AND guild_id = ? AND status = 'pending'",
+            (schedule_id, guild_id),
+        )
+        conn.commit()
+        return cur.rowcount > 0
+
+
 def record_publication(guild_id: int, channel_id: int, message_id: int, data: dict,
                        created_by: Optional[int] = None, template_id: Optional[int] = None,
                        db_path: str = DB_PATH) -> int:
