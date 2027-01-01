@@ -6575,17 +6575,19 @@ class Logging(commands.Cog):
             if not guild:
                 return
             channel = guild.get_channel(payload.channel_id)
+            # discord.py delivers message_ids as a set — materialize once.
+            ids = sorted(payload.message_ids or [])
             embed = self._create_modern_embed("Bulk Messages Deleted")
-            embed.add_field(name="Count", value=str(len(payload.message_ids or [])), inline=True)
+            embed.add_field(name="Count", value=str(len(ids)), inline=True)
             embed.add_field(name="Channel", value=channel.mention if channel else f"`{payload.channel_id}`", inline=True)
             embed.add_field(
                 name="Message IDs",
-                value=", ".join(str(m) for m in (payload.message_ids or [])[:20]) or "None",
+                value=", ".join(str(m) for m in ids[:20]) or "None",
                 inline=False,
             )
             await self._send_log(
                 guild, "message_events", embed, payload.channel_id, None,
-                event_key=f"bulk-del:{payload.channel_id}:{(payload.message_ids or [0])[0]}",
+                event_key=f"bulk-del:{payload.channel_id}:{(ids or [0])[0]}",
             )
         except Exception as e:
             logger.error(f"Error in on_raw_bulk_message_delete: {e}")
