@@ -132,8 +132,8 @@ superseded it by unregistering `__X__` groups.
 
 ## Remaining limitations
 
-1. Embed scheduling: not implemented (no existing scheduler for arbitrary publish times in Nylia;
-   publication history + templates are in place for reuse by welcome/ticket/verification modules).
+1. Embed scheduling: implemented 2027-01-01 (`2d1805b`) — persisted schedules, API CRUD,
+   20s bot loop, dashboard UI; live-verified delivered at the scheduled time.
 2. Lavalink is a single env-configured node (by design); multi-node management would need
    a config store beyond the current env architecture.
 
