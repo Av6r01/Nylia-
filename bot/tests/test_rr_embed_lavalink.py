@@ -1,6 +1,7 @@
 """Tests for RR panels, the shared embed builder, and Lavalink diagnostics."""
 
 import os
+import pathlib
 import sys
 import tempfile
 import unittest
@@ -205,6 +206,19 @@ class PermissionsValueTests(unittest.TestCase):
         self.assertEqual(_perm_value(role2), 0)
         role3 = type("R", (), {"permissions": 8})()
         self.assertEqual(_perm_value(role3), 8)
+
+
+class GiveawayCv2Tests(unittest.TestCase):
+    def test_giveaway_never_mixes_content_with_cv2_view(self):
+        # Regression: ctx.send(content=..., view=CV2(...)) -> Discord 400/50035
+        # "The 'content' field cannot be used with IS_COMPONENTS_V2", which
+        # surfaced to users as a bare "interaction failed" on /gstart.
+        src = pathlib.Path(__file__).resolve().parents[1].joinpath(
+            "cogs", "commands", "giveaway.py"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("edit(content=", src)
+        self.assertNotIn('send(f"{TADAA}', src)
+        self.assertNotIn("send(content=", src)
 
 
 class LavalinkDiagTests(unittest.TestCase):
