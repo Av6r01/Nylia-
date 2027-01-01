@@ -1,0 +1,186 @@
+{
+ "generated_at": "2027-01-01",
+ "method": "34 guild-module GET endpoints returned 200 and idempotent PATCH saves 200 in ZEINX !! DEV sweep (2026-12-29/30); role CRUD, command-controls PUT/DELETE, giveaway/partnership/vanity/rr-publish flows 200. UI page loads spot-checked; SSR Access-Denied flakiness root-caused and fixed 2026-12-31 (token refresh + bot-API fallback verification). New pages /embed-builder and /reaction-roles built and route-verified in production build.",
+ "pages": [
+  {
+   "route": "/about/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/commands/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/admin/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/antinuke/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/audit/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/automation/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/automod/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/autoreact/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/autorole/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/commands/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/customroles/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/giveaways/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/invcrole/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/invites/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/j2c/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/joindm/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/lavalink/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/leveling/leaderboard/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/leveling/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/logging/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/moderation/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/reactionroles/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/roles/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/security/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/settings/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/setup/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/social/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/stats/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/tickets/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/tracking/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/vanityroles/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/verification/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guild/[guildId]/welcome/",
+   "status": "api_verified"
+  },
+  {
+   "route": "/dashboard/guilds/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/owner/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/dashboard/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/docs/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/login/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/modules/[module]/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/modules/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/privacy/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/support/",
+   "status": "route_exists_not_individually_swept"
+  },
+  {
+   "route": "/terms/",
+   "status": "route_exists_not_individually_swept"
+  }
+ ]
+}
