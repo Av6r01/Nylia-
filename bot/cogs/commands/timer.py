@@ -109,8 +109,8 @@ class Timer(commands.Cog):
                         m = await ctx.channel.get_message(message.id)
                         list_thingy = []
                         output_list_thingy = []
-                        reactants = await m.reactions[0].users().flatten()
-                        reactants.pop(reactants.index(self.client.user))
+                        reaction = next((r for r in m.reactions if str(r.emoji) == '⏱️'), m.reactions[0] if m.reactions else None)
+                        reactants = [u for u in await reaction.users().flatten() if u.id != self.client.user.id] if reaction else []
                         for user in reactants:
                             list_thingy.append(user.id)
                             x = '<@!' + str(user.id) + '>' 

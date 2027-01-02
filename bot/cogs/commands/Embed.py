@@ -119,9 +119,9 @@ class EmbedBuilder(ui.LayoutView):
         if d["image"]:
             embed.set_image(url=d["image"])
         if d["footer_text"] or d["footer_icon"]:
-            embed.set_footer(text=d["footer_text"] or "", icon_url=d["footer_icon"] or discord.Embed.Empty)
+            embed.set_footer(text=d["footer_text"] or "", icon_url=d["footer_icon"] or None)
         if d["author_text"] or d["author_icon"]:
-            embed.set_author(name=d["author_text"] or "", icon_url=d["author_icon"] or discord.Embed.Empty)
+            embed.set_author(name=d["author_text"] or "", icon_url=d["author_icon"] or None)
         for field in d["fields"]:
             embed.add_field(name=field["name"], value=field["value"], inline=False)
         return embed
