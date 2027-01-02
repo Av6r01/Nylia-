@@ -31,8 +31,9 @@ class EmbedBuilderTests(unittest.TestCase):
     def test_variables_whitelist(self):
         ctx = {"server": "Zeinx", "user": "<@42>"}
         self.assertEqual(eb.substitute_variables("in {server} {user}", ctx), "in Zeinx <@42>")
-        with self.assertRaises(ValueError):
-            eb.substitute_variables("{eval_code}", ctx)
+        # Publish-time: unknown/missing falls back to "Unknown" (spec safe fallback).
+        self.assertEqual(eb.substitute_variables("{eval_code}", ctx), "Unknown")
+        # Save-time validation still rejects unknown names when a context is given.
         with self.assertRaises(ValueError):
             eb.validate_embed({"title": "{nope}"}, ctx)
 
@@ -64,6 +65,67 @@ class EmbedBuilderTests(unittest.TestCase):
         self.assertEqual(eb.list_templates(888, db), [])
         self.assertFalse(eb.delete_template(saved["id"], 888, db))
         self.assertTrue(eb.delete_template(saved["id"], 777, db))
+
+
+class VariableSystemTests(unittest.TestCase):
+    def test_dotted_case_insensitive_and_aliases(self):
+        ctx = {"user.mention": "<@42>", "user": "<@42>", "server.name": "Zeinx", "channel": "<#7>"}
+        self.assertEqual(eb.substitute_variables("{USER.MENTION} in {Server.Name}", ctx), "<@42> in Zeinx")
+        self.assertEqual(eb.substitute_variables("{user}", ctx), "<@42>")
+
+    def test_missing_recognized_falls_back_unknown(self):
+        self.assertEqual(eb.substitute_variables("{ticket.number}", {}), "Unknown")
+        self.assertEqual(eb.substitute_variables("{totally_made_up}", {}), "Unknown")
+
+    def test_unknown_rejected_at_save_time(self):
+        with self.assertRaises(ValueError):
+            eb.validate_embed({"title": "{totally_made_up}"})
+        # recognized names pass without context and stay literal
+        out = eb.validate_embed({"title": "{server.name} #{ticket.number}"})
+        self.assertEqual(out["title"], "{server.name} #{ticket.number}")
+
+    def test_filters(self):
+        ctx = {"user.name": "alice", "server.member_count": "12345", "reason": "x" * 150, "date": "2027-01-02"}
+        self.assertEqual(eb.substitute_variables("{user.name|upper}", ctx), "ALICE")
+        self.assertEqual(eb.substitute_variables("{user.name|capitalize}", ctx), "Alice")
+        self.assertEqual(eb.substitute_variables("{server.member_count|number}", ctx), "12,345")
+        self.assertTrue(eb.substitute_variables("{reason|truncate:10}", ctx).endswith("…"))
+        self.assertEqual(eb.substitute_variables("{date|DD/MM/YYYY}", ctx), "02/01/2027")
+
+    def test_conditionals(self):
+        ctx = {"user.bot": "True", "user.name": "Robo"}
+        self.assertEqual(eb.substitute_variables("{#if user.bot}B:{user.name}{#else}H{/if}", ctx), "B:Robo")
+        self.assertEqual(eb.substitute_variables("{#if user.bot}B{#else}H{/if}", {"user.bot": "False"}), "H")
+        self.assertEqual(eb.substitute_variables("{#if ticket.id}T{#else}none{/if}", {}), "none")
+
+    def test_random_and_specials(self):
+        for _ in range(30):
+            v = int(eb.substitute_variables("{random.5.9}", {}))
+            self.assertTrue(5 <= v <= 9)
+        self.assertEqual(eb.substitute_variables("a{newline}b{space}c{empty}d", {}), "a\nb cd")
+        self.assertEqual(eb.substitute_variables("{args.2}", {"args": ["x", "y"]}), "y")
+        self.assertTrue(eb.substitute_variables("{random_color}", {}).startswith("#"))
+
+    def test_custom_variables_storage_and_substitution(self):
+        db = os.path.join(tempfile.mkdtemp(), "rr.db")
+        eb.save_custom_variable(777, "SupportChannel", "<#123>", db_path=db)
+        custom = eb.list_custom_variables(777, db)
+        self.assertEqual(custom, {"supportchannel": "<#123>"})
+        ctx = {"_custom": custom}
+        self.assertEqual(eb.substitute_variables("ask {supportchannel}", ctx), "ask <#123>")
+        # template validation accepts the custom name
+        out = eb.validate_embed({"title": "{supportchannel}"}, custom_names=set(custom))
+        self.assertEqual(out["title"], "{supportchannel}")
+        with self.assertRaises(ValueError):
+            eb.save_custom_variable(777, "server.name", "x", db_path=db)
+        self.assertTrue(eb.delete_custom_variable(777, "supportchannel", db_path=db))
+        self.assertEqual(eb.list_custom_variables(777, db), {})
+
+    def test_catalog_spot_checks(self):
+        names = {v["name"] for v in eb.VARIABLE_CATALOG}
+        for expected in ("user.mention", "server.member_count", "ticket.owner.mention",
+                         "giveaway.prize", "random.1.100", "member.account_age", "bot.latency"):
+            self.assertIn(expected, names)
 
 
 class EmbedScheduleTests(unittest.TestCase):

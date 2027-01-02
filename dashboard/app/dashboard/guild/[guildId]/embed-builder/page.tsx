@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { EmbedData, EmbedPublication, EmbedSchedule, EmbedTemplate } from "@/types/api";
+import type { EmbedData, EmbedPublication, EmbedSchedule, EmbedTemplate, EmbedVariableItem } from "@/types/api";
 import { EmbedPreview } from "@/components/dashboard/embed-preview";
 
 const VARIABLES = ["{user}", "{username}", "{server}", "{member_count}", "{channel}", "{guild_owner}", "{date}", "{time}"];
@@ -68,6 +68,11 @@ export default function EmbedBuilderPage() {
   const [publications, setPublications] = useState<EmbedPublication[]>([]);
   const [schedules, setSchedules] = useState<EmbedSchedule[]>([]);
   const [scheduleAt, setScheduleAt] = useState("");
+  const [catalog, setCatalog] = useState<EmbedVariableItem[]>([]);
+  const [customVars, setCustomVars] = useState<Array<{ name: string; value: string }>>([]);
+  const [varSearch, setVarSearch] = useState("");
+  const [customName, setCustomName] = useState("");
+  const [customValue, setCustomValue] = useState("");
   const [editingMessage, setEditingMessage] = useState<{ message_id: string; channel_id: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -87,6 +92,13 @@ export default function EmbedBuilderPage() {
       setChannels((chans as any[]) ?? []);
       setPublications(pubs.publications ?? []);
       setSchedules(scheds.schedules ?? []);
+      try {
+        const vars = await api.getEmbedVariables(guildId);
+        setCatalog(vars.catalog ?? []);
+        setCustomVars(vars.custom ?? []);
+      } catch {
+        /* variable browser is optional */
+      }
       if ((chans as any[]).length > 0) setChannelId((c) => c || String((chans as any[])[0].id));
     } catch {
       toast.error("Could not load embed builder data.");
@@ -252,6 +264,118 @@ export default function EmbedBuilderPage() {
               </button>
             ))}
           </div>
+
+          <details className="rounded-xl bg-slate-900/40 border border-slate-800 p-3">
+            <summary className="cursor-pointer text-sm font-bold text-white">All variables ({catalog.length || "…"}), filters &amp; custom variables</summary>
+            <div className="mt-3 space-y-3">
+              <p className="text-[11px] text-slate-500">
+                Click a variable to insert it at your cursor (title/description). Filters:{" "}
+                <code className="text-sky-300">{"{user.name|upper}"}</code>, <code className="text-sky-300">{"{server.member_count|number}"}</code>,{" "}
+                <code className="text-sky-300">{"{date|DD/MM/YYYY}"}</code>, <code className="text-sky-300">{"{reason|truncate:100}"}</code>. Conditionals:{" "}
+                <code className="text-sky-300">{"{#if user.bot}Bot{#else}Human{/if}"}</code>. Missing values resolve to “Unknown”.
+              </p>
+              <Input value={varSearch} onChange={(e) => setVarSearch(e.target.value)} placeholder="Search variables… e.g. ticket, boost, avatar" className="bg-slate-900/50 border-slate-800" />
+              <div className="max-h-64 overflow-y-auto space-y-3 pr-1">
+                {Array.from(new Set(catalog.map((v) => v.category))).map((cat) => {
+                  const items = catalog.filter(
+                    (v) => v.category === cat && (!varSearch.trim() || `${v.name} ${v.description}`.toLowerCase().includes(varSearch.trim().toLowerCase())),
+                  );
+                  if (items.length === 0) return null;
+                  return (
+                    <div key={cat}>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">{cat}</div>
+                      <div className="flex flex-wrap gap-1">
+                        {items.map((v) => (
+                          <button
+                            key={v.name}
+                            type="button"
+                            title={v.description}
+                            onClick={() => {
+                              focusedRef.current = "description";
+                              insertVariable(`{${v.name}}`);
+                            }}
+                            className="rounded bg-slate-800 hover:bg-slate-700 px-2 py-1 text-[11px] font-mono text-sky-300"
+                          >
+                            {`{${v.name}}`}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+                {customVars.length > 0 ? (
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Custom (this server)</div>
+                    <div className="flex flex-wrap gap-1">
+                      {customVars.map((v) => (
+                        <button
+                          key={v.name}
+                          type="button"
+                          title={v.value}
+                          onClick={() => {
+                            focusedRef.current = "description";
+                            insertVariable(`{${v.name}}`);
+                          }}
+                          className="rounded bg-emerald-900/60 hover:bg-emerald-800 px-2 py-1 text-[11px] font-mono text-emerald-200"
+                        >
+                          {`{${v.name}}`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              <div className="border-t border-slate-800 pt-3 space-y-2">
+                <span className="text-xs font-bold text-slate-300">Your custom variables</span>
+                {customVars.map((v) => (
+                  <div key={v.name} className="flex items-center gap-2 text-xs">
+                    <code className="text-emerald-300 font-mono">{`{${v.name}}`}</code>
+                    <span className="flex-1 text-slate-400 truncate">{v.value}</span>
+                    <button
+                      type="button"
+                      className="text-red-400 hover:text-red-300"
+                      onClick={async () => {
+                        try {
+                          await api.deleteCustomVariable(guildId, v.name);
+                          setCustomVars(customVars.filter((x) => x.name !== v.name));
+                          toast.success("Custom variable deleted.");
+                        } catch (e: any) {
+                          toast.error(e?.message || "Delete failed.");
+                        }
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="name e.g. supportchannel" className="bg-slate-900/50 border-slate-800 flex-1" />
+                  <Input value={customValue} onChange={(e) => setCustomValue(e.target.value)} placeholder="value e.g. <#123456789> or text" className="bg-slate-900/50 border-slate-800 flex-1" />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy || !customName.trim()}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        const saved = await api.upsertCustomVariable(guildId, { name: customName.trim(), value: customValue });
+                        setCustomVars([...customVars.filter((x) => x.name !== saved.name), { name: saved.name, value: saved.value }].sort((a, b) => a.name.localeCompare(b.name)));
+                        setCustomName("");
+                        setCustomValue("");
+                        toast.success(`Custom variable {${saved.name}} saved.`);
+                      } catch (e: any) {
+                        toast.error(e?.message || "Could not save custom variable.");
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    Save variable
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </details>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <Input value={embed.author?.name ?? ""} placeholder="Author name" onChange={(e) => set({ author: { ...(embed.author ?? {}), name: e.target.value || null } })} className="bg-slate-900/50 border-slate-800" />

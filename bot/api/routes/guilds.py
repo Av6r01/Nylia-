@@ -32,7 +32,7 @@ from api.schemas import (
     InvcConfig, InvcUpdate,
     RRConfig, RRUpdate, ReactionRoleEntry,
     RRPanelIn, RRPanelPublishIn,
-    EmbedDataIn, EmbedTemplateIn, EmbedPublishIn, EmbedMessageIn, EmbedScheduleIn, EmbedScheduleOut,
+    EmbedDataIn, EmbedTemplateIn, EmbedPublishIn, EmbedMessageIn, EmbedScheduleIn, EmbedScheduleOut, EmbedCustomVarIn,
     LavalinkDiagnostics, LavalinkDiagStage, LavalinkNodeSummary,
     InviteStat, InvitesLeaderboard,
     ModerationState, ChannelLockStatus,
@@ -3288,6 +3288,43 @@ async def list_embed_templates(guild_id: int, bot: "nylia" = Depends(get_bot)):
     return {"guild_id": str(guild_id), "builtin": builtin, "custom": custom}
 
 
+@router.get("/{guild_id}/embeds/variables", summary="List the embed variable catalog and guild custom variables")
+async def list_embed_variables(guild_id: int, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    custom = embed_builder.list_custom_variables(guild_id)
+    return {
+        "guild_id": str(guild_id),
+        "catalog": embed_builder.VARIABLE_CATALOG,
+        "custom": [{"name": k, "value": v} for k, v in sorted(custom.items())],
+        "filters": ["upper", "lower", "capitalize", "title", "number", "truncate:N", "date:FORMAT (e.g. date:DD/MM/YYYY)"],
+        "conditionals": "{#if var}...{#else}...{/if}",
+    }
+
+
+@router.post("/{guild_id}/embeds/variables/custom", summary="Create/update a guild custom embed variable")
+async def upsert_custom_variable(guild_id: int, data: EmbedCustomVarIn, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    try:
+        saved = embed_builder.save_custom_variable(guild_id, data.name, data.value)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {"status": "success", **saved}
+
+
+@router.delete("/{guild_id}/embeds/variables/custom/{name}", summary="Delete a guild custom embed variable")
+async def remove_custom_variable(guild_id: int, name: str, bot: "nylia" = Depends(get_bot)):
+    from utils import embed_builder
+
+    _get_guild_or_404(bot, guild_id)
+    if not embed_builder.delete_custom_variable(guild_id, name):
+        raise HTTPException(status_code=404, detail="Custom variable not found in this server.")
+    return {"status": "success", "name": name.strip().lower()}
+
+
 @router.post("/{guild_id}/embeds/templates", summary="Create a custom embed template")
 async def create_embed_template(guild_id: int, request: Request, data: EmbedTemplateIn, bot: "nylia" = Depends(get_bot)):
     from utils import embed_builder
@@ -3365,6 +3402,7 @@ async def publish_embed_message(guild_id: int, request: Request, data: EmbedPubl
     actor_id = _actor_id(request)
     actor = guild.get_member(int(actor_id)) if str(actor_id).isdigit() else None
     context = embed_builder.guild_context(guild, user=actor or bot.user, channel=channel)
+    context["_custom"] = embed_builder.list_custom_variables(guild_id)
     try:
         embed = embed_builder.build_embed(raw_embed, context)
         normalized = embed_builder.validate_embed(raw_embed, context)
@@ -3417,7 +3455,7 @@ async def create_embed_schedule(guild_id: int, request: Request, data: EmbedSche
     raw_embed, template_id = _resolve_embed_raw(guild_id, data.embed, data.template_id, data.template_name)
     try:
         # Validate now (variables preserved for send-time substitution).
-        embed_builder.validate_embed(raw_embed)
+        embed_builder.validate_embed(raw_embed, custom_names=set(embed_builder.list_custom_variables(guild_id)))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     actor_id = _actor_id(request)
@@ -3470,6 +3508,7 @@ async def edit_embed_message(guild_id: int, message_id: int, data: EmbedMessageI
     if message.author.id != bot.user.id:
         raise HTTPException(status_code=403, detail="Only bot-owned messages can be edited.")
     context = embed_builder.guild_context(guild, user=bot.user, channel=channel)
+    context["_custom"] = embed_builder.list_custom_variables(guild_id)
     try:
         embed = embed_builder.build_embed(_embed_payload(data.embed), context)
     except ValueError as exc:

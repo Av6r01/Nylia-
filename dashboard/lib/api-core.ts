@@ -30,6 +30,7 @@ import {
   EmbedTemplate,
   EmbedPublication,
   EmbedSchedule,
+  EmbedVariableItem,
   GuildStats,
   SecurityStatus,
   AdminStats,
@@ -420,6 +421,12 @@ export function createApi(getAccessToken: () => Promise<string | null>) {
         `/guilds/${guildId}/embeds/publish`, { method: "POST", body: JSON.stringify(data) }),
     getEmbedPublications: (guildId: string) =>
       request<{ guild_id: string; publications: EmbedPublication[] }>(`/guilds/${guildId}/embeds/publications`),
+    getEmbedVariables: (guildId: string) =>
+      request<{ guild_id: string; catalog: EmbedVariableItem[]; custom: Array<{ name: string; value: string }>; filters: string[]; conditionals: string }>(`/guilds/${guildId}/embeds/variables`),
+    upsertCustomVariable: (guildId: string, data: { name: string; value: string }) =>
+      request<{ status: string; name: string; value: string }>(`/guilds/${guildId}/embeds/variables/custom`, { method: "POST", body: JSON.stringify(data) }),
+    deleteCustomVariable: (guildId: string, name: string) =>
+      request<{ status: string }>(`/guilds/${guildId}/embeds/variables/custom/${encodeURIComponent(name)}`, { method: "DELETE" }),
     createEmbedSchedule: (guildId: string, data: { channel_id: string; run_at: number; embed?: any; template_id?: number | null; template_name?: string | null }) =>
       request<EmbedSchedule>(`/guilds/${guildId}/embeds/schedules`, { method: "POST", body: JSON.stringify(data) }),
     listEmbedSchedules: (guildId: string) =>

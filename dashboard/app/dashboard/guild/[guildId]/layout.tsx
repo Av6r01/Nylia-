@@ -30,6 +30,10 @@ interface GuildLayoutProps {
   params: Promise<{ guildId: string }>;
 }
 
+// Per-instance cache for the bot-owner check (avoids an API round-trip on
+// every guild navigation; membership itself is still verified per request).
+const _ownerCache = new Map<string, { v: boolean; at: number }>();
+
 export default async function GuildLayout({
   children,
   params,
@@ -40,31 +44,44 @@ export default async function GuildLayout({
     redirect("/");
   }
 
-  // Bot owners (server-side allowlist enforced by the API) may open any
-  // bot-installed guild; everyone else needs Discord Manage/Admin here.
+  // Verification order (latency): (1) bot API guild list with the user token
+  // — one Altare round-trip, identity cached server-side; (2) bot-owner
+  // overview (cached per user for 5 minutes in module scope); (3) direct
+  // Vercel->Discord fetch, which is intermittently rate-limited and was the
+  // source of both the old Access Denied dead-ends and slow page loads.
+  // Membership is granted on positive evidence from any leg; a definitive
+  // 401 everywhere means the token is dead -> fresh OAuth sign-in.
+  const userId = (session.user as { id?: string } | undefined)?.id || "";
   let isBotOwner = false;
-  try {
-    await api.getOwnerOverview();
-    isBotOwner = true;
-  } catch {
-    isBotOwner = false;
+  const ownerCache = (_ownerCache as Map<string, { v: boolean; at: number }>);
+  const cachedOwner = ownerCache.get(userId);
+  if (cachedOwner && Date.now() - cachedOwner.at < 5 * 60_000) {
+    isBotOwner = cachedOwner.v;
+  } else {
+    try {
+      await api.getOwnerOverview();
+      isBotOwner = true;
+    } catch {
+      isBotOwner = false;
+    }
+    if (userId) ownerCache.set(userId, { v: isBotOwner, at: Date.now() });
   }
 
-  // Server-rendered pages forward the signed-in user's OAuth token; verify their
-  // Discord guild permissions before requesting any guild configuration.
-  //
-  // The direct Vercel->Discord fetch is intermittently rate-limited/blocked,
-  // which previously produced a permanent "Access Denied" dead-end even for
-  // verified owners. Verification therefore has a second, independent leg:
-  // the bot API (Altare) validates the same user token against Discord and
-  // only returns guilds the user manages. Membership is granted on positive
-  // evidence from either leg; a definitive 401 on both means the token is
-  // dead, so we send the user through a fresh OAuth sign-in instead of
-  // stranding them on an error page.
   let error: string | null = null;
-  let verified = false;
+  let verified = isBotOwner;
   let tokenRejected = false;
+
+  if (!verified) {
+    try {
+      const guilds = await api.listGuilds();
+      if (guilds.some((g) => String(g.id) === String(guildId))) verified = true;
+    } catch {
+      tokenRejected = true;
+    }
+  }
+
   try {
+    if (verified) throw new Error("skip-discord-leg");
     let discordResponse: Response | null = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -96,21 +113,9 @@ export default async function GuildLayout({
       }
     }
   } catch (err) {
-    console.error("Discord permission check failed:", err);
-  }
-
-  if (!verified && !error) {
-    // Discord leg inconclusive (429/5xx/network/401): ask the bot API.
-    try {
-      const guilds = await api.listGuilds();
-      if (guilds.some((g) => String(g.id) === String(guildId))) {
-        verified = true;
-      }
-    } catch {
-      // Fall through: token may be dead (401 from the API dependency).
-      tokenRejected = true;
+    if (!(err instanceof Error) || err.message !== "skip-discord-leg") {
+      console.error("Discord permission check failed:", err);
     }
-    if (!verified && isBotOwner) verified = true;
   }
 
   if (!verified && !error && tokenRejected) {

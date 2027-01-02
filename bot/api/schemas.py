@@ -444,6 +444,10 @@ class EmbedMessageIn(BaseModel):
     channel_id: str
     embed: EmbedDataIn
 
+class EmbedCustomVarIn(BaseModel):
+    name: str
+    value: str
+
 class EmbedScheduleIn(BaseModel):
     channel_id: str
     run_at: int  # unix seconds (UTC)

@@ -36,7 +36,7 @@ security = HTTPBearer(auto_error=False)
 # Discord profile/guild permissions are cached briefly to avoid a Discord API
 # request for every individual dashboard panel request. The TTL is kept short
 # so revoked/refreshed Discord tokens stop granting access quickly.
-_AUTH_CACHE_TTL = 15
+_AUTH_CACHE_TTL = 120  # was 15s: every dashboard burst re-hit Discord twice per cache window
 _AUTH_CACHE: dict[str, tuple[float, str, set[str]]] = {}
 _AUTH_CACHE_LOCK = asyncio.Lock()
 _AUTH_INFLIGHT: dict[str, asyncio.Task[tuple[str, set[str]]]] = {}

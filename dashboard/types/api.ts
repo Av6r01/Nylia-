@@ -630,6 +630,12 @@ export interface EmbedTemplate {
   updated_at?: number;
 }
 
+export interface EmbedVariableItem {
+  name: string;
+  description: string;
+  category: string;
+}
+
 export interface EmbedSchedule {
   id: number;
   guild_id: string;

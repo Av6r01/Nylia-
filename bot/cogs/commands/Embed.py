@@ -291,6 +291,7 @@ class Embed(commands.Cog):
                 except Exception:
                     actor = None
             context = eb.guild_context(guild, user=actor or self.bot.user, channel=channel)
+            context["_custom"] = eb.list_custom_variables(guild.id)
             try:
                 embed = eb.build_embed(row["embed"], context)
                 message = await channel.send(embed=embed)
