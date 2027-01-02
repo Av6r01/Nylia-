@@ -129,13 +129,23 @@ superseded it by unregistering `__X__` groups.
   receive a refresh token; after that, expiry is handled silently.
 - **Cleanup done:** all 3 test panels unpublished (messages deleted) and deleted, test
   roles (QA RR Alpha/Beta) deleted, QA embed template and welcome test message deleted.
+- **2027-01-02 recheck:** giveaway `content`+CV2 400 fixed (`c3d419b`, lifecycle verified
+  prefix + slash); console-error regressions fixed (`77bca09`: customrole prefix-only
+  IndexError, logging bulk-delete set subscript — both live-verified, bulk event now
+  records normally); hardening pass (`0de4433`: Embed.Empty in Discord builder, guarded
+  reaction reads in giveaway/timer, winner sampling bounds); multi-node Lavalink
+  (`cf89849`, parsing tests + live legacy playback re-verified); QA reports generated
+  (`nylia-every-command-test-results.json`: 667 responded / 47 no_reply / 98 pending of
+  812 baseline; dashboard coverage for 45 routes).
 
 ## Remaining limitations
 
 1. Embed scheduling: implemented 2027-01-01 (`2d1805b`) — persisted schedules, API CRUD,
    20s bot loop, dashboard UI; live-verified delivered at the scheduled time.
-2. Lavalink is a single env-configured node (by design); multi-node management would need
-   a config store beyond the current env architecture.
+2. Lavalink multi-node: implemented 2027-01-02 (`cf89849`) — optional `LAVALINK_NODES`
+   JSON env (max 5 nodes, passwords referenced by env-var name, never embedded) with
+   legacy single-node fallback; per-node diagnostics + status summaries; dashboard nodes
+   list. Playback re-verified live after the refactor (legacy path unchanged).
 
 ## Security checks performed
 
