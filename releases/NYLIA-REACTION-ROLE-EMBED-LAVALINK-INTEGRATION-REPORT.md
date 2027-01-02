@@ -146,6 +146,20 @@ superseded it by unregistering `__X__` groups.
    JSON env (max 5 nodes, passwords referenced by env-var name, never embedded) with
    legacy single-node fallback; per-node diagnostics + status summaries; dashboard nodes
    list. Playback re-verified live after the refactor (legacy path unchanged).
+3. **Full embed variable system** (2027-01-02, `5ac3ec2`): the complete supplied
+   placeholder specification (~200 names in 21 groups: user/server/channel/role/message/
+   moderation/member/invite/boost/voice/date-time/bot/ticket/leveling/economy/giveaway/
+   reaction/audit/autorole/advanced) with dotted resolution, case-insensitivity, filters
+   (`upper/lower/capitalize/title/number/truncate:N/date:FORMAT` incl. bare
+   `{date|DD/MM/YYYY}`), `{#if}/{#else}` conditionals, `{random.MIN.MAX}`,
+   `{random_user}`, `{newline}`, `{args.N}`, guild **custom variables** (CRUD API +
+   dashboard), safe `Unknown` fallback for missing data (save-time still rejects true
+   unknowns), and legacy alias compatibility. Dashboard variable browser (searchable,
+   grouped, click-to-insert) ships in the Embed Builder. Live-verified end-to-end.
+4. **Dashboard latency** (2027-01-02): measured ~430–1580ms authenticated API calls and
+   multi-leg SSR verification; fixes — bot-API identity cache 15s→120s, guild layout
+   now verifies via bot-API list first (Discord leg only as fallback), bot-owner check
+   cached 5 min per user. Re-measured: warm API ~214–228ms, guild page navigation ~0.94s.
 
 ## Security checks performed
 
