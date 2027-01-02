@@ -33,7 +33,7 @@ from api.schemas import (
     RRConfig, RRUpdate, ReactionRoleEntry,
     RRPanelIn, RRPanelPublishIn,
     EmbedDataIn, EmbedTemplateIn, EmbedPublishIn, EmbedMessageIn, EmbedScheduleIn, EmbedScheduleOut,
-    LavalinkDiagnostics, LavalinkDiagStage,
+    LavalinkDiagnostics, LavalinkDiagStage, LavalinkNodeSummary,
     InviteStat, InvitesLeaderboard,
     ModerationState, ChannelLockStatus,
     LavalinkStatus, LavalinkNodeStats, LavalinkGuildPlayer,
@@ -1851,6 +1851,28 @@ async def get_guild_lavalink(guild_id: int, bot: "nylia" = Depends(get_bot)):
         configured=configured, connected=False, node_name=node_name, secure=secure, port=port_val,
         error_category=None if configured else "not_configured",
     )
+    # Per-node summaries (config-level; live connected flags overlaid below).
+    try:
+        from utils import lavalink_diag as _lldiag
+
+        _pool_nodes = {}
+        try:
+            _pool_nodes = {str(k): v for k, v in (wavelink.Pool.nodes or {}).items()} if hasattr(wavelink.Pool, "nodes") else {}
+        except Exception:
+            _pool_nodes = {}
+        status.nodes = [
+            LavalinkNodeSummary(
+                node_name=cfg["node_name"], host=cfg["host"] or None, port=cfg["port"] or None,
+                secure=cfg["secure_explicit"], password_present=cfg["password_present"],
+                configured=cfg["configured"],
+                connected=bool(getattr(_pool_nodes.get(cfg["node_name"]), "connected", False)) if cfg["node_name"] in _pool_nodes else None,
+            )
+            for cfg in _lldiag.parse_nodes()
+        ]
+        if status.nodes:
+            status.node_name = status.nodes[0].node_name
+    except Exception:
+        pass
 
     if not configured:
         return status

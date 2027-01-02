@@ -161,6 +161,20 @@ export function LavalinkForm({ guildId, initial }: LavalinkFormProps) {
             />
           </div>
 
+          {(status?.nodes?.length ?? 0) > 1 ? (
+            <div className="bg-[#141B2D] border border-slate-800 rounded-3xl p-6 space-y-3">
+              <h3 className="text-sm font-black uppercase text-slate-500 tracking-widest">Configured nodes</h3>
+              <div className="flex flex-wrap gap-2">
+                {(status?.nodes ?? []).map((n) => (
+                  <span key={n.node_name} className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/40 px-3 py-1 text-xs text-slate-200">
+                    <span className={cn("h-2 w-2 rounded-full", n.connected === null ? "bg-slate-500" : n.connected ? "bg-emerald-500" : "bg-red-500")} />
+                    {n.node_name} · {n.host ?? "—"}:{n.port ?? "—"}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {diag ? (
             <div className="bg-[#141B2D] border border-slate-800 rounded-3xl p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

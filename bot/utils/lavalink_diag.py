@@ -23,7 +23,7 @@ from typing import Optional
 from urllib.parse import quote
 
 
-def lavalink_config() -> dict:
+def _legacy_node() -> dict:
     host = os.getenv("LAVALINK_HOST", "").strip()
     password = os.getenv("LAVALINK_PASSWORD", "").strip()
     secure = os.getenv("LAVALINK_SECURE", "true").strip().lower() == "true"
@@ -42,6 +42,60 @@ def lavalink_config() -> dict:
         "node_name": os.getenv("LAVALINK_NODE_NAME", "").strip() or "jirayu",
         "configured": bool(host and password and port),
     }
+
+
+def parse_nodes() -> list[dict]:
+    """All configured Lavalink nodes.
+
+    Primary source: ``LAVALINK_NODES`` — a JSON list of objects
+    ``{"identifier": "...", "host": "...", "port": 443, "secure": true,
+    "password_env": "VAR_NAME"}`` (passwords are referenced by env-var name,
+    never embedded). Falls back to the legacy single-node
+    ``LAVALINK_HOST/PORT/SECURE/PASSWORD`` configuration when unset/invalid.
+    """
+    raw = os.getenv("LAVALINK_NODES", "").strip()
+    if raw:
+        try:
+            parsed = json.loads(raw)
+        except (ValueError, TypeError):
+            parsed = None
+        if isinstance(parsed, list) and parsed:
+            nodes = []
+            for i, entry in enumerate(parsed[:5]):
+                if not isinstance(entry, dict):
+                    continue
+                host = str(entry.get("host") or "").strip()
+                # strip scheme if a full uri was supplied instead of host
+                for scheme in ("https://", "http://"):
+                    if host.startswith(scheme):
+                        host = host[len(scheme):].split("/")[0].split(":")[0]
+                        break
+                secure = entry.get("secure", True)
+                secure = secure if isinstance(secure, bool) else str(secure).lower() == "true"
+                try:
+                    port = int(entry.get("port") or (443 if secure else 80))
+                except (TypeError, ValueError):
+                    port = 0
+                pw_env = str(entry.get("password_env") or "").strip()
+                password = os.getenv(pw_env, "").strip() if pw_env else ""
+                nodes.append({
+                    "host": host,
+                    "password_present": bool(password),
+                    "password": password,
+                    "secure_explicit": secure,
+                    "port": port,
+                    "port_explicit": bool(entry.get("port")),
+                    "node_name": str(entry.get("identifier") or entry.get("node_name") or f"node{i + 1}"),
+                    "configured": bool(host and password and port),
+                })
+            if nodes:
+                return nodes
+    return [_legacy_node()]
+
+
+def lavalink_config() -> dict:
+    """Primary-node config (first configured node) for backward compatibility."""
+    return parse_nodes()[0]
 
 
 def _stage(name: str, ok: bool, detail: str = "") -> dict:
@@ -91,8 +145,32 @@ def classify_http_status(status: int) -> str:
 
 
 async def diagnose() -> dict:
-    """Run the full probe sequence. Result contains no credentials."""
-    cfg = lavalink_config()
+    """Probe every configured node; top-level fields mirror the primary node."""
+    nodes = parse_nodes()
+    results = []
+    for cfg in nodes:
+        results.append(await _diagnose_one(cfg))
+    primary = results[0] if results else await _diagnose_one(_legacy_node())
+    primary = dict(primary)
+    primary["nodes"] = [
+        {
+            "node_name": r["node_name"],
+            "host": r["host"],
+            "port": r["port"],
+            "secure": r["secure"],
+            "password_present": r["password_present"],
+            "configured": r["configured"],
+            "reachable": r["reachable"],
+            "authenticated": r["authenticated"],
+            "error_category": r["error_category"],
+        }
+        for r in results
+    ]
+    return primary
+
+
+async def _diagnose_one(cfg: dict) -> dict:
+    """Run the full probe sequence for one node. Result contains no credentials."""
     started = int(time.time())
     result: dict = {
         "configured": cfg["configured"],

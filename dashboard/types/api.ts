@@ -509,6 +509,19 @@ export interface LavalinkGuildPlayer {
   queue_length: number;
 }
 
+export interface LavalinkNodeSummary {
+  node_name: string;
+  host?: string | null;
+  port?: number | null;
+  secure?: boolean;
+  password_present?: boolean;
+  configured?: boolean;
+  reachable?: boolean;
+  authenticated?: boolean;
+  connected?: boolean | null;
+  error_category?: string | null;
+}
+
 export interface LavalinkStatus {
   configured: boolean;
   connected: boolean;
@@ -517,6 +530,7 @@ export interface LavalinkStatus {
   secure?: boolean;
   port?: number | null;
   error_category?: string | null;
+  nodes?: LavalinkNodeSummary[];
   ping_ms?: number | null;
   stats?: LavalinkNodeStats | null;
   guild_player?: LavalinkGuildPlayer | null;
@@ -542,6 +556,7 @@ export interface LavalinkDiagnostics {
   error_detail?: string | null;
   stages: LavalinkDiagStage[];
   checked_at: number;
+  nodes?: LavalinkNodeSummary[];
 }
 
 export interface RRPanelOption {

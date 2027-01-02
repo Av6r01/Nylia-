@@ -331,6 +331,7 @@ class LavalinkStatus(BaseModel):
     secure: bool = False
     port: Optional[int] = None
     error_category: Optional[str] = None
+    nodes: List[LavalinkNodeSummary] = Field(default_factory=list)
     ping_ms: Optional[float] = None
     stats: Optional[LavalinkNodeStats] = None
     guild_player: Optional[LavalinkGuildPlayer] = None
@@ -470,6 +471,18 @@ class LavalinkDiagStage(BaseModel):
     ok: bool
     detail: str = ""
 
+class LavalinkNodeSummary(BaseModel):
+    node_name: str
+    host: Optional[str] = None
+    port: Optional[int] = None
+    secure: bool = False
+    password_present: bool = False
+    configured: bool = False
+    reachable: bool = False
+    authenticated: bool = False
+    connected: Optional[bool] = None
+    error_category: Optional[str] = None
+
 class LavalinkDiagnostics(BaseModel):
     configured: bool
     node_name: str
@@ -484,6 +497,7 @@ class LavalinkDiagnostics(BaseModel):
     error_detail: Optional[str] = None
     stages: List[LavalinkDiagStage] = Field(default_factory=list)
     checked_at: int
+    nodes: List[LavalinkNodeSummary] = Field(default_factory=list)
 
 # --- Guild / Bot Statistics ---
 

@@ -221,6 +221,43 @@ class GiveawayCv2Tests(unittest.TestCase):
         self.assertNotIn("send(content=", src)
 
 
+class LavalinkMultiNodeTests(unittest.TestCase):
+    def _env(self, **kw):
+        keys = ["LAVALINK_NODES", "LAVALINK_HOST", "LAVALINK_PASSWORD", "LAVALINK_SECURE", "LAVALINK_PORT", "LAVALINK_NODE_NAME", "LL_PW_A", "LL_PW_B"]
+        saved = {k: os.environ.get(k) for k in keys}
+        for k in keys:
+            os.environ.pop(k, None)
+        os.environ.update(kw)
+        self.addCleanup(lambda: [os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v) for k, v in saved.items()])
+        return saved
+
+    def test_legacy_single_node_fallback(self):
+        self._env(LAVALINK_HOST="lavalink.jirayu.net", LAVALINK_PASSWORD="pw", LAVALINK_SECURE="true", LAVALINK_PORT="443")
+        nodes = lavalink_diag.parse_nodes()
+        self.assertEqual(len(nodes), 1)
+        self.assertEqual(nodes[0]["node_name"], "jirayu")
+        self.assertEqual(nodes[0]["port"], 443)
+        self.assertTrue(nodes[0]["configured"])
+
+    def test_multi_node_from_env_json(self):
+        self._env(
+            LL_PW_A="secret-a", LL_PW_B="secret-b",
+            LAVALINK_NODES='[{"identifier":"a","host":"one.example","port":443,"secure":true,"password_env":"LL_PW_A"},{"identifier":"b","host":"https://two.example:2333","secure":false,"password_env":"LL_PW_B"}]',
+        )
+        nodes = lavalink_diag.parse_nodes()
+        self.assertEqual([n["node_name"] for n in nodes], ["a", "b"])
+        self.assertEqual(nodes[0]["password"], "secret-a")
+        self.assertEqual(nodes[1]["host"], "two.example")
+        self.assertEqual(nodes[1]["port"], 80)  # insecure default when port omitted
+        self.assertTrue(all(n["configured"] for n in nodes))
+
+    def test_invalid_nodes_json_falls_back_to_legacy(self):
+        self._env(LAVALINK_NODES="not-json", LAVALINK_HOST="h.example", LAVALINK_PASSWORD="pw")
+        nodes = lavalink_diag.parse_nodes()
+        self.assertEqual(len(nodes), 1)
+        self.assertEqual(nodes[0]["host"], "h.example")
+
+
 class LavalinkDiagTests(unittest.TestCase):
     def test_classify(self):
         self.assertEqual(lavalink_diag.classify_http_status(200), "ok")

@@ -408,31 +408,39 @@ class Music(commands.Cog):
                     pass
 
     async def connect_nodes(self) -> None:
-        host = os.getenv("LAVALINK_HOST", "").strip()
-        password = os.getenv("LAVALINK_PASSWORD", "").strip()
-        secure = os.getenv("LAVALINK_SECURE", "true").strip().lower() == "true"
-        port = os.getenv("LAVALINK_PORT", "").strip()
+        # Node list comes from lavalink_diag.parse_nodes(): LAVALINK_NODES
+        # JSON (multi-node, passwords via named env vars) or the legacy
+        # single-node LAVALINK_HOST/PORT/SECURE/PASSWORD env vars.
+        try:
+            from utils import lavalink_diag
 
-        if not host or not password:
-            print("[Music] Lavalink is not configured. Music commands will remain unavailable until LAVALINK_HOST and LAVALINK_PASSWORD are set.")
+            cfgs = [c for c in lavalink_diag.parse_nodes() if c.get("configured")]
+        except Exception as exc:
+            print(f"[Music] Lavalink config parse failed: {type(exc).__name__}: {exc}")
             return
-        if "://" in host or "/" in host:
-            print("[Music] Invalid LAVALINK_HOST. Set only the hostname, without scheme or path.")
-            return
-        if port and not port.isdigit():
-            print("[Music] Invalid LAVALINK_PORT. Set a numeric port or leave it blank.")
+        if not cfgs:
+            print("[Music] Lavalink is not configured. Music commands will remain unavailable until LAVALINK_HOST/LAVALINK_PASSWORD (or LAVALINK_NODES) are set.")
             return
 
-        if secure:
-            uri = f"https://{host}:{port}" if port else f"https://{host}"
-        else:
-            uri = f"http://{host}:{port}" if port else f"http://{host}"
+        nodes = []
+        for cfg in cfgs:
+            host = cfg["host"]
+            if "://" in host or "/" in host:
+                print(f"[Music] Skipping node {cfg['node_name']}: invalid host (hostname only).")
+                continue
+            scheme = "https" if cfg["secure_explicit"] else "http"
+            uri = f"{scheme}://{host}:{cfg['port']}"
+            nodes.append(wavelink.Node(uri=uri, password=cfg["password"], identifier=cfg["node_name"]))
+        if not nodes:
+            return
 
         try:
-            node_name = os.getenv("LAVALINK_NODE_NAME", "").strip() or "jirayu"
-            nodes = [wavelink.Node(uri=uri, password=password, identifier=node_name)]
             await wavelink.Pool.connect(nodes=nodes, client=self.client, cache_capacity=None)
-            print(f"[Music] Lavalink connection requested: {uri}")
+            for n in nodes:
+                try:
+                    print(f"[Music] Lavalink connection requested: {n.uri}")
+                except Exception:
+                    pass
         except Exception as exc:
             # A music backend outage must never prevent the moderation, dashboard,
             # or community features from loading.
